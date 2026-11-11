@@ -104,32 +104,35 @@ export const InventoryPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('levels')}
-            className={`pb-2.5 sm:pb-3 text-[10px] min-[360px]:text-[11px] min-[400px]:text-xs sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left ${activeTab === 'levels'
+            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+              activeTab === 'levels'
                 ? 'border-[#7FAE82] text-[#1C1B18]'
                 : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
-              }`}
+            }`}
           >
-            Stock Levels ({products.length})
+            <span className="hidden min-[480px]:inline">Stock </span>Levels ({products.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('movements')}
-            className={`pb-2.5 sm:pb-3 text-[10px] min-[360px]:text-[11px] min-[400px]:text-xs sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left ${activeTab === 'movements'
+            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+              activeTab === 'movements'
                 ? 'border-[#7FAE82] text-[#1C1B18]'
                 : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
-              }`}
+            }`}
           >
-            Movements Ledger ({stockMovements.length})
+            <span className="hidden min-[480px]:inline">Movements </span>Ledger ({stockMovements.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('low_stock')}
-            className={`pb-2.5 sm:pb-3 text-[10px] min-[360px]:text-[11px] min-[400px]:text-xs sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left ${activeTab === 'low_stock'
+            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+              activeTab === 'low_stock'
                 ? 'border-[#E8772E] text-[#E8772E]'
                 : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
-              }`}
+            }`}
           >
-            Low Stock Alerts ({lowStockItems.length + outOfStockItems.length})
+            <span className="hidden min-[480px]:inline">Low Stock </span>Alerts ({lowStockItems.length + outOfStockItems.length})
           </button>
         </div>
 

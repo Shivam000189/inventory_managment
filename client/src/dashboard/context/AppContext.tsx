@@ -470,6 +470,9 @@ interface AppContextType {
     salesOrders: boolean;
     inventory: boolean;
   };
+  syncErrors: Record<string, string | null>;
+  hasSyncWarning: boolean;
+  syncWarningMessage: string | null;
   refreshBackendData: () => Promise<void>;
   isAuthenticated: boolean;
   logout: () => Promise<void>;
@@ -516,7 +519,7 @@ interface AppContextType {
 
   // POS & Bills
   bills: Bill[];
-  createBill: (billData: Omit<Bill, 'id' | 'billNumber' | 'date' | 'createdBy' | 'salespersonId'>) => Bill;
+  createBill: (billData: Omit<Bill, 'id' | 'billNumber' | 'date' | 'createdBy' | 'salespersonId'>, idempotencyKey?: string) => Promise<Bill>;
   cancelBill: (billId: string) => void;
   posActiveTab: 'new_bill' | 'bills';
   setPosActiveTab: (tab: 'new_bill' | 'bills') => void;
@@ -573,6 +576,9 @@ const fallbackContext: AppContextType = ({
     salesOrders: false,
     inventory: false,
   },
+  syncErrors: {},
+  hasSyncWarning: false,
+  syncWarningMessage: null,
   refreshBackendData: async () => {},
   addProduct: () => ({} as any),
   updateProduct: () => {},
@@ -654,7 +660,29 @@ export const AppProvider: React.FC<AppProviderProps> = ({
     salesOrders: true,
     inventory: true,
   });
+  const [syncErrors, setSyncErrors] = useState<Record<string, string | null>>({
+    products: null,
+    suppliers: null,
+    customers: null,
+    purchaseOrders: null,
+    salesOrders: null,
+    inventory: null,
+    notifications: null,
+  });
+  const refreshRequestIdRef = React.useRef(0);
   const hasInitializedRef = React.useRef(false);
+
+  const hasSyncWarning = useMemo(() => {
+    return Object.values(syncErrors).some((err) => Boolean(err));
+  }, [syncErrors]);
+
+  const syncWarningMessage = useMemo(() => {
+    const failed = Object.entries(syncErrors)
+      .filter(([, err]) => Boolean(err))
+      .map(([key]) => key);
+    if (failed.length === 0) return null;
+    return `Unable to synchronize ${failed.join(', ')} with the server. Displaying cached session records.`;
+  }, [syncErrors]);
 
   // Navigation (React Router as single source of truth)
   const location = useLocation();
@@ -702,6 +730,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
 
   // Connect to backend and fetch live database records
   const refreshBackendData = async () => {
+    const requestId = ++refreshRequestIdRef.current;
     setIsLoadingBackend(true);
     setLoadingStates({
       products: true,
@@ -773,65 +802,88 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         usersApi.listMembers(),
       ]);
 
+      // Stale response guard: if a newer refresh was triggered, do not overwrite state with stale results
+      if (requestId !== refreshRequestIdRef.current) {
+        return;
+      }
+
       const [prodsRes, bizRes, notifsRes, posRes, sosRes, supsRes, custsRes, historyRes, usersRes] = results;
+
+      const nextSyncErrors: Record<string, string | null> = { ...syncErrors };
 
       if (bizRes.status === 'fulfilled' && bizRes.value) {
         setBusinessProfile((prev) => mapBusinessProfileFromBackend(bizRes.value, prev));
       }
 
-      let loadedProducts: Product[] = [];
+      let loadedProducts: Product[] | null = null;
       if (prodsRes.status === 'fulfilled') {
+        nextSyncErrors.products = null;
         const prods = extractArray(prodsRes.value);
         loadedProducts = prods.map(mapBackendProduct);
         setProducts(loadedProducts);
         setIsBackendConnected(true);
       } else {
-        setProducts([]);
+        nextSyncErrors.products = (prodsRes as PromiseRejectedResult).reason?.message || 'Failed to sync products';
+        // PRESERVE PREVIOUS STATE: Never wipe out existing products on API failure
       }
 
       if (notifsRes.status === 'fulfilled') {
+        nextSyncErrors.notifications = null;
         const notifList = extractArray(notifsRes.value);
         const validNotifications = notifList.filter((item) =>
           UUID_PATTERN.test(String(item.id || item.notificationId || item._id || '')),
         );
         setNotifications(validNotifications.map(mapBackendNotification));
       } else {
-        setNotifications([]);
+        nextSyncErrors.notifications = (notifsRes as PromiseRejectedResult).reason?.message || 'Failed to sync notifications';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (posRes.status === 'fulfilled') {
+        nextSyncErrors.purchaseOrders = null;
         const pos = extractArray(posRes.value);
         setPurchaseOrders(pos.map(mapBackendPurchaseOrder));
       } else {
-        setPurchaseOrders([]);
+        nextSyncErrors.purchaseOrders = (posRes as PromiseRejectedResult).reason?.message || 'Failed to sync purchase orders';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (sosRes.status === 'fulfilled') {
+        nextSyncErrors.salesOrders = null;
         const sos = extractArray(sosRes.value);
         setBills(sos.map(mapBackendSalesOrder));
       } else {
-        setBills([]);
+        nextSyncErrors.salesOrders = (sosRes as PromiseRejectedResult).reason?.message || 'Failed to sync sales orders';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (supsRes.status === 'fulfilled') {
+        nextSyncErrors.suppliers = null;
         const sups = extractArray(supsRes.value);
         setSuppliers(sups.map(mapBackendSupplier));
       } else {
-        setSuppliers([]);
+        nextSyncErrors.suppliers = (supsRes as PromiseRejectedResult).reason?.message || 'Failed to sync suppliers';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (custsRes.status === 'fulfilled') {
+        nextSyncErrors.customers = null;
         const custs = extractArray(custsRes.value);
         setCustomers(custs.map(mapBackendCustomer));
       } else {
-        setCustomers([]);
+        nextSyncErrors.customers = (custsRes as PromiseRejectedResult).reason?.message || 'Failed to sync customers';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (historyRes.status === 'fulfilled') {
+        nextSyncErrors.inventory = null;
         const txs = extractArray(historyRes.value);
-        setStockMovements(txs.map((tx: any) => mapBackendMovement(tx, loadedProducts)));
+        setStockMovements((prevMovements) =>
+          txs.map((tx: any) => mapBackendMovement(tx, loadedProducts || products))
+        );
       } else {
-        setStockMovements([]);
+        nextSyncErrors.inventory = (historyRes as PromiseRejectedResult).reason?.message || 'Failed to sync inventory history';
+        // PRESERVE PREVIOUS STATE
       }
 
       if (usersRes.status === 'fulfilled') {
@@ -860,27 +912,21 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         }
       }
 
-      setLoadingStates({
-        products: false,
-        suppliers: false,
-        customers: false,
-        purchaseOrders: false,
-        salesOrders: false,
-        inventory: false,
-      });
-
+      setSyncErrors(nextSyncErrors);
     } catch (err) {
       console.warn('Backend live sync notice:', err);
     } finally {
-      setIsLoadingBackend(false);
-      setLoadingStates({
-        products: false,
-        suppliers: false,
-        customers: false,
-        purchaseOrders: false,
-        salesOrders: false,
-        inventory: false,
-      });
+      if (requestId === refreshRequestIdRef.current) {
+        setIsLoadingBackend(false);
+        setLoadingStates({
+          products: false,
+          suppliers: false,
+          customers: false,
+          purchaseOrders: false,
+          salesOrders: false,
+          inventory: false,
+        });
+      }
     }
   };
 
@@ -980,7 +1026,11 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       })
       .catch((err) => console.error('Failed to sync product to backend:', err));
 
-    if (newProduct.stock > 0) {
+    const stockQty = Math.max(0, Number(newProduct.stock || 0));
+    const cost = Math.max(0, Number(newProduct.purchasePrice || 0));
+
+    // Only create opening stock transaction if user explicitly entered stock > 0
+    if (stockQty > 0) {
       const movement: StockMovement = {
         id: `tx-${Date.now()}`,
         date: 'Today, Just now',
@@ -988,13 +1038,22 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         productId: newProduct.id,
         productName: newProduct.name,
         sku: newProduct.sku,
-        qtyDelta: newProduct.stock,
-        balanceAfter: newProduct.stock,
+        qtyDelta: stockQty,
+        balanceAfter: stockQty,
         reference: 'OPEN-STOCK',
         user: currentUser.name.split(' ')[0],
-        amount: newProduct.purchasePrice * newProduct.stock,
+        amount: cost * stockQty,
       };
       setStockMovements((prev) => [movement, ...prev]);
+
+      inventoryApi
+        .recordMovement({
+          productId: newProduct.id,
+          type: 'IN',
+          quantity: stockQty,
+          reason: 'Opening Stock',
+        })
+        .catch((err) => console.warn('Failed to record opening stock movement on backend:', err));
     }
     return newProduct;
   };
@@ -1260,11 +1319,13 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   };
 
   // POS & Billing
-  const createBill = (
-    billData: Omit<Bill, 'id' | 'billNumber' | 'date' | 'createdBy' | 'salespersonId'>
-  ) => {
-    const nextInvoiceNum = businessProfile.startingInvoiceNumber + bills.length;
-    const billNumber = `${businessProfile.invoicePrefix}${nextInvoiceNum}`;
+  const createBill = async (
+    billData: Omit<Bill, 'id' | 'billNumber' | 'date' | 'createdBy' | 'salespersonId'>,
+    idempotencyKey?: string
+  ): Promise<Bill> => {
+    // Generate optimistic temporary placeholder pending backend confirmation
+    const tempId = `bill-${Date.now()}`;
+    const billNumber = `PENDING-${tempId.slice(-6)}`;
     const now = new Date();
     const formattedDate = now.toLocaleString('en-GB', {
       day: 'numeric',
@@ -1274,7 +1335,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       minute: '2-digit',
     });
 
-    const tempId = `bill-${Date.now()}`;
     const newBill: Bill = {
       ...billData,
       id: tempId,
@@ -1348,8 +1408,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         ? newBill.customerId
         : undefined;
 
-    posApi
-      .checkout({
+    try {
+      const res = await posApi.checkout({
+        idempotencyKey,
         items: newBill.items.map((it) => ({
           productId: it.productId,
           quantity: it.quantity,
@@ -1379,19 +1440,34 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         taxTotal: newBill.tax,
         discount: newBill.discount,
         grandTotal: newBill.total,
-      })
-      .then((res: any) => {
-        const orderId = res?.salesOrderId || res?.id || res?.invoice?.id || res?.invoice?._id;
-        if (orderId) {
-          setBills((prev) =>
-            prev.map((b) => (b.id === tempId ? { ...b, id: orderId } : b))
-          );
-        }
-        refreshBackendData();
-      })
-      .catch((err) => console.warn('Failed to record checkout on backend:', err));
+      });
 
-    return newBill;
+      const orderId = res?.salesOrderId || res?.id || res?.invoice?.id || res?.invoice?._id;
+      const authoritativeNumber =
+        res?.invoice?.invoiceNumber ||
+        res?.invoice?.invoice_number ||
+        res?.invoice?.orderNumber ||
+        res?.invoice?.order_number ||
+        res?.invoiceNumber ||
+        res?.orderNumber;
+
+      let confirmedBill = newBill;
+      if (orderId || authoritativeNumber) {
+        confirmedBill = {
+          ...newBill,
+          ...(orderId ? { id: orderId } : {}),
+          ...(authoritativeNumber ? { billNumber: authoritativeNumber } : {}),
+        };
+        setBills((prev) =>
+          prev.map((b) => (b.id === tempId ? confirmedBill : b))
+        );
+      }
+      refreshBackendData();
+      return confirmedBill;
+    } catch (err) {
+      console.warn('Failed to record checkout on backend:', err);
+      throw err;
+    }
   };
 
   const cancelBill = (billId: string) => {
@@ -1619,6 +1695,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({
     isBackendConnected,
     isLoadingBackend,
     loadingStates,
+    syncErrors,
+    hasSyncWarning,
+    syncWarningMessage,
     refreshBackendData,
     isAuthenticated,
     logout,
@@ -1681,6 +1760,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({
     isBackendConnected,
     isLoadingBackend,
     loadingStates,
+    syncErrors,
+    hasSyncWarning,
+    syncWarningMessage,
     isAuthenticated,
     activeRoute,
     currentUser,

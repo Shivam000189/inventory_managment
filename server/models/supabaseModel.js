@@ -98,7 +98,7 @@ export const TABLE_COLUMNS = {
     'round_off', 'total_amount', 'status', 'payment_status', 'notes',
     'created_by', 'cashier_id', 'cashier_name', 'amount_paid', 'balance_due',
     'payment_summary', 'cancelled_at', 'refunded_amount', 'returned_value',
-    'return_adjustment_amount', 'created_at', 'updated_at',
+    'return_adjustment_amount', 'idempotency_key', 'request_fingerprint', 'created_at', 'updated_at',
   ]),
   purchase_orders: new Set([
     'id', 'business_id', 'order_number', 'supplier_id', 'supplier_name',
@@ -155,6 +155,9 @@ export const TABLE_COLUMNS = {
     'id', 'actor_user_id', 'action', 'target_type', 'target_id', 'business_id',
     'metadata', 'request_id', 'ip_address', 'user_agent',
     'created_at',
+  ]),
+  invoice_sequences: new Set([
+    'business_id', 'series', 'current_value', 'prefix', 'created_at', 'updated_at',
   ]),
 };
 

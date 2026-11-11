@@ -177,7 +177,7 @@ export const salesOrdersApi = {
   create: (order: any) => request<any>('/sales-orders', { method: 'POST', body: JSON.stringify(order) }),
   get: (id: string) => request<any>(`/sales-orders/${id}`),
   update: (id: string, order: any) => request<any>(`/sales-orders/${id}`, { method: 'PUT', body: JSON.stringify(order) }),
-  cancel: (id: string, reason?: string) => request<any>(`/sales-orders/${id}/cancel`, { method: 'PATCH' }),
+  cancel: (id: string, _reason?: string) => request<any>(`/sales-orders/${id}/cancel`, { method: 'PATCH' }),
   complete: (id: string) => request<any>(`/sales-orders/${id}/complete`, { method: 'PATCH' }),
 };
 
@@ -200,7 +200,10 @@ export const posApi = {
 
 // 10. Reports API
 export const reportsApi = {
-  summary: () => request<any>('/reports/summary'),
+  summary: (params: Record<string, any> = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request<any>(`/reports/summary${qs ? `?${qs}` : ''}`);
+  },
 };
 
 // 11. Team & Users API

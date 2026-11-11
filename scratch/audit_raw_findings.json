@@ -1,0 +1,1888 @@
+[
+  {
+    "index": 1,
+    "file": "client/src/App.css",
+    "lineCount": 274,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 2,
+    "file": "client/src/api/authApi.ts",
+    "lineCount": 12,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 3,
+    "file": "client/src/api/batchApi.ts",
+    "lineCount": 69,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 4,
+    "file": "client/src/api/businessApi.ts",
+    "lineCount": 7,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 5,
+    "file": "client/src/api/client.ts",
+    "lineCount": 157,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 6,
+    "file": "client/src/api/clothingApi.ts",
+    "lineCount": 29,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 7,
+    "file": "client/src/api/colorApi.ts",
+    "lineCount": 8,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 8,
+    "file": "client/src/api/customerApi.ts",
+    "lineCount": 11,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 9,
+    "file": "client/src/api/inventoryApi.ts",
+    "lineCount": 10,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 10,
+    "file": "client/src/api/notificationApi.ts",
+    "lineCount": 9,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 11,
+    "file": "client/src/api/paymentApi.ts",
+    "lineCount": 7,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 12,
+    "file": "client/src/api/posApi.ts",
+    "lineCount": 10,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 13,
+    "file": "client/src/api/prescriptionApi.ts",
+    "lineCount": 59,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 14,
+    "file": "client/src/api/productApi.ts",
+    "lineCount": 10,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 15,
+    "file": "client/src/api/productImportApi.ts",
+    "lineCount": 41,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 16,
+    "file": "client/src/api/purchaseOrderApi.ts",
+    "lineCount": 11,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 17,
+    "file": "client/src/api/receivingApi.ts",
+    "lineCount": 8,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 18,
+    "file": "client/src/api/reportApi.ts",
+    "lineCount": 6,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 19,
+    "file": "client/src/api/returnApi.ts",
+    "lineCount": 14,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 20,
+    "file": "client/src/api/salesOrderApi.ts",
+    "lineCount": 11,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 21,
+    "file": "client/src/api/supplierApi.ts",
+    "lineCount": 11,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 22,
+    "file": "client/src/api/userApi.ts",
+    "lineCount": 12,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 23,
+    "file": "client/src/app/App.jsx",
+    "lineCount": 289,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 24,
+    "file": "client/src/app/routes.jsx",
+    "lineCount": 337,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 25,
+    "file": "client/src/components/feedback/AsyncBoundary.tsx",
+    "lineCount": 52,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 26,
+    "file": "client/src/components/ui/Badge.css",
+    "lineCount": 193,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 27,
+    "file": "client/src/components/ui/Badge.tsx",
+    "lineCount": 54,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 28,
+    "file": "client/src/components/ui/Button.css",
+    "lineCount": 137,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 29,
+    "file": "client/src/components/ui/Button.tsx",
+    "lineCount": 74,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 30,
+    "file": "client/src/components/ui/Card.css",
+    "lineCount": 250,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 31,
+    "file": "client/src/components/ui/Card.tsx",
+    "lineCount": 141,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 32,
+    "file": "client/src/components/ui/ConfirmDialog.tsx",
+    "lineCount": 54,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 33,
+    "file": "client/src/components/ui/DataTable.css",
+    "lineCount": 350,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 34,
+    "file": "client/src/components/ui/DataTable.tsx",
+    "lineCount": 397,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 35,
+    "file": "client/src/components/ui/Feedback.css",
+    "lineCount": 134,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 36,
+    "file": "client/src/components/ui/Feedback.tsx",
+    "lineCount": 535,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 37,
+    "file": "client/src/components/ui/FormControls.css",
+    "lineCount": 147,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 38,
+    "file": "client/src/components/ui/FormControls.tsx",
+    "lineCount": 148,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 39,
+    "file": "client/src/components/ui/Modal.css",
+    "lineCount": 156,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 40,
+    "file": "client/src/components/ui/Modal.tsx",
+    "lineCount": 139,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 41,
+    "file": "client/src/components/ui/PageHeader.css",
+    "lineCount": 94,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 42,
+    "file": "client/src/components/ui/PageHeader.tsx",
+    "lineCount": 85,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 43,
+    "file": "client/src/components/ui/PromptDialog.tsx",
+    "lineCount": 82,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 44,
+    "file": "client/src/components/ui/Tabs.css",
+    "lineCount": 58,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 45,
+    "file": "client/src/components/ui/Tabs.tsx",
+    "lineCount": 54,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 46,
+    "file": "client/src/components/ui/Toolbar.css",
+    "lineCount": 107,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 47,
+    "file": "client/src/components/ui/Toolbar.tsx",
+    "lineCount": 63,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 48,
+    "file": "client/src/components/ui/icons.tsx",
+    "lineCount": 337,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 49,
+    "file": "client/src/components/ui/index.ts",
+    "lineCount": 34,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 50,
+    "file": "client/src/context/AuthContext.ts",
+    "lineCount": 17,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 51,
+    "file": "client/src/context/AuthProvider.tsx",
+    "lineCount": 110,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 52,
+    "file": "client/src/context/ThemeContext.ts",
+    "lineCount": 14,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 53,
+    "file": "client/src/context/ThemeProvider.tsx",
+    "lineCount": 33,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 54,
+    "file": "client/src/dashboard/DashboardLayout.tsx",
+    "lineCount": 71,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 55,
+    "file": "client/src/dashboard/DashboardView.tsx",
+    "lineCount": 28,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 56,
+    "file": "client/src/dashboard/components/common/Badge.tsx",
+    "lineCount": 76,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 57,
+    "file": "client/src/dashboard/components/common/DateRangePicker.tsx",
+    "lineCount": 85,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 58,
+    "file": "client/src/dashboard/components/common/Portal.tsx",
+    "lineCount": 25,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 59,
+    "file": "client/src/dashboard/components/common/ProductIcon.tsx",
+    "lineCount": 83,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 60,
+    "file": "client/src/dashboard/components/common/StatCard.tsx",
+    "lineCount": 89,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 61,
+    "file": "client/src/dashboard/components/dashboard/InventoryTrendChart.tsx",
+    "lineCount": 245,
+    "ext": ".tsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 41,
+        "text": ": (products || []).reduce((acc, p) => acc + (Number(p.stock || 0) * Number(p.purchasePrice || p.sellingPrice || 0)), 0);",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 46,
+        "text": "const price = Number(p.purchasePrice || p.sellingPrice || 0);",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 62,
+    "file": "client/src/dashboard/components/dashboard/QuickActionsRibbon.tsx",
+    "lineCount": 154,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 63,
+    "file": "client/src/dashboard/components/dashboard/RecentTransactionsCard.tsx",
+    "lineCount": 83,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 64,
+    "file": "client/src/dashboard/components/dashboard/StockAlertsCard.tsx",
+    "lineCount": 82,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 65,
+    "file": "client/src/dashboard/components/dashboard/TopSellingProductsCard.tsx",
+    "lineCount": 277,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 66,
+    "file": "client/src/dashboard/components/modals/BulkImportModal.tsx",
+    "lineCount": 1019,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 427,
+        "text": "barcode: r.barcode || `890${Math.floor(100000000 + Math.random() * 900000000)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      }
+    ]
+  },
+  {
+    "index": 67,
+    "file": "client/src/dashboard/context/AppContext.tsx",
+    "lineCount": 1724,
+    "ext": ".tsx",
+    "findingsCount": 20,
+    "findings": [
+      {
+        "line": 82,
+        "text": "id: String(p.productId || p.id || p._id || `prod-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 199,
+        "text": "id: String(s.supplierId || s.id || s._id || `sup-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 249,
+        "text": "id: String(c.customerId || c.id || c._id || `cust-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 274,
+        "text": "id: String(po.purchaseOrderId || po.id || po._id || `po-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 341,
+        "text": "id: String(so.salesOrderId || so.id || so._id || `bill-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 359,
+        "text": "unitPrice: Number(item.unitPrice || item.sellingPrice || item.price || item.selling_price || 0),",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 445,
+        "text": "id: String(m.transactionId || m.id || m._id || `tx-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 848,
+        "text": "id: String(m.id || m.memberId || m._id || m.userId || m.accountId || `user-${Date.now()}`),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 964,
+        "text": "const tempId = `prod-${Date.now()}`;",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 985,
+        "text": "id: `tx-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1027,
+        "text": "id: `tx-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1061,
+        "text": "id: `tx-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1096,
+        "text": "id: `tx-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1123,
+        "text": "const tempId = `sup-${Date.now()}`;",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1157,
+        "text": "const tempId = `po-${Date.now()}`;",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1223,
+        "text": "id: `tx-${Date.now()}-${item.productId}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1277,
+        "text": "const tempId = `bill-${Date.now()}`;",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1307,
+        "text": "id: `tx-${Date.now()}-${item.productId}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1409,
+        "text": "id: `tx-${Date.now()}-${item.productId}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 1438,
+        "text": "const tempId = `cust-${Date.now()}`;",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 68,
+    "file": "client/src/dashboard/layout/BottomNav.tsx",
+    "lineCount": 315,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 69,
+    "file": "client/src/dashboard/layout/CommandPalette.tsx",
+    "lineCount": 295,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 70,
+    "file": "client/src/dashboard/layout/Header.tsx",
+    "lineCount": 158,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 71,
+    "file": "client/src/dashboard/layout/NotificationDrawer.tsx",
+    "lineCount": 218,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 72,
+    "file": "client/src/dashboard/layout/Sidebar.tsx",
+    "lineCount": 688,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 73,
+    "file": "client/src/dashboard/lib/api.ts",
+    "lineCount": 285,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 74,
+    "file": "client/src/dashboard/lib/formatters.ts",
+    "lineCount": 61,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 75,
+    "file": "client/src/dashboard/pages/BatchManagementPage.tsx",
+    "lineCount": 686,
+    "ext": ".tsx",
+    "findingsCount": 9,
+    "findings": [
+      {
+        "line": 59,
+        "text": "const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 180 * 86400000);",
+        "type": "HARDCODED_DATE",
+        "desc": "Fabricates future expiry date using Date.now() offset"
+      },
+      {
+        "line": 135,
+        "text": "batchNumber: `B${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 137,
+        "text": "expiryDate: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),",
+        "type": "HARDCODED_DATE",
+        "desc": "Fabricates future expiry date using Date.now() offset"
+      },
+      {
+        "line": 138,
+        "text": "mrp: firstMed?.mrp || firstMed?.sellingPrice || 100,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 139,
+        "text": "purchasePrice: firstMed?.purchasePrice || 60,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 140,
+        "text": "sellingPrice: firstMed?.sellingPrice || 90,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 154,
+        "text": "mrp: p.mrp || p.sellingPrice || 100,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 155,
+        "text": "purchasePrice: p.purchasePrice || 60,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 156,
+        "text": "sellingPrice: p.sellingPrice || 90,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 76,
+    "file": "client/src/dashboard/pages/CustomersPage.tsx",
+    "lineCount": 621,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 77,
+    "file": "client/src/dashboard/pages/ExpiryTrackingPage.tsx",
+    "lineCount": 538,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 43,
+        "text": "const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 90 * 86400000);",
+        "type": "HARDCODED_DATE",
+        "desc": "Fabricates future expiry date using Date.now() offset"
+      }
+    ]
+  },
+  {
+    "index": 78,
+    "file": "client/src/dashboard/pages/ForbiddenPage.tsx",
+    "lineCount": 43,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 79,
+    "file": "client/src/dashboard/pages/InventoryPage.tsx",
+    "lineCount": 417,
+    "ext": ".tsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 71,
+        "text": "trend=\"8% vs last month\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      },
+      {
+        "line": 79,
+        "text": "trend=\"12% growth\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      }
+    ]
+  },
+  {
+    "index": 80,
+    "file": "client/src/dashboard/pages/NotFoundPage.tsx",
+    "lineCount": 37,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 81,
+    "file": "client/src/dashboard/pages/OverviewPage.tsx",
+    "lineCount": 256,
+    "ext": ".tsx",
+    "findingsCount": 4,
+    "findings": [
+      {
+        "line": 199,
+        "text": "trend=\"12%\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      },
+      {
+        "line": 209,
+        "text": "trend=\"8%\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      },
+      {
+        "line": 219,
+        "text": "trend=\"4%\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      },
+      {
+        "line": 229,
+        "text": "trend=\"25%\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      }
+    ]
+  },
+  {
+    "index": 82,
+    "file": "client/src/dashboard/pages/PosSalesPage.tsx",
+    "lineCount": 1028,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 83,
+    "file": "client/src/dashboard/pages/PrescriptionManagementPage.tsx",
+    "lineCount": 687,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 84,
+    "file": "client/src/dashboard/pages/ProductsPage.tsx",
+    "lineCount": 1895,
+    "ext": ".tsx",
+    "findingsCount": 4,
+    "findings": [
+      {
+        "line": 244,
+        "text": "sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 245,
+        "text": "barcode: `890${Math.floor(100000000 + Math.random() * 900000000)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 257,
+        "text": "batchNumber: isPharmacy ? `B${new Date().getFullYear()}${String(Math.floor(100 + Math.random() * 900))}` : '',",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 1083,
+        "text": "sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      }
+    ]
+  },
+  {
+    "index": 85,
+    "file": "client/src/dashboard/pages/PurchaseOrdersPage.tsx",
+    "lineCount": 791,
+    "ext": ".tsx",
+    "findingsCount": 4,
+    "findings": [
+      {
+        "line": 63,
+        "text": "unitCost: products[0]?.purchasePrice || 100,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 64,
+        "text": "taxRate: products[0]?.taxRate || 18,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 116,
+        "text": "unitCost: nextProd?.purchasePrice || 0,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 117,
+        "text": "taxRate: nextProd?.taxRate || 18,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 86,
+    "file": "client/src/dashboard/pages/ReportsPage.tsx",
+    "lineCount": 386,
+    "ext": ".tsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 171,
+        "text": "trend=\"+18% vs prev period\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      },
+      {
+        "line": 179,
+        "text": "trend=\"100% processed\"",
+        "type": "HARDCODED_METRIC",
+        "desc": "Hardcoded trend or growth percentage"
+      }
+    ]
+  },
+  {
+    "index": 87,
+    "file": "client/src/dashboard/pages/SerialNumbersPage.tsx",
+    "lineCount": 770,
+    "ext": ".tsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 203,
+        "text": "setSerialInput(`SN-${Date.now().toString().slice(-6)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 247,
+        "text": "id: `sn-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 88,
+    "file": "client/src/dashboard/pages/SettingsPage.tsx",
+    "lineCount": 444,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 89,
+    "file": "client/src/dashboard/pages/StockAdjustmentsPage.tsx",
+    "lineCount": 611,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 130,
+        "text": "setReference(`ADJ-${Date.now().toString().slice(-5)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 90,
+    "file": "client/src/dashboard/pages/StockInwardPage.tsx",
+    "lineCount": 562,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 125,
+        "text": "setReference(`IN-${Date.now().toString().slice(-5)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 91,
+    "file": "client/src/dashboard/pages/StockMovementAuditPage.tsx",
+    "lineCount": 573,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 92,
+    "file": "client/src/dashboard/pages/StockOutwardPage.tsx",
+    "lineCount": 572,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 119,
+        "text": "setReference(`OUT-${Date.now().toString().slice(-5)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 93,
+    "file": "client/src/dashboard/pages/SuppliersPage.tsx",
+    "lineCount": 566,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 94,
+    "file": "client/src/dashboard/pages/TeamPage.tsx",
+    "lineCount": 345,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 95,
+    "file": "client/src/dashboard/pages/WarrantyTrackingPage.tsx",
+    "lineCount": 862,
+    "ext": ".tsx",
+    "findingsCount": 3,
+    "findings": [
+      {
+        "line": 219,
+        "text": "setInvoiceNumber(`INV-${Date.now().toString().slice(-4)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 277,
+        "text": "id: `war-${Date.now()}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 278,
+        "text": "policyNumber: `WAR-${Date.now().toString().slice(-6)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 96,
+    "file": "client/src/dashboard/pages/clothing/ColorManagementPage.tsx",
+    "lineCount": 622,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 97,
+    "file": "client/src/dashboard/pages/clothing/ProductVariantsPage.tsx",
+    "lineCount": 589,
+    "ext": ".tsx",
+    "findingsCount": 3,
+    "findings": [
+      {
+        "line": 90,
+        "text": "price: p.sellingPrice || (p as any).price || 0,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 109,
+        "text": "price: p.sellingPrice || (p as any).price || 0,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 189,
+        "text": "console.warn('Fallback variant adjustment:', apiErr);",
+        "type": "FALLBACK_DATA_ISSUE",
+        "desc": "Catches API error and silently falls back to local data/simulation"
+      }
+    ]
+  },
+  {
+    "index": 98,
+    "file": "client/src/dashboard/pages/clothing/PromotionsPage.tsx",
+    "lineCount": 638,
+    "ext": ".tsx",
+    "findingsCount": 4,
+    "findings": [
+      {
+        "line": 142,
+        "text": "setCode(`SAVE${Math.floor(10 + Math.random() * 89)}`);",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 185,
+        "text": "console.warn('API update promotion fallback:', apiErr);",
+        "type": "FALLBACK_DATA_ISSUE",
+        "desc": "Catches API error and silently falls back to local data/simulation"
+      },
+      {
+        "line": 193,
+        "text": "id: `promo-${Date.now().toString().slice(-4)}`,",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      },
+      {
+        "line": 200,
+        "text": "console.warn('API create promotion fallback:', apiErr);",
+        "type": "FALLBACK_DATA_ISSUE",
+        "desc": "Catches API error and silently falls back to local data/simulation"
+      }
+    ]
+  },
+  {
+    "index": 99,
+    "file": "client/src/dashboard/pages/clothing/ReplenishmentPage.tsx",
+    "lineCount": 678,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 108,
+        "text": "console.warn('Fallback replenishment deriving from products:', err);",
+        "type": "FALLBACK_DATA_ISSUE",
+        "desc": "Catches API error and silently falls back to local data/simulation"
+      }
+    ]
+  },
+  {
+    "index": 100,
+    "file": "client/src/dashboard/pages/clothing/SizeManagementPage.tsx",
+    "lineCount": 542,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 101,
+    "file": "client/src/dashboard/pages/clothing/VariantGridPage.tsx",
+    "lineCount": 627,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 137,
+        "text": "console.warn('API saveVariants warning, fallback applied locally:', err);",
+        "type": "FALLBACK_DATA_ISSUE",
+        "desc": "Catches API error and silently falls back to local data/simulation"
+      }
+    ]
+  },
+  {
+    "index": 102,
+    "file": "client/src/dashboard/types/index.ts",
+    "lineCount": 225,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 103,
+    "file": "client/src/features/auth/AuthPage.css",
+    "lineCount": 615,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 104,
+    "file": "client/src/features/auth/AuthPage.tsx",
+    "lineCount": 310,
+    "ext": ".tsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 34,
+        "text": "const DEMO_ACCOUNTS: DemoAccount[] = [",
+        "type": "HARDCODED_BUSINESS_DATA",
+        "desc": "Defines mock/sample/dummy data array or object"
+      }
+    ]
+  },
+  {
+    "index": 105,
+    "file": "client/src/features/dashboard/overview-dashboard.css",
+    "lineCount": 1402,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 106,
+    "file": "client/src/features/industries/clothing/ClothingModule.css",
+    "lineCount": 390,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 107,
+    "file": "client/src/features/industries/clothing/ClothingModule.jsx",
+    "lineCount": 823,
+    "ext": ".jsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 15,
+        "text": "id: Math.random().toString(36).slice(2, 9),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      }
+    ]
+  },
+  {
+    "index": 108,
+    "file": "client/src/features/industries/clothing/ColorManagementPage.css",
+    "lineCount": 241,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 109,
+    "file": "client/src/features/industries/clothing/ColorManagementPage.jsx",
+    "lineCount": 305,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 110,
+    "file": "client/src/features/industries/generic/IndustryModule.css",
+    "lineCount": 419,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 111,
+    "file": "client/src/features/industries/generic/IndustryModule.jsx",
+    "lineCount": 726,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 112,
+    "file": "client/src/features/industries/wholesale/BulkPricingPage.css",
+    "lineCount": 477,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 113,
+    "file": "client/src/features/industries/wholesale/BulkPricingPage.jsx",
+    "lineCount": 862,
+    "ext": ".jsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 135,
+        "text": "const price = Number(product.wholesalePrice || 0)",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 557,
+        "text": "const regular = Number(product.mrp || product.sellingPrice || 0)",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 114,
+    "file": "client/src/features/inventory/InventoryOperations.css",
+    "lineCount": 1775,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 115,
+    "file": "client/src/features/inventory/InventoryOperations.jsx",
+    "lineCount": 664,
+    "ext": ".jsx",
+    "findingsCount": 3,
+    "findings": [
+      {
+        "line": 212,
+        "text": "result.value += stock * Number(product.purchasePrice || 0)",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 302,
+        "text": "product.sellingPrice || 90,",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 557,
+        "text": "const purchase = Number(product.purchasePrice || 0)",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 116,
+    "file": "client/src/features/inventory/StockAdjustmentView.jsx",
+    "lineCount": 719,
+    "ext": ".jsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 79,
+        "text": "Number(product?.purchasePrice || 0)",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 430,
+        "text": "<strong>{formatMoney(selectedVariance * Number(selectedProduct.purchasePrice || 0))}</strong>",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 117,
+    "file": "client/src/features/inventory/StockHistoryView.jsx",
+    "lineCount": 445,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 118,
+    "file": "client/src/features/inventory/StockInView.jsx",
+    "lineCount": 917,
+    "ext": ".jsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 118,
+        "text": "(sum, item) => sum + Number(item.currentStock || 0) * Number(item.purchasePrice || 0),",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 119,
+    "file": "client/src/features/inventory/inventoryUtils.js",
+    "lineCount": 58,
+    "ext": ".js",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 120,
+    "file": "client/src/features/landing/LandingPage.jsx",
+    "lineCount": 567,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 121,
+    "file": "client/src/features/landing/components/DeviceMockups.jsx",
+    "lineCount": 214,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 122,
+    "file": "client/src/features/landing/components/LandingIcons.jsx",
+    "lineCount": 50,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 123,
+    "file": "client/src/features/landing/landing.css",
+    "lineCount": 862,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 124,
+    "file": "client/src/features/landing/landingContent.js",
+    "lineCount": 249,
+    "ext": ".js",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 125,
+    "file": "client/src/features/onboarding/BusinessSetup.css",
+    "lineCount": 416,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 126,
+    "file": "client/src/features/payments/PaymentsPage.css",
+    "lineCount": 258,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 127,
+    "file": "client/src/features/payments/PaymentsPage.jsx",
+    "lineCount": 894,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 128,
+    "file": "client/src/features/product-import/ProductImportPage.css",
+    "lineCount": 320,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 129,
+    "file": "client/src/features/product-import/ProductImportPage.jsx",
+    "lineCount": 681,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 130,
+    "file": "client/src/features/products/CategoriesPage.jsx",
+    "lineCount": 546,
+    "ext": ".jsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 66,
+        "text": "sum + Number(product.currentStock || 0) * Number(product.sellingPrice || 0),",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 131,
+    "file": "client/src/features/purchasing/ReceivingGrnPage.css",
+    "lineCount": 281,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 132,
+    "file": "client/src/features/purchasing/ReceivingGrnPage.jsx",
+    "lineCount": 826,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 133,
+    "file": "client/src/features/returns/PurchaseReturnsPage.jsx",
+    "lineCount": 485,
+    "ext": ".jsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 422,
+        "text": "<tr key={item.returnId || Math.random()} className=\"hover:bg-[#FAF6EF]/60 transition-colors\">",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      }
+    ]
+  },
+  {
+    "index": 134,
+    "file": "client/src/features/returns/ReturnsPage.css",
+    "lineCount": 308,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 135,
+    "file": "client/src/features/returns/ReturnsPage.jsx",
+    "lineCount": 7,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 136,
+    "file": "client/src/features/returns/SalesReturnsPage.jsx",
+    "lineCount": 1319,
+    "ext": ".jsx",
+    "findingsCount": 2,
+    "findings": [
+      {
+        "line": 211,
+        "text": "idempotencyKey.current ||= globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 211,
+        "text": "idempotencyKey.current ||= globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Date.now() to generate business identifier/reference"
+      }
+    ]
+  },
+  {
+    "index": 137,
+    "file": "client/src/features/sales/CreditSalesPage.jsx",
+    "lineCount": 298,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 138,
+    "file": "client/src/features/sales/OrderDetailsModal.jsx",
+    "lineCount": 252,
+    "ext": ".jsx",
+    "findingsCount": 1,
+    "findings": [
+      {
+        "line": 179,
+        "text": "<strong>{money(item.total || Number(item.quantity || 1) * Number(item.sellingPrice || item.unitPrice || 0))}</strong>",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      }
+    ]
+  },
+  {
+    "index": 139,
+    "file": "client/src/features/sales/SalesOrdersPage.css",
+    "lineCount": 600,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 140,
+    "file": "client/src/features/sales/SalesOrdersPage.jsx",
+    "lineCount": 1210,
+    "ext": ".jsx",
+    "findingsCount": 3,
+    "findings": [
+      {
+        "line": 34,
+        "text": "id: Math.random().toString(36).slice(2, 9),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      },
+      {
+        "line": 123,
+        "text": "Number(item.quantity || 0) * Number(item.sellingPrice || 0) -",
+        "type": "INCORRECT_CALCULATION",
+        "desc": "Uses fallback assumption in financial/pricing calculation"
+      },
+      {
+        "line": 156,
+        "text": "id: item.productId || Math.random().toString(36).slice(2, 9),",
+        "type": "RANDOM_IDENTIFIER",
+        "desc": "Uses Math.random() in application logic"
+      }
+    ]
+  },
+  {
+    "index": 141,
+    "file": "client/src/features/team/UserManagementPage.css",
+    "lineCount": 253,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 142,
+    "file": "client/src/features/team/UserManagementPage.jsx",
+    "lineCount": 903,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 143,
+    "file": "client/src/hooks/useAuth.ts",
+    "lineCount": 11,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 144,
+    "file": "client/src/hooks/useResource.ts",
+    "lineCount": 101,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 145,
+    "file": "client/src/index.css",
+    "lineCount": 135,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 146,
+    "file": "client/src/main.jsx",
+    "lineCount": 13,
+    "ext": ".jsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 147,
+    "file": "client/src/platform/CreateBusinessDialog.tsx",
+    "lineCount": 156,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 148,
+    "file": "client/src/platform/OneTimeCredentialDialog.tsx",
+    "lineCount": 66,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 149,
+    "file": "client/src/platform/PasswordChangePage.tsx",
+    "lineCount": 113,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 150,
+    "file": "client/src/platform/PlatformBusinessAdminsPage.tsx",
+    "lineCount": 231,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 151,
+    "file": "client/src/platform/PlatformBusinessesPage.tsx",
+    "lineCount": 249,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 152,
+    "file": "client/src/platform/PlatformDashboardPage.tsx",
+    "lineCount": 122,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 153,
+    "file": "client/src/platform/PlatformLayout.tsx",
+    "lineCount": 137,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 154,
+    "file": "client/src/platform/PlatformRouteGuard.tsx",
+    "lineCount": 26,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 155,
+    "file": "client/src/platform/components.tsx",
+    "lineCount": 112,
+    "ext": ".tsx",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 156,
+    "file": "client/src/platform/platform.css",
+    "lineCount": 741,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 157,
+    "file": "client/src/platform/platformApi.ts",
+    "lineCount": 129,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 158,
+    "file": "client/src/platform/platformPaths.ts",
+    "lineCount": 22,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 159,
+    "file": "client/src/platform/platformUtils.ts",
+    "lineCount": 31,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 160,
+    "file": "client/src/shared/industryConfig.ts",
+    "lineCount": 446,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 161,
+    "file": "client/src/shared/industryImportTemplates.ts",
+    "lineCount": 678,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 162,
+    "file": "client/src/styles/app-chrome.css",
+    "lineCount": 385,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 163,
+    "file": "client/src/styles/base.css",
+    "lineCount": 132,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 164,
+    "file": "client/src/styles/modern-dashboard.css",
+    "lineCount": 3460,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 165,
+    "file": "client/src/styles/tokens.css",
+    "lineCount": 200,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 166,
+    "file": "client/src/styles/ui-system.css",
+    "lineCount": 294,
+    "ext": ".css",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 167,
+    "file": "client/src/types/index.ts",
+    "lineCount": 196,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 168,
+    "file": "client/src/utils/productFamilies.ts",
+    "lineCount": 33,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  },
+  {
+    "index": 169,
+    "file": "client/src/vite-env.d.ts",
+    "lineCount": 2,
+    "ext": ".ts",
+    "findingsCount": 0,
+    "findings": []
+  }
+]

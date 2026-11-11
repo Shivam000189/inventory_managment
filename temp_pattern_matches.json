@@ -1,0 +1,1232 @@
+[
+  {
+    "file": "client\\src\\api\\client.ts",
+    "line": 9,
+    "text": "// In production, fallback to relative /api (can be overridden by VITE_API_URL)",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\api\\productImportApi.ts",
+    "line": 16,
+    "text": "const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') || localStorage.getItem('sr_token') : ",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\app\\App.jsx",
+    "line": 79,
+    "text": "<Suspense fallback={",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\App.jsx",
+    "line": 116,
+    "text": "<Suspense fallback={",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\App.jsx",
+    "line": 224,
+    "text": "<Suspense fallback={",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 49,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 54,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 142,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 155,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 161,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 169,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 180,
+    "text": "<Suspense fallback={<TablePageSkeleton className=\"p-6\" />}>",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\app\\routes.jsx",
+    "line": 273,
+    "text": "// Status & Fallback",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\components\\feedback\\AsyncBoundary.tsx",
+    "line": 9,
+    "text": "fallback?: ReactNode;",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\components\\feedback\\AsyncBoundary.tsx",
+    "line": 20,
+    "text": "fallback,",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\components\\feedback\\AsyncBoundary.tsx",
+    "line": 25,
+    "text": "if (fallback) return <>{fallback}</>;",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\context\\ThemeProvider.tsx",
+    "line": 12,
+    "text": "localStorage.getItem(\"stockroom-theme\") ||",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\context\\ThemeProvider.tsx",
+    "line": 20,
+    "text": "localStorage.setItem(\"stockroom-theme\", theme);",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\common\\DateRangePicker.tsx",
+    "line": 20,
+    "text": "const yesterday = new Date(Date.now() - 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 100,
+    "text": "// Download industry-specific sample Excel or PDF template",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 106,
+    "text": "setErrorMessage(err.message || 'Failed to download sample template. Please check your connection.');",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 110,
+    "text": "// Local CSV parsing fallback if backend extraction fails",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 305,
+    "text": "// 2. Fallback to client-side parsing if CSV",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 308,
+    "text": "const fallbackRows = await parseLocalCsv(file);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 309,
+    "text": "setExtractedRows(fallbackRows);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 366,
+    "text": ": 'No valid rows available to import. Check your file formatting or download the sample template below.'",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 421,
+    "text": "// Fallback: Add directly to AppContext state",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 427,
+    "text": "barcode: r.barcode || `890${Math.floor(100000000 + Math.random() * 900000000)}`,",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 507,
+    "text": "Check your file formatting or download the sample template below.",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 606,
+    "text": "{/* Sample Template Section */}",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 614,
+    "text": "Download our ready-to-use Excel template or PDF sample customized with schema fields for {templateConfig.label}.",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\components\\modals\\BulkImportModal.tsx",
+    "line": 632,
+    "text": "<span>Download PDF Sample</span>",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 82,
+    "text": "id: String(p.productId || p.id || p._id || `prod-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 199,
+    "text": "id: String(s.supplierId || s.id || s._id || `sup-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 249,
+    "text": "id: String(c.customerId || c.id || c._id || `cust-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 274,
+    "text": "id: String(po.purchaseOrderId || po.id || po._id || `po-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 341,
+    "text": "id: String(so.salesOrderId || so.id || so._id || `bill-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 445,
+    "text": "id: String(m.transactionId || m.id || m._id || `tx-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 555,
+    "text": "const fallbackContext: AppContextType = ({",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 848,
+    "text": "id: String(m.id || m.memberId || m._id || m.userId || m.accountId || `user-${Date.now()}`),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 964,
+    "text": "const tempId = `prod-${Date.now()}`;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 985,
+    "text": "id: `tx-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1027,
+    "text": "id: `tx-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1061,
+    "text": "id: `tx-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1096,
+    "text": "id: `tx-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1123,
+    "text": "const tempId = `sup-${Date.now()}`;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1157,
+    "text": "const tempId = `po-${Date.now()}`;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1223,
+    "text": "id: `tx-${Date.now()}-${item.productId}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1277,
+    "text": "const tempId = `bill-${Date.now()}`;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1307,
+    "text": "id: `tx-${Date.now()}-${item.productId}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1409,
+    "text": "id: `tx-${Date.now()}-${item.productId}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1438,
+    "text": "const tempId = `cust-${Date.now()}`;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\context\\AppContext.tsx",
+    "line": 1720,
+    "text": "return fallbackContext;",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\lib\\api.ts",
+    "line": 27,
+    "text": "localStorage.removeItem('sr_token');",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\lib\\api.ts",
+    "line": 28,
+    "text": "localStorage.removeItem('sr_csrf');",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\lib\\api.ts",
+    "line": 230,
+    "text": "const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') || localStorage.getItem('sr_token') : ",
+    "pattern": "/localStorage/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\BatchManagementPage.tsx",
+    "line": 55,
+    "text": "// Fallback: derive batches from products catalog if endpoint empty",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\BatchManagementPage.tsx",
+    "line": 59,
+    "text": "const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 180 * 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\BatchManagementPage.tsx",
+    "line": 60,
+    "text": "const diffDays = Math.round((exp.getTime() - Date.now()) / 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\BatchManagementPage.tsx",
+    "line": 135,
+    "text": "batchNumber: `B${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\BatchManagementPage.tsx",
+    "line": 137,
+    "text": "expiryDate: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ColorManagementPage.tsx",
+    "line": 68,
+    "text": "// Fetch colors from API with fallback to products-derived colors",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ColorManagementPage.tsx",
+    "line": 79,
+    "text": "// Fallback: derive unique colors from products catalog",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ColorManagementPage.tsx",
+    "line": 115,
+    "text": "id: `fallback-${idx}`,",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ProductVariantsPage.tsx",
+    "line": 59,
+    "text": "// Fetch variants from clothingApi or fallback to products catalog",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ProductVariantsPage.tsx",
+    "line": 78,
+    "text": "// Fallback: derive variants from existing products",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ProductVariantsPage.tsx",
+    "line": 189,
+    "text": "console.warn('Fallback variant adjustment:', apiErr);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\PromotionsPage.tsx",
+    "line": 60,
+    "text": "// Fetch promotions from server or fall back to curated sample promotions",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\PromotionsPage.tsx",
+    "line": 142,
+    "text": "setCode(`SAVE${Math.floor(10 + Math.random() * 89)}`);",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\PromotionsPage.tsx",
+    "line": 185,
+    "text": "console.warn('API update promotion fallback:', apiErr);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\PromotionsPage.tsx",
+    "line": 193,
+    "text": "id: `promo-${Date.now().toString().slice(-4)}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\PromotionsPage.tsx",
+    "line": 200,
+    "text": "console.warn('API create promotion fallback:', apiErr);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ReplenishmentPage.tsx",
+    "line": 79,
+    "text": "// Fallback: derive replenishment items from products low on stock",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ReplenishmentPage.tsx",
+    "line": 108,
+    "text": "console.warn('Fallback replenishment deriving from products:', err);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ReplenishmentPage.tsx",
+    "line": 237,
+    "text": "// Local fallback simulation if endpoint returns mock",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\ReplenishmentPage.tsx",
+    "line": 237,
+    "text": "// Local fallback simulation if endpoint returns mock",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\VariantGridPage.tsx",
+    "line": 79,
+    "text": "// Populate mock or server stock for the active product",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\clothing\\VariantGridPage.tsx",
+    "line": 137,
+    "text": "console.warn('API saveVariants warning, fallback applied locally:', err);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\CustomersPage.tsx",
+    "line": 55,
+    "text": "const twoWeeksAgoTime = Date.now() - TWO_WEEKS_MS;",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ExpiryTrackingPage.tsx",
+    "line": 39,
+    "text": "// Fallback from products",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ExpiryTrackingPage.tsx",
+    "line": 40,
+    "text": "const fallback: ProductBatch[] = products",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ExpiryTrackingPage.tsx",
+    "line": 43,
+    "text": "const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 90 * 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ExpiryTrackingPage.tsx",
+    "line": 44,
+    "text": "const diffDays = Math.round((exp.getTime() - Date.now()) / 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ExpiryTrackingPage.tsx",
+    "line": 75,
+    "text": "setBatches(fallback);",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\OverviewPage.tsx",
+    "line": 38,
+    "text": "const now = Date.now();",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ProductsPage.tsx",
+    "line": 244,
+    "text": "sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ProductsPage.tsx",
+    "line": 245,
+    "text": "barcode: `890${Math.floor(100000000 + Math.random() * 900000000)}`,",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ProductsPage.tsx",
+    "line": 257,
+    "text": "batchNumber: isPharmacy ? `B${new Date().getFullYear()}${String(Math.floor(100 + Math.random() * 900))}` : '',",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ProductsPage.tsx",
+    "line": 1083,
+    "text": "sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\ProductsPage.tsx",
+    "line": 1701,
+    "text": "<option value=\"Gift/Sample\">Customer Sample / Gift</option>",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 67,
+    "text": "// Initialize sample serialized units from products catalog or fallback",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 67,
+    "text": "// Initialize sample serialized units from products catalog or fallback",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 102,
+    "text": "// Fallback default serialized items",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 105,
+    "text": "id: 'sn-sample-1',",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 117,
+    "text": "id: 'sn-sample-2',",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 131,
+    "text": "id: 'sn-sample-3',",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 203,
+    "text": "setSerialInput(`SN-${Date.now().toString().slice(-6)}`);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\SerialNumbersPage.tsx",
+    "line": 247,
+    "text": "id: `sn-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\StockAdjustmentsPage.tsx",
+    "line": 130,
+    "text": "setReference(`ADJ-${Date.now().toString().slice(-5)}`);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\StockInwardPage.tsx",
+    "line": 125,
+    "text": "setReference(`IN-${Date.now().toString().slice(-5)}`);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\StockOutwardPage.tsx",
+    "line": 119,
+    "text": "setReference(`OUT-${Date.now().toString().slice(-5)}`);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\StockOutwardPage.tsx",
+    "line": 528,
+    "text": "<option value=\"Sample / Promotion\">Sample / Promotion</option>",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 71,
+    "text": "// Initialize sample warranty records derived from products catalog",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 113,
+    "text": "id: 'war-sample-1',",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 131,
+    "text": "id: 'war-sample-2',",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 219,
+    "text": "setInvoiceNumber(`INV-${Date.now().toString().slice(-4)}`);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 246,
+    "text": "const diffDays = Math.round((eDate.getTime() - Date.now()) / 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 277,
+    "text": "id: `war-${Date.now()}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 278,
+    "text": "policyNumber: `WAR-${Date.now().toString().slice(-6)}`,",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\dashboard\\pages\\WarrantyTrackingPage.tsx",
+    "line": 543,
+    "text": "const diffDays = Math.round((end.getTime() - Date.now()) / 86400000);",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 126,
+    "text": "Right Pane: Authentication Form & Quick Demo Actions (Single-Frame Compact)",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 230,
+    "text": "font-weight: 400; /* Clean, lightweight elegant font like reference mockup */",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 442,
+    "text": "Compact 1-Click Demo Section — Clay Pill Badges",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 444,
+    "text": ".auth-demo-wrapper {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 451,
+    "text": ".auth-demo-header {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 457,
+    "text": ".auth-demo-rule {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 463,
+    "text": ".auth-demo-badge {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 479,
+    "text": ".auth-demo-pill-grid {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 485,
+    "text": ".auth-demo-pill {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 506,
+    "text": ".auth-demo-pill:hover:not(:disabled) {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 508,
+    "text": "border-color: var(--demo-accent, var(--auth-brand-color));",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 516,
+    "text": ".auth-demo-pill:active:not(:disabled) {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 520,
+    "text": ".auth-demo-pill.active {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 521,
+    "text": "border-color: var(--demo-accent, var(--auth-brand-color));",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 525,
+    "text": ".auth-demo-pill-icon {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 532,
+    "text": ".auth-demo-pill-label {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.css",
+    "line": 611,
+    "text": ".auth-demo-pill-grid {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 25,
+    "text": "interface DemoAccount {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 34,
+    "text": "const DEMO_ACCOUNTS: DemoAccount[] = [",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 92,
+    "text": "const [activeDemoId, setActiveDemoId] = useState<string | null>(null)",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 115,
+    "text": "const handleDemoLogin = async (account: DemoAccount) => {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 121,
+    "text": "setActiveDemoId(account.id)",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 130,
+    "text": "setActiveDemoId(null)",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 148,
+    "text": "{/* Right Side: Authentication Form & Quick Demos */}",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 261,
+    "text": "{submitting && !activeDemoId ? (",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 272,
+    "text": "{/* Compact 1-Click Demo Section */}",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 273,
+    "text": "<div className=\"auth-demo-wrapper\" aria-labelledby=\"demo-heading\">",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 274,
+    "text": "<div className=\"auth-demo-header\">",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 275,
+    "text": "<span className=\"auth-demo-rule\" />",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 276,
+    "text": "<span className=\"auth-demo-badge\" id=\"demo-heading\">",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 277,
+    "text": "<Sparkles size={12} className=\"auth-sparkle\" /> Quick 1-Click Demo",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 279,
+    "text": "<span className=\"auth-demo-rule\" />",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 282,
+    "text": "<div className=\"auth-demo-pill-grid\">",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 283,
+    "text": "{DEMO_ACCOUNTS.map((account) => {",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 285,
+    "text": "const isLoggingIn = activeDemoId === account.id && submitting",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 290,
+    "text": "className={`auth-demo-pill ${activeDemoId === account.id ? 'active' : ''}`}",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 291,
+    "text": "onClick={() => handleDemoLogin(account)}",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 294,
+    "text": "style={{ '--demo-accent': account.accent } as React.CSSProperties}",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 296,
+    "text": "<span className=\"auth-demo-pill-icon\" style={{ color: account.accent }}>",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\auth\\AuthPage.tsx",
+    "line": 299,
+    "text": "<span className=\"auth-demo-pill-label\">{account.name}</span>",
+    "pattern": "/demo/i"
+  },
+  {
+    "file": "client\\src\\features\\industries\\clothing\\ClothingModule.jsx",
+    "line": 15,
+    "text": "id: Math.random().toString(36).slice(2, 9),",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\industries\\generic\\IndustryModule.jsx",
+    "line": 127,
+    "text": "const [stableNow] = useState(() => Date.now())",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\inventory\\StockHistoryView.jsx",
+    "line": 69,
+    "text": "const [from, setFrom] = useState(() => toDateValue(Date.now() - 30 * 864e5))",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\inventory\\StockHistoryView.jsx",
+    "line": 70,
+    "text": "const [to, setTo] = useState(() => toDateValue(Date.now()))",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 1,
+    "text": "// Product mockups drawn in HTML/CSS (no screenshots), based on the real",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 2,
+    "text": "// dashboard, POS and mobile screens. Sample figures only.",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 21,
+    "text": "export function DashboardMock() {",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 80,
+    "text": "export function PhoneMock({ variant = \"dashboard\" }) {",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 145,
+    "text": "<div className=\"lp-tour-mock\">",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 146,
+    "text": "<div className=\"lp-tour-mock-head\"><b>Inventory overview</b><span>View all →</span></div>",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 162,
+    "text": "<div className=\"lp-tour-mock\">",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 163,
+    "text": "<div className=\"lp-tour-mock-head\"><b>Purchase order PO-0218</b><span className=\"lp-chip chip-ok\">Partially received</sp",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 181,
+    "text": "<div className=\"lp-tour-mock lp-pos-mock\">",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 183,
+    "text": "<div className=\"lp-tour-mock-head\"><b>POS · Counter #01</b><span className=\"lp-chip chip-ok\">Shift open</span></div>",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 199,
+    "text": "<div className=\"lp-tour-mock\">",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\components\\DeviceMockups.jsx",
+    "line": 200,
+    "text": "<div className=\"lp-tour-mock-head\"><b>Business profile</b><span className=\"lp-chip chip-ok\">INR · Pharmacy</span></div>",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 164,
+    "text": "/* tone helpers shared by mockups and floats */",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 171,
+    "text": "/* ---------- Dashboard mockup ---------- */",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 225,
+    "text": "/* ---------- Phone mockup ---------- */",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 326,
+    "text": ".lp-tour-mock { padding: 22px; border-radius: 18px; background: var(--lp-card); border: 1px solid var(--lp-line); font-s",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 327,
+    "text": ".lp-tour-mock-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px;",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 328,
+    "text": ".lp-tour-mock-head b { font-size: 17px; letter-spacing: -.4px; }",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 329,
+    "text": ".lp-tour-mock-head > span:not(.lp-chip) { color: var(--lp-brand-light); font-size: 13px; font-weight: 700; }",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 350,
+    "text": ".lp-pos-mock { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 511,
+    "text": ".lp-tour-mock { padding: 14px; font-size: 12px; }",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\landing.css",
+    "line": 514,
+    "text": ".lp-pos-mock, .lp-form-grid { grid-template-columns: 1fr; }",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\LandingPage.jsx",
+    "line": 4,
+    "text": "import { DashboardMock, PhoneMock, TourPanel } from \"./components/DeviceMockups.jsx\";",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\LandingPage.jsx",
+    "line": 222,
+    "text": "<DashboardMock />",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\LandingPage.jsx",
+    "line": 225,
+    "text": "<PhoneMock variant=\"dashboard\" />",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\landing\\LandingPage.jsx",
+    "line": 356,
+    "text": "<PhoneMock variant={v} />",
+    "pattern": "/mock/i"
+  },
+  {
+    "file": "client\\src\\features\\product-import\\ProductImportPage.jsx",
+    "line": 78,
+    "text": "async function downloadSampleTemplate(industry, businessName, format = \"xlsx\") {",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\features\\product-import\\ProductImportPage.jsx",
+    "line": 328,
+    "text": "onClick={() => downloadSampleTemplate(business.industry, business.name, \"xlsx\")}",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\features\\product-import\\ProductImportPage.jsx",
+    "line": 335,
+    "text": "onClick={() => downloadSampleTemplate(business.industry, business.name, \"pdf\")}",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\features\\product-import\\ProductImportPage.jsx",
+    "line": 337,
+    "text": "Download PDF Sample",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\features\\purchasing\\ReceivingGrnPage.jsx",
+    "line": 575,
+    "text": "const state = step.n < currentStep ? 'done' : step.n === currentStep ? 'active' : 'todo'",
+    "pattern": "/TODO/i"
+  },
+  {
+    "file": "client\\src\\features\\returns\\PurchaseReturnsPage.jsx",
+    "line": 422,
+    "text": "<tr key={item.returnId || Math.random()} className=\"hover:bg-[#FAF6EF]/60 transition-colors\">",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\returns\\ReturnsPage.css",
+    "line": 122,
+    "text": ".ret-step-chip.todo .ret-step-chip-label strong {",
+    "pattern": "/TODO/i"
+  },
+  {
+    "file": "client\\src\\features\\returns\\SalesReturnsPage.jsx",
+    "line": 211,
+    "text": "idempotencyKey.current ||= globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\returns\\SalesReturnsPage.jsx",
+    "line": 211,
+    "text": "idempotencyKey.current ||= globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`",
+    "pattern": "/Date\\.now\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\returns\\SalesReturnsPage.jsx",
+    "line": 329,
+    "text": "['Choose item & reason', !orderId ? 'todo' : currentStep === 2 ? 'active' : 'completed'],",
+    "pattern": "/TODO/i"
+  },
+  {
+    "file": "client\\src\\features\\returns\\SalesReturnsPage.jsx",
+    "line": 330,
+    "text": "['Refund method & restock', currentStep === 3 ? 'active' : 'todo'],",
+    "pattern": "/TODO/i"
+  },
+  {
+    "file": "client\\src\\features\\sales\\SalesOrdersPage.jsx",
+    "line": 34,
+    "text": "id: Math.random().toString(36).slice(2, 9),",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\features\\sales\\SalesOrdersPage.jsx",
+    "line": 156,
+    "text": "id: item.productId || Math.random().toString(36).slice(2, 9),",
+    "pattern": "/Math\\.random\\(\\)/g"
+  },
+  {
+    "file": "client\\src\\shared\\industryConfig.ts",
+    "line": 158,
+    "text": "export function normalizeConfigValue(value: unknown, fallback = 'other'): string {",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryConfig.ts",
+    "line": 160,
+    "text": "if (!s) return fallback",
+    "pattern": "/fallback/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 3,
+    "text": "* Provides custom CSV schemas, column headers, and realistic sample data",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 19,
+    "text": "sampleRows: Record<string, string | number>[];",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 46,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 167,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 284,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 366,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 444,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 525,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 581,
+    "text": "sampleRows: [",
+    "pattern": "/sample/i"
+  },
+  {
+    "file": "client\\src\\shared\\industryImportTemplates.ts",
+    "line": 667,
+    "text": "const rowsLines = config.sampleRows.map((row) => {",
+    "pattern": "/sample/i"
+  }
+]

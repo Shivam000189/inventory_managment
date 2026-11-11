@@ -2,6 +2,7 @@ import { SalesOrder, Product, Customer } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { withTransaction } from '../config/db.js'
 import { applyStockChange } from './inventoryService.js'
+import { getNextInvoiceNumber } from './invoiceSequenceService.js'
 import { toObjectId, toNumber, assert } from '../validators/assert.js'
 
 function scoped(businessId, extra = {}) {
@@ -22,7 +23,19 @@ async function buildItems(businessId, rawItems) {
     const discount = toNumber(item.discount ?? 0, 'Discount', { min: 0 })
     const tax = toNumber(item.tax ?? 0, 'Tax', { min: 0 })
     const total = Math.max(0, quantity * sellingPrice - discount + tax)
-    return { productId: product._id, productName: product.name, quantity, sellingPrice, discount, tax, total }
+    const costPrice = Number(product.purchasePrice || 0)
+    const costStatus = costPrice > 0 ? 'verified' : 'missing'
+    return {
+      productId: product._id,
+      productName: product.name,
+      quantity,
+      sellingPrice,
+      costPrice,
+      costStatus,
+      discount,
+      tax,
+      total,
+    }
   })
 }
 
@@ -51,22 +64,29 @@ export async function getOrder(businessId, id) {
 }
 
 export async function createOrder(businessId, payload, createdBy) {
-  const customer = await Customer.findOne(scoped(businessId, { _id: toObjectId(payload.customerId, 'customer id') }))
-  assert(customer, 'Add a customer before creating an order.')
-  const items = await buildItems(businessId, payload.items)
-  const doc = await SalesOrder.create({
-    business: scoped(businessId).business,
-    orderNumber: `SO-${String(Date.now()).slice(-6)}`,
-    customerId: customer._id,
-    customerName: customer.name,
-    items,
-    ...totals(items),
-    status: 'Pending',
-    paymentStatus: 'Unpaid',
-    notes: (payload.notes || '').trim(),
-    createdBy,
+  return withTransaction(async (session) => {
+    const customer = await Customer.findOne(scoped(businessId, { _id: toObjectId(payload.customerId, 'customer id') })).session(session)
+    assert(customer, 'Add a customer before creating an order.')
+    const items = await buildItems(businessId, payload.items)
+    const seq = await getNextInvoiceNumber(session, businessId, {
+      series: 'SO',
+      prefix: 'SO-',
+      startingNumber: 1001,
+    })
+    const [doc] = await SalesOrder.create([{
+      business: scoped(businessId).business,
+      orderNumber: seq.invoiceNumber,
+      customerId: customer._id,
+      customerName: customer.name,
+      items,
+      ...totals(items),
+      status: 'Pending',
+      paymentStatus: 'Unpaid',
+      notes: (payload.notes || '').trim(),
+      createdBy,
+    }], { session })
+    return doc.toJSON()
   })
-  return doc.toJSON()
 }
 
 export async function updateOrder(businessId, id, payload) {

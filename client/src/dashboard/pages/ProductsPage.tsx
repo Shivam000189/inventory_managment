@@ -21,6 +21,8 @@ import {
   Clock,
   AlertTriangle,
   MapPin,
+  Package,
+  RefreshCw,
 } from 'lucide-react';
 import { ProductIcon } from '../components/common/ProductIcon';
 import { Badge } from '../components/common/Badge';
@@ -39,7 +41,18 @@ import {
 } from '../../shared/industryConfig';
 
 export const ProductsPage: React.FC = () => {
-  const { products, addProduct, updateProduct, deleteProduct, adjustStock, suppliers, isLoadingBackend, businessProfile } = useApp();
+  const {
+    products,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    adjustStock,
+    suppliers,
+    isLoadingBackend,
+    businessProfile,
+    syncErrors,
+    refreshBackendData,
+  } = useApp();
 
   const isPharmacy = isPharmacyBusiness(businessProfile);
   const industryStr = String((businessProfile as any)?.industry || businessProfile?.businessType || '').toLowerCase();
@@ -159,12 +172,12 @@ export const ProductsPage: React.FC = () => {
     barcode: '',
     category: industryPresets[0] || (isPharmacy ? 'Medicines' : isClothing ? 'Apparel' : isGrocery ? 'Groceries' : 'General'),
     unit: isPharmacy ? 'strip' : isClothing ? 'pcs' : isGrocery ? 'packet' : 'pcs',
-    purchasePrice: 100,
-    sellingPrice: 199,
-    mrp: 199,
-    taxRate: 18,
-    stock: 10,
-    reorderLevel: 10,
+    purchasePrice: 0,
+    sellingPrice: 0,
+    mrp: 0,
+    taxRate: isPharmacy ? 12 : (businessProfile?.defaultGstRate ?? businessProfile?.defaultTaxRate ?? 18),
+    stock: 0,
+    reorderLevel: businessProfile?.lowStockThreshold ?? 10,
     supplierId: suppliers[0]?.id || '',
     description: '',
     active: true,
@@ -241,16 +254,16 @@ export const ProductsPage: React.FC = () => {
     setIsCustomCategory(false);
     setFormData({
       name: '',
-      sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
-      barcode: `890${Math.floor(100000000 + Math.random() * 900000000)}`,
+      sku: '',
+      barcode: '',
       category: industryPresets[0] || (isPharmacy ? 'Medicines' : isClothing ? 'Apparel' : isGrocery ? 'Groceries' : 'General'),
       unit: isPharmacy ? 'strip' : isClothing ? 'pcs' : isGrocery ? 'packet' : 'pcs',
-      purchasePrice: 200,
-      sellingPrice: 399,
-      mrp: 450,
-      taxRate: isPharmacy ? 12 : 18,
-      stock: 20,
-      reorderLevel: 10,
+      purchasePrice: 0,
+      sellingPrice: 0,
+      mrp: 0,
+      taxRate: isPharmacy ? 12 : (businessProfile?.defaultGstRate ?? businessProfile?.defaultTaxRate ?? 18),
+      stock: 0,
+      reorderLevel: businessProfile?.lowStockThreshold ?? 10,
       supplierId: suppliers[0]?.id || '',
       description: '',
       active: true,
@@ -589,25 +602,70 @@ export const ProductsPage: React.FC = () => {
           />
         )
       ) : filteredProducts.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 text-center border border-[#EEE6DA] flex flex-col items-center justify-center shadow-2xs">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center mb-3">
-            <Search size={22} />
+        products.length === 0 && syncErrors?.products ? (
+          <div className="bg-white rounded-2xl p-12 text-center border border-[#F8B4B4] bg-[#FDECEC]/20 flex flex-col items-center justify-center shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#FDECEC] text-[#D64545] flex items-center justify-center mb-3">
+              <AlertTriangle size={22} />
+            </div>
+            <h3 className="text-sm font-semibold text-[#1C1B18] text-center w-full">
+              Failed to load product catalog
+            </h3>
+            <p className="text-xs text-[#6B665E] mt-1.5 max-w-md text-center mx-auto leading-relaxed w-full">
+              {syncErrors.products}. Please check your connection and retry.
+            </p>
+            <button
+              type="button"
+              onClick={() => refreshBackendData()}
+              className="mt-4 px-5 py-2.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-[13px] font-semibold transition-all cursor-pointer shadow-xs inline-flex items-center justify-center gap-1.5 active:scale-95"
+            >
+              <RefreshCw size={14} />
+              <span>Retry Loading Products</span>
+            </button>
           </div>
-          <h3 className="text-sm font-semibold text-[#1C1B18] text-center w-full">
-            No products match your search
-          </h3>
-          <p className="text-xs text-[#6B665E] mt-1.5 max-w-md text-center mx-auto leading-relaxed w-full">
-            Try adjusting filters or adding a new product to your master inventory catalog.
-          </p>
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="mt-4 px-5 py-2.5 rounded-xl bg-[#72B376] hover:bg-[#63A367] text-black text-[13px] font-extrabold transition-all cursor-pointer shadow-xs inline-flex items-center justify-center gap-1.5 active:scale-95"
-          >
-            <Plus size={15} strokeWidth={2.5} className="text-black" />
-            <span>Add New {itemNoun}</span>
-          </button>
-        </div>
+        ) : products.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 text-center border border-[#EEE6DA] flex flex-col items-center justify-center shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center mb-3">
+              <Package size={22} />
+            </div>
+            <h3 className="text-sm font-semibold text-[#1C1B18] text-center w-full">
+              No products found in catalog
+            </h3>
+            <p className="text-xs text-[#6B665E] mt-1.5 max-w-md text-center mx-auto leading-relaxed w-full">
+              Your inventory catalog is currently empty. Add your first {itemNoun.toLowerCase()} to get started.
+            </p>
+            <button
+              type="button"
+              onClick={handleOpenAdd}
+              className="mt-4 px-5 py-2.5 rounded-xl bg-[#72B376] hover:bg-[#63A367] text-black text-[13px] font-extrabold transition-all cursor-pointer shadow-xs inline-flex items-center justify-center gap-1.5 active:scale-95"
+            >
+              <Plus size={15} strokeWidth={2.5} className="text-black" />
+              <span>Add First {itemNoun}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl p-12 text-center border border-[#EEE6DA] flex flex-col items-center justify-center shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center mb-3">
+              <Search size={22} />
+            </div>
+            <h3 className="text-sm font-semibold text-[#1C1B18] text-center w-full">
+              No products match your search
+            </h3>
+            <p className="text-xs text-[#6B665E] mt-1.5 max-w-md text-center mx-auto leading-relaxed w-full">
+              Try adjusting your query, category filter, or stock level criteria.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('All');
+                setStatusFilter('All');
+              }}
+              className="mt-4 px-4 py-2 rounded-xl bg-[#FAF6EF] hover:bg-[#EEE6DA] text-[#1C1B18] text-xs font-semibold transition-all cursor-pointer border border-[#EEE6DA]"
+            >
+              Clear All Filters
+            </button>
+          </div>
+        )
       ) : viewMode === 'table' ? (
         <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">

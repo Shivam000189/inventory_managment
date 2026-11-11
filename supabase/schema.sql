@@ -407,6 +407,8 @@ CREATE TABLE IF NOT EXISTS sales_orders (
     refunded_amount NUMERIC(15, 2) NOT NULL DEFAULT 0,
     returned_value NUMERIC(15, 2) NOT NULL DEFAULT 0,
     return_adjustment_amount NUMERIC(15, 2) NOT NULL DEFAULT 0,
+    idempotency_key TEXT DEFAULT '',
+    request_fingerprint TEXT DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -415,6 +417,25 @@ CREATE TABLE IF NOT EXISTS sales_orders (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sales_orders_invoice 
 ON sales_orders (business_id, invoice_number) 
 WHERE invoice_number IS NOT NULL AND invoice_number <> '';
+
+-- PARTIAL UNIQUE INDEX FOR IDEMPOTENCY KEY
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sales_orders_idempotency 
+ON sales_orders (business_id, idempotency_key) 
+WHERE idempotency_key IS NOT NULL AND idempotency_key <> '';
+
+-- INVOICE SEQUENCES TABLE (Per-business atomic sequential counter)
+CREATE TABLE IF NOT EXISTS invoice_sequences (
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    series TEXT NOT NULL DEFAULT 'POS',
+    current_value BIGINT NOT NULL DEFAULT 0,
+    prefix TEXT NOT NULL DEFAULT 'INV',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (business_id, series)
+);
+
+CREATE INDEX IF NOT EXISTS idx_invoice_sequences_business 
+ON invoice_sequences (business_id);
 
 -- PURCHASE ORDERS TABLE
 CREATE TABLE IF NOT EXISTS purchase_orders (

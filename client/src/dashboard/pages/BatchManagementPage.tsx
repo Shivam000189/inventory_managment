@@ -3,14 +3,11 @@ import {
   Layers,
   Plus,
   Search,
-  Calendar,
   AlertTriangle,
   Clock,
   Trash2,
   X,
   CheckCircle2,
-  Sparkles,
-  Filter,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
 import { useApp } from '../context/AppContext';
@@ -46,49 +43,18 @@ export const BatchManagementPage: React.FC = () => {
     notes: '',
   });
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const loadBatches = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await batchApi.list();
-      setBatches(data);
-    } catch {
-      // Fallback: derive batches from products catalog if endpoint empty
-      const derived: ProductBatch[] = products
-        .filter((p) => p.batchNumber)
-        .map((p) => {
-          const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 180 * 86400000);
-          const diffDays = Math.round((exp.getTime() - Date.now()) / 86400000);
-          let status: ProductBatch['status'] = 'active';
-          if (p.stock <= 0) status = 'depleted';
-          else if (diffDays < 0) status = 'expired';
-          else if (diffDays <= 30) status = 'critical_expiry';
-          else if (diffDays <= 60) status = 'expiring_soon';
-
-          return {
-            id: `batch-${p.id}`,
-            businessId: '',
-            productId: p.id,
-            productName: p.name,
-            productSku: p.sku,
-            category: p.category,
-            genericName: p.genericName,
-            manufacturer: p.manufacturer,
-            unit: p.unit || 'strip',
-            batchNumber: p.batchNumber || 'LOT-01',
-            manufacturingDate: null,
-            expiryDate: exp.toISOString().slice(0, 10),
-            mrp: p.mrp || p.sellingPrice,
-            purchasePrice: p.purchasePrice,
-            sellingPrice: p.sellingPrice,
-            currentStock: p.stock,
-            supplierName: p.supplierName || (p as any).supplier || '',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            daysUntilExpiry: diffDays,
-            status,
-          };
-        });
-      setBatches(derived);
+      setBatches(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      console.error('Failed to load batches from API:', err);
+      setLoadError(err?.message || 'Failed to load batch ledger from server.');
+      setBatches([]);
     } finally {
       setLoading(false);
     }
@@ -103,11 +69,12 @@ export const BatchManagementPage: React.FC = () => {
     setTimeout(() => setActionNotice(null), 3500);
   };
 
-  // Metrics
+  // Metrics (only categorize lots with a genuine valid expiry date; never classify missing expiry as safe)
   const totalLots = batches.length;
-  const activeLots = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0).length;
-  const expiringSoon = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 60).length;
-  const expiredLots = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry < 0).length;
+  const batchesWithExpiry = batches.filter((b) => b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
+  const activeLots = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0).length;
+  const expiringSoon = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 60).length;
+  const expiredLots = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry < 0).length;
 
   const filteredBatches = useMemo(() => {
     return batches.filter((b) => {
@@ -120,9 +87,11 @@ export const BatchManagementPage: React.FC = () => {
 
       if (!matchSearch) return false;
 
-      if (activeTab === 'active') return b.currentStock > 0 && b.daysUntilExpiry > 60;
-      if (activeTab === 'expiring') return b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 60;
-      if (activeTab === 'expired') return b.currentStock > 0 && b.daysUntilExpiry < 0;
+      const hasValidExpiry = Boolean(b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
+
+      if (activeTab === 'active') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry > 60;
+      if (activeTab === 'expiring') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 60;
+      if (activeTab === 'expired') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry < 0;
       if (activeTab === 'depleted') return b.currentStock <= 0;
       return true;
     });
@@ -134,7 +103,7 @@ export const BatchManagementPage: React.FC = () => {
       productId: firstMed?.id || '',
       batchNumber: `B${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
       manufacturingDate: new Date().toISOString().slice(0, 10),
-      expiryDate: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),
+      expiryDate: '', // Explicit empty - must be entered by user
       mrp: firstMed?.mrp || firstMed?.sellingPrice || 100,
       purchasePrice: firstMed?.purchasePrice || 60,
       sellingPrice: firstMed?.sellingPrice || 90,
@@ -159,7 +128,10 @@ export const BatchManagementPage: React.FC = () => {
 
   const handleSaveBatch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.productId || !formData.batchNumber || !formData.expiryDate) return;
+    if (!formData.productId || !formData.batchNumber || !formData.expiryDate.trim()) {
+      showToast('Product, Batch Number, and Expiry Date are mandatory.');
+      return;
+    }
     try {
       await batchApi.create(formData);
       showToast(`Batch ${formData.batchNumber} recorded successfully.`);
@@ -278,6 +250,23 @@ export const BatchManagementPage: React.FC = () => {
         />
       </div>
 
+      {/* Error state banner */}
+      {loadError && (
+        <div className="bg-[#FDECEC] border border-[#F8B4B4] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#D64545]">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="shrink-0" />
+            <span className="font-medium">{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadBatches}
+            className="px-3 py-1.5 rounded-xl bg-white text-[#D64545] border border-[#F8B4B4] hover:bg-[#FDECEC] font-semibold transition-all cursor-pointer shadow-2xs"
+          >
+            Retry Loading
+          </button>
+        </div>
+      )}
+
       {/* Filter Tabs & Search Bar */}
       <div className="bg-white rounded-2xl border border-[#EEE6DA] p-4 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -380,29 +369,42 @@ export const BatchManagementPage: React.FC = () => {
                         <span className="text-[11px] text-[#9A948A]">{b.unit || 'strip'}</span>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-medium text-[#1C1B18]">
-                          {new Date(b.expiryDate).toLocaleDateString('en-IN', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </div>
-                        {isExp ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
-                            <AlertTriangle size={10} /> Expired {Math.abs(b.daysUntilExpiry)}d ago
-                          </span>
-                        ) : isCrit ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
-                            <Clock size={10} /> {b.daysUntilExpiry} days left (Critical)
-                          </span>
-                        ) : isSoon ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
-                            <Clock size={10} /> {b.daysUntilExpiry} days left
-                          </span>
+                        {!b.expiryDate || isNaN(new Date(b.expiryDate).getTime()) ? (
+                          <>
+                            <div className="font-semibold text-[#D64545]">
+                              No Expiry Specified
+                            </div>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
+                              <AlertTriangle size={10} /> Action Required
+                            </span>
+                          </>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#2E8B57] bg-[#E6F1E6] px-2 py-0.5 rounded-full mt-0.5">
-                            <CheckCircle2 size={10} /> Valid ({b.daysUntilExpiry}d)
-                          </span>
+                          <>
+                            <div className="font-medium text-[#1C1B18]">
+                              {new Date(b.expiryDate).toLocaleDateString('en-IN', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </div>
+                            {isExp ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
+                                <AlertTriangle size={10} /> Expired {Math.abs(b.daysUntilExpiry)}d ago
+                              </span>
+                            ) : isCrit ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
+                                <Clock size={10} /> {b.daysUntilExpiry} days left (Critical)
+                              </span>
+                            ) : isSoon ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
+                                <Clock size={10} /> {b.daysUntilExpiry} days left
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#2E8B57] bg-[#E6F1E6] px-2 py-0.5 rounded-full mt-0.5">
+                                <CheckCircle2 size={10} /> Valid ({b.daysUntilExpiry}d)
+                              </span>
+                            )}
+                          </>
                         )}
                       </td>
                       <td className="py-3 px-3 text-[#6B665E]">

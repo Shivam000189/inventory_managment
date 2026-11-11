@@ -3,15 +3,11 @@ import {
   Clock,
   AlertTriangle,
   ShieldAlert,
-  Calendar,
   Trash2,
   Download,
-  Filter,
   CheckCircle2,
-  RefreshCw,
   Search,
   ArrowRight,
-  TrendingDown,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
 import { useApp } from '../context/AppContext';
@@ -29,50 +25,18 @@ export const ExpiryTrackingPage: React.FC = () => {
   const [disposeBatch, setDisposeBatch] = useState<ProductBatch | null>(null);
   const [disposeQty, setDisposeQty] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await batchApi.list();
-      setBatches(data);
-    } catch {
-      // Fallback from products
-      const fallback: ProductBatch[] = products
-        .filter((p) => p.expiryDate || p.batchNumber)
-        .map((p) => {
-          const exp = p.expiryDate ? new Date(p.expiryDate) : new Date(Date.now() + 90 * 86400000);
-          const diffDays = Math.round((exp.getTime() - Date.now()) / 86400000);
-          let status: ProductBatch['status'] = 'active';
-          if (p.stock <= 0) status = 'depleted';
-          else if (diffDays < 0) status = 'expired';
-          else if (diffDays <= 30) status = 'critical_expiry';
-          else if (diffDays <= 60) status = 'expiring_soon';
-
-          return {
-            id: `batch-${p.id}`,
-            businessId: '',
-            productId: p.id,
-            productName: p.name,
-            productSku: p.sku,
-            category: p.category,
-            genericName: p.genericName,
-            manufacturer: p.manufacturer,
-            unit: p.unit || 'strip',
-            batchNumber: p.batchNumber || 'LOT-01',
-            manufacturingDate: null,
-            expiryDate: exp.toISOString().slice(0, 10),
-            mrp: p.mrp || p.sellingPrice,
-            purchasePrice: p.purchasePrice,
-            sellingPrice: p.sellingPrice,
-            currentStock: p.stock,
-            supplierName: p.supplierName || (p as any).supplier || '',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            daysUntilExpiry: diffDays,
-            status,
-          };
-        });
-      setBatches(fallback);
+      setBatches(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      console.error('Failed to load expiry batches:', err);
+      setLoadError(err?.message || 'Failed to scan inventory shelf-life from server.');
+      setBatches([]);
     } finally {
       setLoading(false);
     }
@@ -87,11 +51,12 @@ export const ExpiryTrackingPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Metrics
-  const expiredList = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry < 0);
-  const critList = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30);
-  const soonList = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60);
-  const watchList = batches.filter((b) => b.currentStock > 0 && b.daysUntilExpiry > 60 && b.daysUntilExpiry <= 90);
+  // Metrics (only categorize lots with genuine valid expiry date; never classify missing expiry as safe)
+  const batchesWithExpiry = batches.filter((b) => b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
+  const expiredList = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry < 0);
+  const critList = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30);
+  const soonList = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60);
+  const watchList = batchesWithExpiry.filter((b) => b.currentStock > 0 && b.daysUntilExpiry > 60 && b.daysUntilExpiry <= 90);
 
   const expiredValue = expiredList.reduce((acc, b) => acc + b.currentStock * b.purchasePrice, 0);
   const atRisk30Value = critList.reduce((acc, b) => acc + b.currentStock * b.purchasePrice, 0);
@@ -113,26 +78,31 @@ export const ExpiryTrackingPage: React.FC = () => {
 
       if (!matchSearch) return false;
 
-      if (urgencyFilter === 'expired') return b.currentStock > 0 && b.daysUntilExpiry < 0;
-      if (urgencyFilter === '30days') return b.currentStock > 0 && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30;
-      if (urgencyFilter === '60days') return b.currentStock > 0 && b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60;
-      if (urgencyFilter === '90days') return b.currentStock > 0 && b.daysUntilExpiry > 60 && b.daysUntilExpiry <= 90;
+      const hasValidExpiry = Boolean(b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
+
+      if (urgencyFilter === 'expired') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry < 0;
+      if (urgencyFilter === '30days') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30;
+      if (urgencyFilter === '60days') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60;
+      if (urgencyFilter === '90days') return b.currentStock > 0 && hasValidExpiry && b.daysUntilExpiry > 60 && b.daysUntilExpiry <= 90;
       return true;
     });
   }, [batches, searchQuery, urgencyFilter]);
 
   const handleExportCSV = () => {
     const headers = ['Batch Number', 'Medicine', 'Generic Molecule', 'Current Stock', 'Expiry Date', 'Days Left', 'MRP', 'Purchase Price'];
-    const rows = filteredBatches.map((b) => [
-      `"${b.batchNumber}"`,
-      `"${b.productName}"`,
-      `"${b.genericName || ''}"`,
-      b.currentStock,
-      b.expiryDate,
-      b.daysUntilExpiry,
-      b.mrp,
-      b.purchasePrice,
-    ]);
+    const rows = filteredBatches.map((b) => {
+      const hasValidExpiry = Boolean(b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
+      return [
+        `"${b.batchNumber}"`,
+        `"${b.productName}"`,
+        `"${b.genericName || ''}"`,
+        b.currentStock,
+        hasValidExpiry ? b.expiryDate : 'No Expiry Specified',
+        hasValidExpiry ? b.daysUntilExpiry : 'N/A',
+        b.mrp,
+        b.purchasePrice,
+      ];
+    });
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
@@ -206,6 +176,23 @@ export const ExpiryTrackingPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Error state banner */}
+      {loadError && (
+        <div className="bg-[#FDECEC] border border-[#F8B4B4] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#D64545]">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="shrink-0" />
+            <span className="font-medium">{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadData}
+            className="px-3 py-1.5 rounded-xl bg-white text-[#D64545] border border-[#F8B4B4] hover:bg-[#FDECEC] font-semibold transition-all cursor-pointer shadow-2xs"
+          >
+            Retry Radar Sync
+          </button>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -419,15 +406,27 @@ export const ExpiryTrackingPage: React.FC = () => {
                         </span>{' '}
                         <span className="text-[10px] text-[#9A948A]">{b.unit || 'strip'}</span>
                       </td>
-                      <td className="py-3 px-3 font-medium text-[#1C1B18]">
-                        {new Date(b.expiryDate).toLocaleDateString('en-IN', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                      <td className="py-3 px-3">
+                        {!b.expiryDate || isNaN(new Date(b.expiryDate).getTime()) ? (
+                          <span className="font-semibold text-[#D64545]">
+                            No Expiry Specified
+                          </span>
+                        ) : (
+                          <span className="font-medium text-[#1C1B18]">
+                            {new Date(b.expiryDate).toLocaleDateString('en-IN', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-3">
-                        {isExp ? (
+                        {!b.expiryDate || isNaN(new Date(b.expiryDate).getTime()) ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D64545] bg-[#FDECEC] px-2.5 py-0.5 rounded-full">
+                            <AlertTriangle size={11} /> Unspecified Expiry (Hazard)
+                          </span>
+                        ) : isExp ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D64545] bg-[#FDECEC] px-2.5 py-0.5 rounded-full">
                             <AlertTriangle size={11} /> Expired ({Math.abs(b.daysUntilExpiry)} days ago)
                           </span>

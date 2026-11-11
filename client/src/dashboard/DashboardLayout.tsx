@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Sidebar } from './layout/Sidebar';
 import { Header } from './layout/Header';
 import { BottomNav } from './layout/BottomNav';
 import { CommandPalette } from './layout/CommandPalette';
 import { NotificationDrawer } from './layout/NotificationDrawer';
+import { useApp } from './context/AppContext';
 
 interface DashboardLayoutProps {
   onLogout?: () => void;
@@ -14,6 +16,7 @@ interface DashboardLayoutProps {
 export const DashboardLayout: React.FC<DashboardLayoutProps> = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { hasSyncWarning, syncWarningMessage, refreshBackendData, isLoadingBackend } = useApp();
 
   // Scroll container to top smoothly on page transition
   useEffect(() => {
@@ -39,6 +42,31 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = () => {
           id="main-scroll-container"
           className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 bg-[#FAF8F5] smooth-scroll"
         >
+          {hasSyncWarning && (
+            <div
+              role="alert"
+              className="mb-4 max-w-[1600px] mx-auto bg-[#FFF8E6] border border-[#FDE68A] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#92400E] shadow-2xs animate-in fade-in"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                  <AlertTriangle size={15} />
+                </div>
+                <span className="font-medium">
+                  {syncWarningMessage || 'Network sync warning: showing cached records from this session.'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => refreshBackendData()}
+                disabled={isLoadingBackend}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#FDE68A] hover:bg-[#FEF3C7] text-[#92400E] text-xs font-semibold transition-all cursor-pointer shadow-2xs shrink-0 disabled:opacity-50"
+              >
+                <RefreshCw size={13} className={isLoadingBackend ? 'animate-spin' : ''} />
+                <span>{isLoadingBackend ? 'Syncing…' : 'Retry Sync'}</span>
+              </button>
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

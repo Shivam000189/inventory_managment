@@ -85,6 +85,85 @@ export const PosSalesPage: React.FC = () => {
   // Modals & Drawers
   const [receiptBill, setReceiptBill] = useState<Bill | null>(null);
   const [selectedBillDetail, setSelectedBillDetail] = useState<Bill | null>(null);
+  const [isSubmittingBill, setIsSubmittingBill] = useState(false);
+  const [hasRestoredPendingRetry, setHasRestoredPendingRetry] = useState(false);
+  const checkoutIdempotencyKeyRef = useRef<string | null>(null);
+
+  const POS_RETRY_STORAGE_KEY = 'stockroom_pos_pending_checkout';
+
+  // Helper to safely read from sessionStorage
+  const getStoredPendingCheckout = () => {
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) return null;
+      const raw = window.sessionStorage.getItem(POS_RETRY_STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
+
+  // Helper to safely write to sessionStorage
+  const savePendingCheckout = (data: any) => {
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        window.sessionStorage.setItem(POS_RETRY_STORAGE_KEY, JSON.stringify(data));
+      }
+    } catch {
+      // Storage unavailable or quota exceeded; failsafe
+    }
+  };
+
+  // Helper to safely remove from sessionStorage
+  const clearStoredPendingCheckout = () => {
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        window.sessionStorage.removeItem(POS_RETRY_STORAGE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  // Restore retry state on initial mount if available and products are loaded
+  useEffect(() => {
+    if (products.length === 0) return;
+    const stored = getStoredPendingCheckout();
+    if (stored && stored.idempotencyKey && Array.isArray(stored.items) && stored.items.length > 0) {
+      checkoutIdempotencyKeyRef.current = stored.idempotencyKey;
+      // Reconstitute cart items from current products list
+      const restoredCart: CartItem[] = [];
+      let canFullyRestore = true;
+
+      for (const item of stored.items) {
+        const prod = products.find((p) => p.id === item.productId);
+        if (prod) {
+          restoredCart.push({
+            product: prod,
+            quantity: Number(item.quantity) || 1,
+            discount: Number(item.discount) || 0,
+          });
+        } else {
+          canFullyRestore = false;
+        }
+      }
+
+      if (canFullyRestore && restoredCart.length > 0) {
+        setCart(restoredCart);
+        if (stored.custName) setCustName(stored.custName);
+        if (stored.custPhone) setCustPhone(stored.custPhone);
+        if (stored.paymentMethod) setPaymentMethod(stored.paymentMethod);
+        if (stored.billNotes) setBillNotes(stored.billNotes);
+        if (stored.discountPercent) setDiscountPercent(stored.discountPercent);
+        if (stored.cashTendered) setCashTendered(stored.cashTendered);
+        setHasRestoredPendingRetry(true);
+      } else {
+        // Cannot safely restore original items (e.g. product removed). Clear old key to prevent reuse.
+        checkoutIdempotencyKeyRef.current = null;
+        clearStoredPendingCheckout();
+      }
+    }
+  }, [products]);
 
   // Matching customer suggestion if cashier types a phone or name
   const suggestedCustomer = React.useMemo(() => {
@@ -209,8 +288,35 @@ export const PosSalesPage: React.FC = () => {
   const cartTotal = discountedSubtotal;
   const changeDue = Math.max(0, (cashTendered || 0) - cartTotal);
 
-  const handleCreateBill = () => {
-    if (cart.length === 0) return;
+  const handleCreateBill = async () => {
+    if (cart.length === 0 || isSubmittingBill) return;
+
+    // 1. Maintain stable idempotency key across retries; generate one UUID if not yet set
+    if (!checkoutIdempotencyKeyRef.current) {
+      checkoutIdempotencyKeyRef.current =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `pos_ik_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+    const currentKey = checkoutIdempotencyKeyRef.current;
+
+    // 2. Persist retry context into sessionStorage before dispatching network request
+    savePendingCheckout({
+      idempotencyKey: currentKey,
+      items: cart.map((it) => ({
+        productId: it.product.id,
+        quantity: it.quantity,
+        discount: it.discount,
+      })),
+      custName,
+      custPhone,
+      paymentMethod,
+      discountPercent,
+      cashTendered,
+      billNotes,
+    });
+
+    setIsSubmittingBill(true);
 
     const trimmedName = custName.trim();
     const trimmedPhone = custPhone.trim();
@@ -248,29 +354,39 @@ export const PosSalesPage: React.FC = () => {
       total: Math.round(it.product.sellingPrice * it.quantity * (1 - discountPercent / 100)),
     }));
 
-    const newBill = createBill({
-      customerId: customerId || 'cust-01',
-      customerName: finalCustomerName,
-      customerPhone: trimmedPhone || (existing?.phone !== '—' ? existing?.phone : undefined),
-      items: billItems,
-      subtotal: rawSubtotal - totalTax - totalDiscount,
-      discount: totalDiscount,
-      tax: totalTax,
-      total: cartTotal,
-      paymentMethod,
-      status: paymentMethod === 'Credit' ? 'Credit' : 'Paid',
-      cashTendered: paymentMethod === 'Cash' ? cashTendered : undefined,
-      changeDue: paymentMethod === 'Cash' ? changeDue : undefined,
-      notes: billNotes,
-    });
+    try {
+      const newBill = await createBill({
+        customerId: customerId || 'cust-01',
+        customerName: finalCustomerName,
+        customerPhone: trimmedPhone || (existing?.phone !== '—' ? existing?.phone : undefined),
+        items: billItems,
+        subtotal: rawSubtotal - totalTax - totalDiscount,
+        discount: totalDiscount,
+        tax: totalTax,
+        total: cartTotal,
+        paymentMethod,
+        status: paymentMethod === 'Credit' ? 'Credit' : 'Paid',
+        cashTendered: paymentMethod === 'Cash' ? cashTendered : undefined,
+        changeDue: paymentMethod === 'Cash' ? changeDue : undefined,
+        notes: billNotes,
+      }, currentKey);
 
-    // Reset cart and customer inputs, and open receipt modal
-    setCart([]);
-    setBillNotes('');
-    setCashTendered(0);
-    setCustName('');
-    setCustPhone('');
-    setReceiptBill(newBill);
+      // On successful confirmation, clear the idempotency key, retry storage, and reset cart
+      checkoutIdempotencyKeyRef.current = null;
+      clearStoredPendingCheckout();
+      setHasRestoredPendingRetry(false);
+      setCart([]);
+      setBillNotes('');
+      setCashTendered(0);
+      setCustName('');
+      setCustPhone('');
+      setReceiptBill(newBill);
+    } catch (err: any) {
+      console.error('POS Checkout failed:', err);
+      // NOTE: checkoutIdempotencyKeyRef.current is intentionally PRESERVED for retry
+    } finally {
+      setIsSubmittingBill(false);
+    }
   };
 
   // Bills filtering: Salesperson only sees own bills; Admin sees all!
@@ -477,9 +593,14 @@ export const PosSalesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      checkoutIdempotencyKeyRef.current = null;
+                      clearStoredPendingCheckout();
+                      setHasRestoredPendingRetry(false);
                       setCart([]);
                       setCustName('');
                       setCustPhone('');
+                      setBillNotes('');
+                      setCashTendered(0);
                     }}
                     className="text-[11px] font-medium text-[#D64545] hover:underline cursor-pointer"
                   >
@@ -487,6 +608,31 @@ export const PosSalesPage: React.FC = () => {
                   </button>
                 )}
               </div>
+
+              {hasRestoredPendingRetry && (
+                <div className="flex items-center justify-between p-2 rounded-xl bg-[#FFF4DC] border border-[#f0d499] text-[#945800] text-[11px]">
+                  <div className="flex items-center gap-1.5">
+                    <RotateCcw size={12} className="shrink-0" />
+                    <span>Restored previous checkout retry state</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      checkoutIdempotencyKeyRef.current = null;
+                      clearStoredPendingCheckout();
+                      setHasRestoredPendingRetry(false);
+                      setCart([]);
+                      setCustName('');
+                      setCustPhone('');
+                      setBillNotes('');
+                      setCashTendered(0);
+                    }}
+                    className="text-[10px] font-semibold underline ml-2 cursor-pointer"
+                  >
+                    Discard
+                  </button>
+                </div>
+              )}
 
               {/* Customer Name & Phone Number Fields (Replaced dropdown selector) */}
               <div className="space-y-1.5">
@@ -676,14 +822,14 @@ export const PosSalesPage: React.FC = () => {
               {/* Always Pinned Create Bill Button */}
               <button
                 type="button"
-                disabled={cart.length === 0}
+                disabled={cart.length === 0 || isSubmittingBill}
                 onClick={handleCreateBill}
-                className={`w-full py-2.5 sm:py-3 rounded-2xl font-bold text-sm transition-all duration-150 cursor-pointer shadow-md ${cart.length === 0
+                className={`w-full py-2.5 sm:py-3 rounded-2xl font-bold text-sm transition-all duration-150 cursor-pointer shadow-md ${cart.length === 0 || isSubmittingBill
                     ? 'bg-[#DDD3C4] text-[#9A948A] cursor-not-allowed shadow-none'
                     : 'bg-[#381e12] hover:bg-[#26140c] text-white active:scale-99'
                   }`}
               >
-                Create bill {cartTotal > 0 ? formatINR(cartTotal) : ''}
+                {isSubmittingBill ? 'Processing Bill...' : `Create bill ${cartTotal > 0 ? formatINR(cartTotal) : ''}`}
               </button>
             </div>
           </div>
@@ -701,10 +847,15 @@ export const PosSalesPage: React.FC = () => {
               </div>
               <button
                 type="button"
+                disabled={isSubmittingBill}
                 onClick={handleCreateBill}
-                className="px-5 py-2.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white font-bold text-xs shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all whitespace-nowrap ${
+                  isSubmittingBill
+                    ? 'bg-[#DDD3C4] text-[#9A948A] cursor-not-allowed'
+                    : 'bg-[#381e12] hover:bg-[#26140c] text-white active:scale-95 cursor-pointer'
+                }`}
               >
-                Create Bill
+                {isSubmittingBill ? 'Processing...' : 'Create Bill'}
               </button>
             </div>
           )}
@@ -843,7 +994,7 @@ export const PosSalesPage: React.FC = () => {
                 </div>
               )}
               <div className="mt-2 text-xs font-bold text-[#1C1B18] bg-[#FAF6EF] py-1 rounded-lg">
-                Bill #{receiptBill.billNumber} · {receiptBill.date}
+                Bill #{(bills.find((b) => b.id === receiptBill.id)?.billNumber) || receiptBill.billNumber} · {receiptBill.date}
               </div>
             </div>
 

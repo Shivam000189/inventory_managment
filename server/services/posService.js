@@ -1,12 +1,43 @@
+import crypto from 'node:crypto'
 import { Business, Product, Customer, SalesOrder, Payment, Promotion, Coupon, GiftCard, LoyaltyTransaction, StoreCreditTransaction } from '../models/index.js'
 import { withTransaction } from '../config/db.js'
 import { applyStockChange } from './inventoryService.js'
+import { getNextInvoiceNumber } from './invoiceSequenceService.js'
 import { ApiError } from '../utils/ApiError.js'
 import { toObjectId, toNumber, assert, isEmail } from '../validators/assert.js'
+import { objectIdToUuid } from '../utils/mongoSupabaseMapper.js'
 
 const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100
 const scoped = (businessId, extra = {}) => ({ business: toObjectId(businessId, 'business'), ...extra })
 const PAYMENT_METHODS = ['Cash', 'UPI', 'QR', 'Card', 'Debit Card', 'Credit Card', 'Bank transfer', 'Credit', 'Pay Later', 'Store Credit', 'Gift Card', 'Other']
+
+/**
+ * Computes deterministic canonical SHA-256 fingerprint of the core sale payload.
+ * Used to verify that a client retrying with the same idempotency key is sending
+ * the exact same sale content and not a mutated request.
+ */
+function computeCheckoutFingerprint(payload) {
+  const normalized = {
+    items: (payload.items || []).map((it) => ({
+      productId: String(it.productId || ''),
+      variantId: it.variantId ? String(it.variantId) : '',
+      quantity: Number(it.quantity || 0),
+      unitPrice: it.unitPrice !== undefined ? Number(it.unitPrice) : '',
+    })).sort((a, b) => `${a.productId}:${a.variantId}`.localeCompare(`${b.productId}:${b.variantId}`)),
+    customerId: payload.customerId ? String(payload.customerId) : '',
+    customerName: String(payload.customerName || '').trim(),
+    billingType: payload.billingType === 'wholesale' ? 'wholesale' : 'retail',
+    payments: (payload.payments || []).map((p) => ({
+      method: String(p.method || ''),
+      amount: Number(p.amount || 0),
+    })),
+    subtotal: Number(payload.subtotal || 0),
+    taxTotal: Number(payload.taxTotal || payload.tax || 0),
+    discount: Number(payload.discount || 0),
+    grandTotal: Number(payload.grandTotal || payload.total || 0),
+  }
+  return crypto.createHash('sha256').update(JSON.stringify(normalized)).digest('hex')
+}
 
 function getVariant(product, variantId) {
   if (!variantId || !product?.variants?.length) return null
@@ -87,15 +118,56 @@ async function resolveCustomer(businessId, payload, session) {
   return null
 }
 
-function invoiceNumber(business) {
-  const prefix = String(business.settings?.invoicePrefix || 'INV').replace(/[^A-Z0-9-]/gi, '').toUpperCase() || 'INV'
-  const date = new Date().toISOString().slice(0, 10).replaceAll('-', '')
-  return `${prefix}-${date}-${Date.now().toString().slice(-7)}`
-}
-
 export async function checkout(businessId, payload, actor, permissions = []) {
-  return withTransaction(async (session) => {
-    const business = await Business.findById(toObjectId(businessId, 'business')).session(session)
+  const businessUuid = objectIdToUuid(businessId) || String(businessId)
+  const rawKey = payload.idempotencyKey || payload.idempotency_key
+  const idempotencyKey = rawKey ? String(rawKey).trim() : ''
+  const fingerprint = idempotencyKey ? computeCheckoutFingerprint(payload) : ''
+
+  // 1. Fast-path check outside transaction for already-completed checkout with this idempotency key
+  if (idempotencyKey) {
+    const existing = await SalesOrder.findOne(scoped(businessId, { idempotencyKey }))
+    if (existing) {
+      if (existing.requestFingerprint && existing.requestFingerprint !== fingerprint) {
+        throw ApiError.conflict('Idempotency key reused with a different checkout payload.')
+      }
+      const business = await Business.findById(toObjectId(businessId, 'business'))
+      return {
+        invoice: { ...existing.toJSON(), business: business?.toJSON ? business.toJSON() : business },
+        upiPaymentUri: business?.settings?.upiId
+          ? `upi://pay?pa=${encodeURIComponent(business.settings.upiId)}&pn=${encodeURIComponent(business.name)}&am=${existing.balanceDue || existing.totalAmount}&cu=INR&tn=${encodeURIComponent(existing.invoiceNumber || existing.orderNumber)}`
+          : '',
+        idempotentReplay: true,
+      }
+    }
+  }
+
+  const runCheckoutTransaction = async () => {
+    return withTransaction(async (session) => {
+      // 2. Lock & re-verify idempotency key inside the active transaction
+      if (idempotencyKey) {
+        const inTxExisting = await session.query(
+          'SELECT * FROM sales_orders WHERE business_id = $1 AND idempotency_key = $2 FOR UPDATE',
+          [businessUuid, idempotencyKey]
+        )
+        if (inTxExisting.rows.length > 0) {
+          const row = inTxExisting.rows[0]
+          if (row.request_fingerprint && row.request_fingerprint !== fingerprint) {
+            throw ApiError.conflict('Idempotency key reused with a different checkout payload.')
+          }
+          const business = await Business.findById(toObjectId(businessId, 'business')).session(session)
+          const orderDoc = await SalesOrder.findOne(scoped(businessId, { _id: row.id })).session(session)
+          return {
+            invoice: { ...orderDoc.toJSON(), business: business.toJSON() },
+            upiPaymentUri: business.settings?.upiId
+              ? `upi://pay?pa=${encodeURIComponent(business.settings.upiId)}&pn=${encodeURIComponent(business.name)}&am=${row.balance_due || row.total_amount}&cu=INR&tn=${encodeURIComponent(row.invoice_number || row.order_number)}`
+              : '',
+            idempotentReplay: true,
+          }
+        }
+      }
+
+      const business = await Business.findById(toObjectId(businessId, 'business')).session(session)
     if (!business) throw ApiError.notFound('Business not found.')
     assert(Array.isArray(payload.items) && payload.items.length > 0, 'Add at least one product to the cart.')
     const billingType = payload.billingType === 'wholesale' ? 'wholesale' : 'retail'
@@ -237,7 +309,12 @@ export async function checkout(businessId, payload, actor, permissions = []) {
     const balanceDue = round2(totalAmount - amountPaid)
     assert(balanceDue <= 0 || customer, 'Select a customer before creating credit or a partial payment.')
     const paymentStatus = amountPaid >= totalAmount ? 'Paid' : amountPaid > 0 ? 'Partially Paid' : 'Unpaid'
-    const number = invoiceNumber(business)
+    const seq = await getNextInvoiceNumber(session, businessId, {
+      series: 'POS',
+      prefix: business.settings?.invoicePrefix,
+      startingNumber: business.settings?.startingInvoiceNumber,
+    })
+    const number = seq.invoiceNumber
     const [order] = await SalesOrder.create([{
       business: business._id, orderNumber: number, invoiceNumber: number, channel: 'POS', billingType,
       customerId: customer?._id || null,
@@ -248,6 +325,7 @@ export async function checkout(businessId, payload, actor, permissions = []) {
       items, subtotal, discount: round2(lineDiscount + discount), offerDiscount, promotionId: appliedPromotion?.promotion._id || null, promotionName: appliedPromotion?.promotion.name || '', couponCode: coupon?.code || '', tax, cgst, sgst, igst, roundOff, totalAmount,
       status: 'Completed', paymentStatus, notes: String(payload.notes || '').trim(), createdBy: actor.name, cashierId: actor.id,
       cashierName: actor.name, amountPaid, balanceDue, paymentSummary: payments,
+      idempotencyKey, requestFingerprint: fingerprint,
     }], { session })
 
     for (const item of items) {
@@ -280,6 +358,41 @@ export async function checkout(businessId, payload, actor, permissions = []) {
     if (appliedPromotion) { appliedPromotion.promotion.usageCount += 1; appliedPromotion.promotion.discountGranted = round2(appliedPromotion.promotion.discountGranted + appliedPromotion.amount); await appliedPromotion.promotion.save({ session }) }
     const invoice = order.toJSON()
     return { invoice: { ...invoice, business: business.toJSON() }, upiPaymentUri: business.settings?.upiId ? `upi://pay?pa=${encodeURIComponent(business.settings.upiId)}&pn=${encodeURIComponent(business.name)}&am=${balanceDue || totalAmount}&cu=INR&tn=${encodeURIComponent(number)}` : '' }
+  })
+}
+
+  return runCheckoutTransaction().catch(async (err) => {
+    // If a concurrent transaction just committed this exact idempotency key, catch the unique violation
+    // (PostgreSQL 23505 with constraint 'uq_sales_orders_idempotency' or MongoDB duplicate key 11000)
+    // and retrieve the committed record safely without failing the client.
+    const isPgIdempotencyViolation =
+      err?.code === '23505' &&
+      (err?.constraint === 'uq_sales_orders_idempotency' ||
+        (typeof err?.message === 'string' && err.message.includes('uq_sales_orders_idempotency')))
+    const isMongoIdempotencyViolation =
+      err?.code === 11000 &&
+      (err?.keyPattern?.idempotencyKey ||
+        (typeof err?.message === 'string' && err.message.includes('idempotencyKey')))
+
+    if ((isPgIdempotencyViolation || isMongoIdempotencyViolation) && idempotencyKey) {
+      const existing = await SalesOrder.findOne(scoped(businessId, { idempotencyKey }))
+      if (existing) {
+        if (existing.requestFingerprint && existing.requestFingerprint !== fingerprint) {
+          throw ApiError.conflict('Idempotency key reused with a different checkout payload.')
+        }
+        const business = await Business.findById(toObjectId(businessId, 'business'))
+        return {
+          invoice: { ...existing.toJSON(), business: business?.toJSON ? business.toJSON() : business },
+          upiPaymentUri: business?.settings?.upiId
+            ? `upi://pay?pa=${encodeURIComponent(business.settings.upiId)}&pn=${encodeURIComponent(business.name)}&am=${existing.balanceDue || existing.totalAmount}&cu=INR&tn=${encodeURIComponent(existing.invoiceNumber || existing.orderNumber)}`
+            : '',
+          idempotentReplay: true,
+        }
+      }
+      // If no matching order exists under this businessId and key, rethrow original error
+      throw err
+    }
+    throw err
   })
 }
 

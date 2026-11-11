@@ -186,9 +186,9 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
 
       const sku = (skuIdx !== -1 && cols[skuIdx]) ? cols[skuIdx] : `SKU-${1000 + i}`;
       const category = (catIdx !== -1 && cols[catIdx]) ? cols[catIdx] : 'General';
-      const quantity = stockIdx !== -1 ? Math.max(0, parseInt(cols[stockIdx], 10) || 0) : 10;
+      const quantity = stockIdx !== -1 ? Math.max(0, parseInt(cols[stockIdx], 10) || 0) : 0;
       const unit = (unitIdx !== -1 && cols[unitIdx]) ? cols[unitIdx] : 'pcs';
-      const purchasePrice = buyIdx !== -1 ? Math.max(0, parseFloat(cols[buyIdx]) || 0) : 100;
+      const purchasePrice = buyIdx !== -1 ? Math.max(0, parseFloat(cols[buyIdx]) || 0) : 0;
       const sellingPrice = sellIdx !== -1 ? Math.max(0, parseFloat(cols[sellIdx]) || 0) : Math.round(purchasePrice * 1.4);
       const mrp = mrpIdx !== -1 ? Math.max(0, parseFloat(cols[mrpIdx]) || 0) : undefined;
       const barcode = barcodeIdx !== -1 ? cols[barcodeIdx] : '';
@@ -264,8 +264,8 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
           sku: r.sku || `SKU-${1000 + idx}`,
           name: r.name || 'Unnamed Product',
           category: r.category || 'General',
-          quantity: Number(r.quantity ?? r.stock ?? 10),
-          stock: Number(r.quantity ?? r.stock ?? 10),
+          quantity: Number(r.quantity ?? r.stock ?? 0),
+          stock: Number(r.quantity ?? r.stock ?? 0),
           unit: r.unit || 'pcs',
           purchasePrice: Number(r.purchasePrice ?? r.cost ?? 0),
           sellingPrice: Number(r.sellingPrice ?? r.price ?? 0),

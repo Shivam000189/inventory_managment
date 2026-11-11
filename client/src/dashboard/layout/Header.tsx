@@ -57,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
         {isAdmin && (
           <div
             onClick={() => setCommandPaletteOpen(true)}
-            className="w-full max-w-md bg-white border border-[#EEE6DA] hover:border-[#DDD3C4] rounded-xl px-3 sm:px-3.5 py-2 flex items-center gap-2 sm:gap-2.5 text-xs text-[#9A948A] cursor-pointer transition-colors shadow-2xs group min-w-0"
+            className="w-full max-w-md bg-white border border-[#EEE6DA] hover:border-[#DDD3C4] rounded-full px-3.5 sm:px-4 py-2 flex items-center gap-2 sm:gap-2.5 text-xs text-[#9A948A] cursor-pointer transition-colors shadow-2xs group min-w-0"
           >
             <Search size={16} className="text-[#9A948A] group-hover:text-[#6B665E] transition-colors shrink-0" />
             <span className="truncate flex-1">Search products, suppliers, orders...</span>

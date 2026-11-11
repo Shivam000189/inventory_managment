@@ -4,7 +4,7 @@ import { productsApi, salesOrdersApi } from '../../lib/api';
 import { useApp } from '../../context/AppContext';
 import { Skeleton } from '../../../components/ui/Feedback';
 
-interface RankedProduct {
+export interface RankedProduct {
   id: string;
   name: string;
   sku: string;
@@ -15,16 +15,91 @@ interface RankedProduct {
   iconType?: string;
 }
 
+/**
+ * Pure aggregation function for top selling products.
+ *
+ * Rules:
+ * - Canonical product ID is the primary key.
+ * - Product name is used ONLY when product ID is genuinely unavailable (legacy records).
+ * - Never add ID and name totals together for the same sale item.
+ * - Excludes cancelled orders.
+ * - Safely handles missing, null, NaN, or non-positive quantities.
+ * - Keeps products with identical names but different IDs strictly separate.
+ */
+export function aggregateTopSellingProducts(rawProducts: any[], rawSales: any[]): RankedProduct[] {
+  // Count how many products share each normalized product name
+  const nameProductCounts = new Map<string, number>();
+  (rawProducts || []).forEach((p) => {
+    const nameKey = String(p?.name || 'Unnamed Product').trim().toLowerCase();
+    nameProductCounts.set(nameKey, (nameProductCounts.get(nameKey) || 0) + 1);
+  });
+
+  const idSalesMap = new Map<string, number>();
+  const legacyNameSalesMap = new Map<string, number>();
+
+  (rawSales || []).forEach((order) => {
+    if (order?.status === 'Cancelled') return;
+
+    (order?.items || []).forEach((item: any) => {
+      const qty = Number(item?.quantity ?? item?.qty ?? 0);
+      if (isNaN(qty) || qty <= 0) return;
+
+      const rawId = item?.productId ?? item?.product_id;
+      const hasId = rawId !== undefined && rawId !== null && String(rawId).trim() !== '';
+
+      if (hasId) {
+        const idKey = String(rawId).trim();
+        idSalesMap.set(idKey, (idSalesMap.get(idKey) || 0) + qty);
+      } else {
+        // Genuine legacy item with no product ID
+        const rawName = item?.productName ?? item?.name;
+        if (rawName !== undefined && rawName !== null && String(rawName).trim() !== '') {
+          const nameKey = String(rawName).trim().toLowerCase();
+          legacyNameSalesMap.set(nameKey, (legacyNameSalesMap.get(nameKey) || 0) + qty);
+        }
+      }
+    });
+  });
+
+  return (rawProducts || []).map((p: any) => {
+    const id = String(p?.productId || p?.id || p?._id || '').trim();
+    const name = p?.name || 'Unnamed Product';
+    const nameKey = name.trim().toLowerCase();
+    const stock = Number(p?.currentStock ?? p?.current_stock ?? p?.stock ?? 0);
+    const reorderLevel = Number(p?.minimumStock ?? p?.minimum_stock ?? p?.reorderLevel ?? 10);
+
+    let sold = 0;
+    // Primary: use canonical product ID
+    if (id && idSalesMap.has(id)) {
+      sold += idSalesMap.get(id)!;
+    }
+
+    // Secondary: attribute legacy name-only sales ONLY if the product name uniquely matches one product
+    if (nameProductCounts.get(nameKey) === 1 && legacyNameSalesMap.has(nameKey)) {
+      sold += legacyNameSalesMap.get(nameKey)!;
+    }
+
+    return {
+      id,
+      name,
+      sku: p?.sku || '',
+      stock: isNaN(stock) ? 0 : stock,
+      reorderLevel: isNaN(reorderLevel) ? 10 : reorderLevel,
+      unit: p?.unit || 'pcs',
+      sold,
+      iconType: p?.iconType,
+    };
+  });
+}
+
 export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { navigate, products: contextProducts } = useApp();
   const [viewMode, setViewMode] = useState<'stock' | 'selling'>('stock');
   const [dbProducts, setDbProducts] = useState<RankedProduct[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   const fetchDatabaseProducts = useCallback(async (isSilent = false) => {
     if (!isSilent) setIsLoading(true);
-    else setIsRefreshing(true);
 
     try {
       const [prodsRes, salesRes] = await Promise.allSettled([
@@ -54,53 +129,13 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
             : []
           : [];
 
-      // Calculate sold quantities from live sales orders
-      const salesMap = new Map<string, number>();
-      rawSales.forEach((order) => {
-        if (order.status === 'Cancelled') return;
-        (order.items || []).forEach((item: any) => {
-          const qty = Number(item.quantity ?? item.qty ?? 0);
-          if (qty > 0) {
-            if (item.productId || item.product_id) {
-              const idKey = String(item.productId || item.product_id);
-              salesMap.set(idKey, (salesMap.get(idKey) || 0) + qty);
-            }
-            if (item.productName || item.name) {
-              const nameKey = String(item.productName || item.name).trim().toLowerCase();
-              salesMap.set(nameKey, (salesMap.get(nameKey) || 0) + qty);
-            }
-          }
-        });
-      });
-
-      // Map real database products
-      const mapped: RankedProduct[] = rawProducts.map((p: any) => {
-        const id = String(p.productId || p.id || p._id || '');
-        const name = p.name || 'Unnamed Product';
-        const nameKey = name.trim().toLowerCase();
-        const stock = Number(p.currentStock ?? p.current_stock ?? p.stock ?? 0);
-        const reorderLevel = Number(p.minimumStock ?? p.minimum_stock ?? p.reorderLevel ?? 10);
-        const sold = (salesMap.get(id) || 0) + (salesMap.get(nameKey) || 0);
-
-        return {
-          id,
-          name,
-          sku: p.sku || '',
-          stock,
-          reorderLevel,
-          unit: p.unit || 'pcs',
-          sold,
-          iconType: p.iconType,
-        };
-      });
-
+      const mapped = aggregateTopSellingProducts(rawProducts, rawSales);
       setDbProducts(mapped);
     } catch (err) {
       console.warn('Failed to fetch top products from database API:', err);
       setDbProducts([]);
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   }, []);
 

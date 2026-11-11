@@ -1,0 +1,1523 @@
+[
+  {
+    "index": 1,
+    "file": "client/src/App.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 2,
+    "file": "client/src/api/authApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 3,
+    "file": "client/src/api/batchApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 4,
+    "file": "client/src/api/businessApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 5,
+    "file": "client/src/api/client.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 6,
+    "file": "client/src/api/clothingApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 7,
+    "file": "client/src/api/colorApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 8,
+    "file": "client/src/api/customerApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 9,
+    "file": "client/src/api/inventoryApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 10,
+    "file": "client/src/api/notificationApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 11,
+    "file": "client/src/api/paymentApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 12,
+    "file": "client/src/api/posApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 13,
+    "file": "client/src/api/prescriptionApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 14,
+    "file": "client/src/api/productApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 15,
+    "file": "client/src/api/productImportApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 16,
+    "file": "client/src/api/purchaseOrderApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 17,
+    "file": "client/src/api/receivingApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 18,
+    "file": "client/src/api/reportApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 19,
+    "file": "client/src/api/returnApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 20,
+    "file": "client/src/api/salesOrderApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 21,
+    "file": "client/src/api/supplierApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 22,
+    "file": "client/src/api/userApi.ts",
+    "fileType": "API Client Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (Backend Client)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 23,
+    "file": "client/src/app/App.jsx",
+    "fileType": "App Shell & Routing",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AuthContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 24,
+    "file": "client/src/app/routes.jsx",
+    "fileType": "App Shell & Routing",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 25,
+    "file": "client/src/components/feedback/AsyncBoundary.tsx",
+    "fileType": "Feedback / Boundary Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 26,
+    "file": "client/src/components/ui/Badge.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 27,
+    "file": "client/src/components/ui/Badge.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 28,
+    "file": "client/src/components/ui/Button.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 29,
+    "file": "client/src/components/ui/Button.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 30,
+    "file": "client/src/components/ui/Card.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 31,
+    "file": "client/src/components/ui/Card.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 32,
+    "file": "client/src/components/ui/ConfirmDialog.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 33,
+    "file": "client/src/components/ui/DataTable.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 34,
+    "file": "client/src/components/ui/DataTable.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 35,
+    "file": "client/src/components/ui/Feedback.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 36,
+    "file": "client/src/components/ui/Feedback.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 37,
+    "file": "client/src/components/ui/FormControls.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 38,
+    "file": "client/src/components/ui/FormControls.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 39,
+    "file": "client/src/components/ui/Modal.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 40,
+    "file": "client/src/components/ui/Modal.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 41,
+    "file": "client/src/components/ui/PageHeader.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 42,
+    "file": "client/src/components/ui/PageHeader.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 43,
+    "file": "client/src/components/ui/PromptDialog.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 44,
+    "file": "client/src/components/ui/Tabs.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 45,
+    "file": "client/src/components/ui/Tabs.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 46,
+    "file": "client/src/components/ui/Toolbar.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 47,
+    "file": "client/src/components/ui/Toolbar.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 48,
+    "file": "client/src/components/ui/icons.tsx",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 49,
+    "file": "client/src/components/ui/index.ts",
+    "fileType": "Reusable UI Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 50,
+    "file": "client/src/context/AuthContext.ts",
+    "fileType": "React Context Provider",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AuthContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 51,
+    "file": "client/src/context/AuthProvider.tsx",
+    "fileType": "React Context Provider",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 52,
+    "file": "client/src/context/ThemeContext.ts",
+    "fileType": "React Context Provider",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 53,
+    "file": "client/src/context/ThemeProvider.tsx",
+    "fileType": "React Context Provider",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 54,
+    "file": "client/src/dashboard/DashboardLayout.tsx",
+    "fileType": "Frontend Source",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 55,
+    "file": "client/src/dashboard/DashboardView.tsx",
+    "fileType": "Frontend Source",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 56,
+    "file": "client/src/dashboard/components/common/Badge.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 57,
+    "file": "client/src/dashboard/components/common/DateRangePicker.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 58,
+    "file": "client/src/dashboard/components/common/Portal.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 59,
+    "file": "client/src/dashboard/components/common/ProductIcon.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 60,
+    "file": "client/src/dashboard/components/common/StatCard.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 61,
+    "file": "client/src/dashboard/components/dashboard/InventoryTrendChart.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "Fallback sellingPrice in valuation",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Uses sellingPrice as valuation fallback; displays monthly movement delta as historical stock point"
+  },
+  {
+    "index": 62,
+    "file": "client/src/dashboard/components/dashboard/QuickActionsRibbon.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 63,
+    "file": "client/src/dashboard/components/dashboard/RecentTransactionsCard.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 64,
+    "file": "client/src/dashboard/components/dashboard/StockAlertsCard.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 65,
+    "file": "client/src/dashboard/components/dashboard/TopSellingProductsCard.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "Doubled sales quantities",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Doubles sales calculation by adding qty for both productId and productName"
+  },
+  {
+    "index": 66,
+    "file": "client/src/dashboard/components/modals/BulkImportModal.tsx",
+    "fileType": "Dashboard Sub-Component",
+    "inspected": true,
+    "hardcodedData": "Math.random barcode fallback",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Generates random barcodes, defaults 18% GST and 10 reorder level on confirm failure"
+  },
+  {
+    "index": 67,
+    "file": "client/src/dashboard/context/AppContext.tsx",
+    "fileType": "React Context Provider",
+    "inspected": true,
+    "hardcodedData": "prod-${Date.now()}, sup-${Date.now()}, bill-${Date.now()}",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Client-side Date.now() ID generation for missing entities; silent data wipeout on Promise.allSettled error; bill invoice number derived from bills.length"
+  },
+  {
+    "index": 68,
+    "file": "client/src/dashboard/layout/BottomNav.tsx",
+    "fileType": "Dashboard Layout Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 69,
+    "file": "client/src/dashboard/layout/CommandPalette.tsx",
+    "fileType": "Dashboard Layout Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 70,
+    "file": "client/src/dashboard/layout/Header.tsx",
+    "fileType": "Dashboard Layout Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 71,
+    "file": "client/src/dashboard/layout/NotificationDrawer.tsx",
+    "fileType": "Dashboard Layout Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 72,
+    "file": "client/src/dashboard/layout/Sidebar.tsx",
+    "fileType": "Dashboard Layout Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 73,
+    "file": "client/src/dashboard/lib/api.ts",
+    "fileType": "Dashboard Library / Client",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "Duplicate API client layer alongside client/src/api/; dead localStorage auth token cleanup"
+  },
+  {
+    "index": 74,
+    "file": "client/src/dashboard/lib/formatters.ts",
+    "fileType": "Dashboard Library / Client",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 75,
+    "file": "client/src/dashboard/pages/BatchManagementPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Invented expiry (+180d), random batch IDs",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Fabricates expiry dates (+180d) if missing; Math.random batch numbers; hardcoded pricing defaults"
+  },
+  {
+    "index": 76,
+    "file": "client/src/dashboard/pages/CustomersPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "creditLimit: 10000",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Hardcoded ₹10,000 credit limit default without checking business policy"
+  },
+  {
+    "index": 77,
+    "file": "client/src/dashboard/pages/ExpiryTrackingPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Invented expiry (+90d) fallback",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Fabricates expiry dates (+90d) if missing; inconsistent with BatchManagementPage (+180d)"
+  },
+  {
+    "index": 78,
+    "file": "client/src/dashboard/pages/ForbiddenPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 79,
+    "file": "client/src/dashboard/pages/InventoryPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 80,
+    "file": "client/src/dashboard/pages/NotFoundPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 81,
+    "file": "client/src/dashboard/pages/OverviewPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Calculated health meter mixing SKUs and units",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Pharmacy health meter subtracts SKU count from unit stock; ignores backend /batches/summary"
+  },
+  {
+    "index": 82,
+    "file": "client/src/dashboard/pages/PosSalesPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 83,
+    "file": "client/src/dashboard/pages/PrescriptionManagementPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "\"Dispense at POS Counter\" navigates to /pos without transferring prescription data; status never set to Dispensed"
+  },
+  {
+    "index": 84,
+    "file": "client/src/dashboard/pages/ProductsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Form defaults: ₹200 cost, ₹399 price, 20 stock",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Form defaults inject ₹4,000 artificial opening inventory value on save; Math.random SKU and barcode"
+  },
+  {
+    "index": 85,
+    "file": "client/src/dashboard/pages/PurchaseOrdersPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Expected date 05 Nov 2026, ₹300 shipping",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Hardcoded fixed expected date \"05 Nov 2026\"; hardcoded ₹300 shipping fee; ₹100 fallback cost"
+  },
+  {
+    "index": 86,
+    "file": "client/src/dashboard/pages/ReportsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "monthlyRevenueData array (May-Oct)",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Static monthlyRevenueData array replaces real historical database revenue; fabricated 0.6 cost fallback; unused /reports/summary API"
+  },
+  {
+    "index": 87,
+    "file": "client/src/dashboard/pages/SerialNumbersPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "sn-sample-1..3 + dynamic client generator",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "100% frontend-only serial number generator with mock fallback records; zero backend connectivity"
+  },
+  {
+    "index": 88,
+    "file": "client/src/dashboard/pages/SettingsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 89,
+    "file": "client/src/dashboard/pages/StockAdjustmentsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "ADJ-${Date.now().slice(-5)}",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Client-generated reference code using Date.now() slice; prone to collision"
+  },
+  {
+    "index": 90,
+    "file": "client/src/dashboard/pages/StockInwardPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "IN-${Date.now().slice(-5)}",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Client-generated inward reference code using Date.now() slice"
+  },
+  {
+    "index": 91,
+    "file": "client/src/dashboard/pages/StockMovementAuditPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 92,
+    "file": "client/src/dashboard/pages/StockOutwardPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "OUT-${Date.now().slice(-5)}",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Client-generated outward reference code using Date.now() slice"
+  },
+  {
+    "index": 93,
+    "file": "client/src/dashboard/pages/SuppliersPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "paymentTerms: \"Net 30\"",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Hardcoded Net 30 default"
+  },
+  {
+    "index": 94,
+    "file": "client/src/dashboard/pages/TeamPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 95,
+    "file": "client/src/dashboard/pages/WarrantyTrackingPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "war-sample-1..2 + fake customers",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "100% frontend-only warranty ledger with invented customer names and fake phone numbers"
+  },
+  {
+    "index": 96,
+    "file": "client/src/dashboard/pages/clothing/ColorManagementPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "fallback-${idx} IDs",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Derives fallback colors from products with artificial IDs on API error"
+  },
+  {
+    "index": 97,
+    "file": "client/src/dashboard/pages/clothing/ProductVariantsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 98,
+    "file": "client/src/dashboard/pages/clothing/PromotionsPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Flat ₹250 discount estimation",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Calculates Total Value Claimed using flat ₹250 instead of actual order discount; Math.random promo codes; silent creation failure fallback"
+  },
+  {
+    "index": 99,
+    "file": "client/src/dashboard/pages/clothing/ReplenishmentPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Simulated PO creation",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Simulates draft PO success on backend API failure; hides vendor fulfillment errors"
+  },
+  {
+    "index": 100,
+    "file": "client/src/dashboard/pages/clothing/SizeManagementPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Default size M fallback",
+    "apiConnected": "Indirect (via AppContext)",
+    "issuesFound": "Assigns default size M to all non-sized products; no backend size API"
+  },
+  {
+    "index": 101,
+    "file": "client/src/dashboard/pages/clothing/VariantGridPage.tsx",
+    "fileType": "Dashboard Page Component",
+    "inspected": true,
+    "hardcodedData": "Local variant simulation",
+    "apiConnected": "Dual (Direct API + AppContext)",
+    "issuesFound": "Applies local variant adjustment when backend fails"
+  },
+  {
+    "index": 102,
+    "file": "client/src/dashboard/types/index.ts",
+    "fileType": "TypeScript Type Definition",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 103,
+    "file": "client/src/features/auth/AuthPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 104,
+    "file": "client/src/features/auth/AuthPage.tsx",
+    "fileType": "Authentication Feature",
+    "inspected": true,
+    "hardcodedData": "DEMO_ACCOUNTS (6 credentials)",
+    "apiConnected": "Direct API",
+    "issuesFound": "Hardcoded demo user accounts & passwords exposed in production bundle"
+  },
+  {
+    "index": 105,
+    "file": "client/src/features/dashboard/overview-dashboard.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 106,
+    "file": "client/src/features/industries/clothing/ClothingModule.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 107,
+    "file": "client/src/features/industries/clothing/ClothingModule.jsx",
+    "fileType": "Industry Feature Module",
+    "inspected": true,
+    "hardcodedData": "Math.random variant ID",
+    "apiConnected": "Direct API",
+    "issuesFound": "Client Math.random variant ID; duplicate implementation of clothing features"
+  },
+  {
+    "index": 108,
+    "file": "client/src/features/industries/clothing/ColorManagementPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 109,
+    "file": "client/src/features/industries/clothing/ColorManagementPage.jsx",
+    "fileType": "Industry Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 110,
+    "file": "client/src/features/industries/generic/IndustryModule.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 111,
+    "file": "client/src/features/industries/generic/IndustryModule.jsx",
+    "fileType": "Industry Feature Module",
+    "inspected": true,
+    "hardcodedData": "Empty placeholder stub for 6 sections",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "Renders non-functional empty dashboard stub for Offers, Raw Materials, BOM, Production, Finished Goods, Tracking"
+  },
+  {
+    "index": 112,
+    "file": "client/src/features/industries/wholesale/BulkPricingPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 113,
+    "file": "client/src/features/industries/wholesale/BulkPricingPage.jsx",
+    "fileType": "Industry Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 114,
+    "file": "client/src/features/inventory/InventoryOperations.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 115,
+    "file": "client/src/features/inventory/InventoryOperations.jsx",
+    "fileType": "Inventory Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 116,
+    "file": "client/src/features/inventory/StockAdjustmentView.jsx",
+    "fileType": "Inventory Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 117,
+    "file": "client/src/features/inventory/StockHistoryView.jsx",
+    "fileType": "Inventory Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 118,
+    "file": "client/src/features/inventory/StockInView.jsx",
+    "fileType": "Inventory Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 119,
+    "file": "client/src/features/inventory/inventoryUtils.js",
+    "fileType": "Inventory Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 120,
+    "file": "client/src/features/landing/LandingPage.jsx",
+    "fileType": "Landing Page Feature",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 121,
+    "file": "client/src/features/landing/components/DeviceMockups.jsx",
+    "fileType": "Landing Page Feature",
+    "inspected": true,
+    "hardcodedData": "Sample UI figures & products",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "Static device mockup data (marketing display only)"
+  },
+  {
+    "index": 122,
+    "file": "client/src/features/landing/components/LandingIcons.jsx",
+    "fileType": "Landing Page Feature",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 123,
+    "file": "client/src/features/landing/landing.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 124,
+    "file": "client/src/features/landing/landingContent.js",
+    "fileType": "Landing Page Feature",
+    "inspected": true,
+    "hardcodedData": "Placeholder quotes, unverified claims",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "Placeholder testimonials, unverified 99.9% uptime and performance claims"
+  },
+  {
+    "index": 125,
+    "file": "client/src/features/onboarding/BusinessSetup.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 126,
+    "file": "client/src/features/payments/PaymentsPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 127,
+    "file": "client/src/features/payments/PaymentsPage.jsx",
+    "fileType": "Payments Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 128,
+    "file": "client/src/features/product-import/ProductImportPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 129,
+    "file": "client/src/features/product-import/ProductImportPage.jsx",
+    "fileType": "Product Import Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 130,
+    "file": "client/src/features/products/CategoriesPage.jsx",
+    "fileType": "Products Feature Module",
+    "inspected": true,
+    "hardcodedData": "Valuation at selling price",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "Stock valuation uses selling price instead of cost price; duplicate feature module"
+  },
+  {
+    "index": 131,
+    "file": "client/src/features/purchasing/ReceivingGrnPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 132,
+    "file": "client/src/features/purchasing/ReceivingGrnPage.jsx",
+    "fileType": "Purchasing Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 133,
+    "file": "client/src/features/returns/PurchaseReturnsPage.jsx",
+    "fileType": "Returns Feature Module",
+    "inspected": true,
+    "hardcodedData": "Math.random row key",
+    "apiConnected": "Direct API",
+    "issuesFound": "Math.random row key in table"
+  },
+  {
+    "index": 134,
+    "file": "client/src/features/returns/ReturnsPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 135,
+    "file": "client/src/features/returns/ReturnsPage.jsx",
+    "fileType": "Returns Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 136,
+    "file": "client/src/features/returns/SalesReturnsPage.jsx",
+    "fileType": "Returns Feature Module",
+    "inspected": true,
+    "hardcodedData": "Math.random idempotency key fallback",
+    "apiConnected": "Direct API",
+    "issuesFound": "Math.random idempotency fallback when crypto.randomUUID is absent"
+  },
+  {
+    "index": 137,
+    "file": "client/src/features/sales/CreditSalesPage.jsx",
+    "fileType": "Sales Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 138,
+    "file": "client/src/features/sales/OrderDetailsModal.jsx",
+    "fileType": "Sales Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 139,
+    "file": "client/src/features/sales/SalesOrdersPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 140,
+    "file": "client/src/features/sales/SalesOrdersPage.jsx",
+    "fileType": "Sales Feature Module",
+    "inspected": true,
+    "hardcodedData": "Math.random item ID",
+    "apiConnected": "Direct API",
+    "issuesFound": "Math.random order item ID"
+  },
+  {
+    "index": 141,
+    "file": "client/src/features/team/UserManagementPage.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 142,
+    "file": "client/src/features/team/UserManagementPage.jsx",
+    "fileType": "Team Feature Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct API",
+    "issuesFound": "None"
+  },
+  {
+    "index": 143,
+    "file": "client/src/hooks/useAuth.ts",
+    "fileType": "Custom React Hook",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Indirect (via AuthContext)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 144,
+    "file": "client/src/hooks/useResource.ts",
+    "fileType": "Custom React Hook",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 145,
+    "file": "client/src/index.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 146,
+    "file": "client/src/main.jsx",
+    "fileType": "Application Entry Point",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 147,
+    "file": "client/src/platform/CreateBusinessDialog.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 148,
+    "file": "client/src/platform/OneTimeCredentialDialog.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 149,
+    "file": "client/src/platform/PasswordChangePage.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 150,
+    "file": "client/src/platform/PlatformBusinessAdminsPage.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 151,
+    "file": "client/src/platform/PlatformBusinessesPage.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 152,
+    "file": "client/src/platform/PlatformDashboardPage.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 153,
+    "file": "client/src/platform/PlatformLayout.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 154,
+    "file": "client/src/platform/PlatformRouteGuard.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 155,
+    "file": "client/src/platform/components.tsx",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 156,
+    "file": "client/src/platform/platform.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 157,
+    "file": "client/src/platform/platformApi.ts",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Direct (platformApi)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 158,
+    "file": "client/src/platform/platformPaths.ts",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 159,
+    "file": "client/src/platform/platformUtils.ts",
+    "fileType": "Platform Super-Admin Component",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Via Platform Components",
+    "issuesFound": "None"
+  },
+  {
+    "index": 160,
+    "file": "client/src/shared/industryConfig.ts",
+    "fileType": "Shared Configuration / Template",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 161,
+    "file": "client/src/shared/industryImportTemplates.ts",
+    "fileType": "Shared Configuration / Template",
+    "inspected": true,
+    "hardcodedData": "Sample import rows",
+    "apiConnected": "Disconnected (Frontend-Only)",
+    "issuesFound": "Sample template rows for CSV/Excel export (acceptable template configuration)"
+  },
+  {
+    "index": 162,
+    "file": "client/src/styles/app-chrome.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 163,
+    "file": "client/src/styles/base.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 164,
+    "file": "client/src/styles/modern-dashboard.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 165,
+    "file": "client/src/styles/tokens.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 166,
+    "file": "client/src/styles/ui-system.css",
+    "fileType": "CSS Stylesheet",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  },
+  {
+    "index": 167,
+    "file": "client/src/types/index.ts",
+    "fileType": "TypeScript Type Definition",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 168,
+    "file": "client/src/utils/productFamilies.ts",
+    "fileType": "Utility Helper Module",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A (Presentation/UI)",
+    "issuesFound": "None"
+  },
+  {
+    "index": 169,
+    "file": "client/src/vite-env.d.ts",
+    "fileType": "TypeScript Declaration",
+    "inspected": true,
+    "hardcodedData": "None",
+    "apiConnected": "N/A",
+    "issuesFound": "None"
+  }
+]

@@ -3,13 +3,10 @@ import {
   Box,
   ShoppingCart,
   AlertTriangle,
-  Zap,
   FileText,
-  CreditCard,
   Clock,
   Layers,
   Activity,
-  CheckCircle2,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
 import { QuickActionsRibbon } from '../components/dashboard/QuickActionsRibbon';
@@ -27,48 +24,109 @@ import {
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../lib/formatters';
 import { isPharmacyBusiness } from '../../shared/industryConfig';
+import { batchApi, type PharmacySummary } from '../../api/batchApi';
+
+export interface PharmacyHealthMetrics {
+  healthMeter: number | null;
+  totalUnits: number;
+  expiredStockUnits: number;
+  expiring30DaysUnits: number;
+  expiring60DaysUnits: number;
+  expiredLots: number;
+  expiring30to60Lots: number;
+  batchAlerts: number;
+  statusText: string;
+}
+
+/**
+ * Calculates pharmacy stock health using compatible unit-level metrics from batch ledger.
+ * Units: (Healthy Stock Units / Total Stock Units) * 100
+ */
+export function calculatePharmacyHealth(summary: PharmacySummary | null): PharmacyHealthMetrics {
+  if (!summary) {
+    return {
+      healthMeter: null,
+      totalUnits: 0,
+      expiredStockUnits: 0,
+      expiring30DaysUnits: 0,
+      expiring60DaysUnits: 0,
+      expiredLots: 0,
+      expiring30to60Lots: 0,
+      batchAlerts: 0,
+      statusText: 'No batch summary data available.',
+    };
+  }
+
+  const totalUnits = Number(summary.totalUnits || 0);
+  const expiredUnits = Number(summary.expiredStockUnits || 0);
+  const expiring30Units = Number(summary.expiring30DaysUnits || 0);
+  const expiring60Units = Number(summary.expiring60DaysUnits || 0);
+  const expiredLots = Number(summary.expiredLots || 0);
+  const expiring30Lots = Number(summary.expiring30DaysLots || 0);
+  const expiring60Lots = Number(summary.expiring60DaysLots || 0);
+  const batchAlerts = expiredLots + expiring30Lots + expiring60Lots;
+
+  let healthMeter = 100;
+  if (totalUnits > 0) {
+    const healthyUnits = Math.max(0, totalUnits - (expiredUnits + expiring30Units + expiring60Units));
+    healthMeter = Math.round((healthyUnits / totalUnits) * 100);
+  }
+
+  let statusText = `${totalUnits} total units across active batches. No critical stock hazards.`;
+  if (totalUnits === 0) {
+    statusText = '0 total units across active batches.';
+  } else if (expiredLots > 0) {
+    statusText = `${totalUnits} total units across active batches. ${expiredLots} expired lots (${expiredUnits} units) require write-off.`;
+  } else if (expiring30Lots > 0) {
+    statusText = `${totalUnits} total units across active batches. ${expiring30Lots} lots (${expiring30Units} units) expiring within 30 days.`;
+  }
+
+  return {
+    healthMeter,
+    totalUnits,
+    expiredStockUnits: expiredUnits,
+    expiring30DaysUnits: expiring30Units,
+    expiring60DaysUnits: expiring60Units,
+    expiredLots,
+    expiring30to60Lots: expiring60Lots,
+    batchAlerts,
+    statusText,
+  };
+}
 
 export const OverviewPage: React.FC = () => {
-  const { metrics, loadingStates, isLoadingBackend, navigate, businessProfile, products, currentUser } = useApp();
+  const { metrics, loadingStates, isLoadingBackend, navigate, businessProfile } = useApp();
 
   const isPharmacy = isPharmacyBusiness(businessProfile);
 
-  // Pharmacy specific KPIs
+  const [pharmacySummary, setPharmacySummary] = React.useState<PharmacySummary | null>(null);
+  const [isPharmacySummaryLoading, setIsPharmacySummaryLoading] = React.useState(false);
+  const [pharmacySummaryError, setPharmacySummaryError] = React.useState<string | null>(null);
+
+  const fetchPharmacySummary = React.useCallback(async () => {
+    if (!isPharmacy) return;
+    setIsPharmacySummaryLoading(true);
+    setPharmacySummaryError(null);
+    try {
+      const summary = await batchApi.getSummary();
+      setPharmacySummary(summary);
+    } catch (err: any) {
+      console.warn('Failed to load pharmacy batch summary:', err);
+      setPharmacySummaryError(err?.message || 'Unable to connect to pharmacy batch ledger.');
+      setPharmacySummary(null);
+    } finally {
+      setIsPharmacySummaryLoading(false);
+    }
+  }, [isPharmacy]);
+
+  React.useEffect(() => {
+    fetchPharmacySummary();
+  }, [fetchPharmacySummary]);
+
+  // Pharmacy specific KPIs derived from unit-level batch ledger summary
   const pharmacyMetrics = React.useMemo(() => {
-    const now = Date.now();
-    let expiredCount = 0;
-    let expiring30to60Count = 0;
-    let criticalExpiringCount = 0;
-    let totalStock = 0;
-
-    (products || []).forEach((p) => {
-      totalStock += p.stock || 0;
-      if (p.expiryDate && p.stock > 0) {
-        const expTime = new Date(p.expiryDate).getTime();
-        const diffDays = Math.round((expTime - now) / 86400000);
-        if (diffDays < 0) {
-          expiredCount += 1;
-        } else if (diffDays <= 30) {
-          criticalExpiringCount += 1;
-        } else if (diffDays <= 60) {
-          expiring30to60Count += 1;
-        }
-      }
-    });
-
-    const batchAlerts = expiredCount + criticalExpiringCount + expiring30to60Count;
-    const healthUnits = Math.max(0, totalStock - (expiredCount + criticalExpiringCount));
-    const healthMeter = totalStock > 0 ? Math.round((healthUnits / totalStock) * 100) : 100;
-
-    return {
-      expiredCount,
-      expiring30to60Count,
-      criticalExpiringCount,
-      batchAlerts,
-      healthMeter,
-      totalStock,
-    };
-  }, [products]);
+    return calculatePharmacyHealth(pharmacySummary);
+  }, [pharmacySummary]);
 
   const isStatsLoading = Boolean(loadingStates?.products || loadingStates?.salesOrders || loadingStates?.purchaseOrders);
   const isTrendLoading = Boolean(loadingStates?.products || loadingStates?.inventory);
@@ -125,8 +183,18 @@ export const OverviewPage: React.FC = () => {
               icon={<Clock size={19} strokeWidth={2.2} />}
               iconBgColor="bg-[#EEA43C] text-white shadow-2xs"
               label="Expiring (30–60 Days)"
-              value={`${pharmacyMetrics.expiring30to60Count} items`}
-              trend="Prioritize FEFO"
+              value={
+                isPharmacySummaryLoading
+                  ? '...'
+                  : pharmacySummaryError
+                  ? 'Unavailable'
+                  : `${pharmacyMetrics.expiring30to60Lots} lots`
+              }
+              trend={
+                pharmacySummaryError
+                  ? 'Check connection'
+                  : `${pharmacyMetrics.expiring60DaysUnits} units • FEFO`
+              }
               isPositive={false}
               onClick={() => navigate('/expiry')}
             />
@@ -135,9 +203,21 @@ export const OverviewPage: React.FC = () => {
               icon={<AlertTriangle size={19} strokeWidth={2.2} />}
               iconBgColor="bg-[#E5484D] text-white shadow-2xs"
               label="Expired Stock"
-              value={`${pharmacyMetrics.expiredCount} items`}
-              trend="Action needed"
-              isPositive={false}
+              value={
+                isPharmacySummaryLoading
+                  ? '...'
+                  : pharmacySummaryError
+                  ? 'Unavailable'
+                  : `${pharmacyMetrics.expiredLots} lots`
+              }
+              trend={
+                pharmacySummaryError
+                  ? 'Check connection'
+                  : pharmacyMetrics.expiredStockUnits > 0
+                  ? `${pharmacyMetrics.expiredStockUnits} units write-off`
+                  : 'No expired units'
+              }
+              isPositive={pharmacyMetrics.expiredLots === 0}
               onClick={() => navigate('/expiry')}
             />
 
@@ -145,7 +225,13 @@ export const OverviewPage: React.FC = () => {
               icon={<Layers size={19} strokeWidth={2.2} />}
               iconBgColor="bg-[#639BF8] text-white shadow-2xs"
               label="Batch Alerts"
-              value={`${pharmacyMetrics.batchAlerts} lots`}
+              value={
+                isPharmacySummaryLoading
+                  ? '...'
+                  : pharmacySummaryError
+                  ? 'Unavailable'
+                  : `${pharmacyMetrics.batchAlerts} lots`
+              }
               trend="Lot ledger review"
               isPositive={pharmacyMetrics.batchAlerts === 0}
               onClick={() => navigate('/batches')}
@@ -155,37 +241,75 @@ export const OverviewPage: React.FC = () => {
           {/* Stock Health Meter Widget */}
           <div className="bg-white rounded-2xl border border-[#EEE6DA] p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#E6F1E6] text-[#2E8B57] flex items-center justify-center shrink-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  pharmacySummaryError
+                    ? 'bg-[#FDECEC] text-[#D64545]'
+                    : (pharmacyMetrics.healthMeter ?? 100) >= 80
+                    ? 'bg-[#E6F1E6] text-[#2E8B57]'
+                    : 'bg-[#FFF4DC] text-[#D98E0B]'
+                }`}
+              >
                 <Activity size={20} />
               </div>
               <div>
                 <div className="text-xs font-bold text-[#1C1B18] flex items-center gap-2">
                   <span>Pharmacy Stock Health Meter</span>
-                  <span className="text-[11px] font-semibold text-[#2E8B57] bg-[#E6F1E6] px-2 py-0.5 rounded-full">
-                    {pharmacyMetrics.healthMeter}% Optimal
-                  </span>
+                  {isPharmacySummaryLoading ? (
+                    <span className="text-[11px] font-semibold text-[#6B665E] bg-[#FAF6EF] px-2 py-0.5 rounded-full">
+                      Syncing...
+                    </span>
+                  ) : pharmacySummaryError ? (
+                    <span className="text-[11px] font-semibold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full">
+                      Unavailable
+                    </span>
+                  ) : (
+                    <span
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        (pharmacyMetrics.healthMeter ?? 100) >= 80
+                          ? 'text-[#2E8B57] bg-[#E6F1E6]'
+                          : 'text-[#D98E0B] bg-[#FFF4DC]'
+                      }`}
+                    >
+                      {pharmacyMetrics.healthMeter}% Optimal
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-[#6B665E]">
-                  {pharmacyMetrics.totalStock} total units across active batches. {pharmacyMetrics.expiredCount > 0 ? `${pharmacyMetrics.expiredCount} expired lots require write-off.` : 'No critical stock hazards.'}
+                  {pharmacySummaryError
+                    ? 'Unable to load real-time batch health metrics from server.'
+                    : pharmacyMetrics.statusText}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => navigate('/expiry')}
-                className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
-              >
-                Open Expiry Radar
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/batches')}
-                className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
-              >
-                Manage Batches
-              </button>
+              {pharmacySummaryError ? (
+                <button
+                  type="button"
+                  onClick={fetchPharmacySummary}
+                  className="px-3 py-1.5 rounded-xl bg-[#FAF6EF] hover:bg-[#EEE6DA] text-[#1C1B18] border border-[#EEE6DA] text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+                >
+                  Retry Batch Sync
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/expiry')}
+                    className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
+                  >
+                    Open Expiry Radar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/batches')}
+                    className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
+                  >
+                    Manage Batches
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

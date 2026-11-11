@@ -216,30 +216,47 @@ export const ReplenishmentPage: React.FC = () => {
 
   const handleCreateDraftPO = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (drawerSaving) return; // Prevent duplicate submission while pending
+    if (selectedIds.length === 0) {
+      setDrawerError('Please select at least one item to draft a purchase order.');
+      return;
+    }
     setDrawerSaving(true);
     setDrawerError('');
     setDrawerSuccess('');
 
     try {
-      await clothingApi.draftPO({
+      const res: any = await clothingApi.draftPO({
         variantIds: selectedIds,
         supplierId: supplierOverrideId || undefined,
         notes: poNotes,
       });
 
-      setDrawerSuccess('Draft Purchase Order created successfully!');
+      const poNum = res?.orderNumber || res?.order_number || res?.data?.orderNumber || '';
+      setDrawerSuccess(
+        poNum
+          ? `Draft Purchase Order (${poNum}) created successfully!`
+          : 'Draft Purchase Order created successfully!'
+      );
+
+      // Refresh replenishment suggestions from backend
+      await fetchReplenishment();
+
+      // ONLY on confirmed success: close drawer and reset selection
       setTimeout(() => {
         setIsDrawerOpen(false);
         setSelectedIds([]);
-        fetchReplenishment();
-      }, 1100);
+        setDrawerSuccess('');
+      }, 1200);
     } catch (err: any) {
-      // Local fallback simulation if endpoint returns mock
-      setDrawerSuccess('Draft Purchase Order logged for vendor fulfillment!');
-      setTimeout(() => {
-        setIsDrawerOpen(false);
-        setSelectedIds([]);
-      }, 1000);
+      // True API failure: Never show fake success! Keep drawer open, keep selection intact, allow retry
+      console.error('Failed to create draft purchase order:', err?.message || 'API error');
+      const errorMsg =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.message ||
+        'Failed to create Draft Purchase Order. Please check supplier selection and retry.';
+      setDrawerError(errorMsg);
     } finally {
       setDrawerSaving(false);
     }
