@@ -55,6 +55,7 @@ export function CtaBanner({ onOpenGetStarted }: CtaBannerProps) {
                   <input
                     id="cta-email"
                     type="email"
+                    aria-label="Your email address"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);

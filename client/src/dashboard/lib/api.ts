@@ -1,3 +1,6 @@
+import { request as coreRequest } from '../../api/client';
+import { isSupabaseDirectEnabled } from '../../api/supabaseClient';
+
 /**
  * Client API Layer for connecting the Frontend directly to the Inventory System Aflix Backend
  */
@@ -32,6 +35,34 @@ export function clearAuthSession() {
 }
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  if (isSupabaseDirectEnabled) {
+    const cleanPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const [pathOnly, queryStr] = cleanPath.split('?');
+    const params: Record<string, string> = {};
+    if (queryStr) {
+      for (const [k, v] of new URLSearchParams(queryStr).entries()) {
+        params[k] = v;
+      }
+    }
+    let parsedBody: unknown = undefined;
+    if (options.body !== undefined) {
+      if (typeof options.body === 'string') {
+        try {
+          parsedBody = JSON.parse(options.body);
+        } catch {
+          parsedBody = options.body;
+        }
+      } else {
+        parsedBody = options.body;
+      }
+    }
+    return coreRequest<T>(pathOnly, {
+      method: (options.method || 'GET').toUpperCase(),
+      body: parsedBody,
+      params: Object.keys(params).length > 0 ? params : undefined,
+    });
+  }
+
   const url = `${BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
   const headers = new Headers(options.headers || {});
 

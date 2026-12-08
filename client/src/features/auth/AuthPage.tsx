@@ -208,6 +208,9 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
             <form onSubmit={submit} className="space-y-4" noValidate>
               {/* Email Pill Field */}
               <div className="stockroom-auth-field flex items-center gap-3 rounded-full border border-[#E2E8F0] bg-white px-4 h-[50px] transition-colors focus-within:border-[#0057ff] focus-within:ring-2 focus-within:ring-[#0057ff]/15">
+                <label htmlFor="auth-email" className="sr-only">
+                  Username
+                </label>
                 <User className="w-[18px] h-[18px] text-[#6B7280] shrink-0" />
                 <input
                   id="auth-email"
@@ -228,6 +231,9 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
 
               {/* Password Pill Field */}
               <div className="stockroom-auth-field flex items-center gap-3 rounded-full border border-[#E2E8F0] bg-white px-4 h-[50px] transition-colors focus-within:border-[#0057ff] focus-within:ring-2 focus-within:ring-[#0057ff]/15">
+                <label htmlFor="auth-password" className="sr-only">
+                  Password
+                </label>
                 <Lock className="w-[18px] h-[18px] text-[#6B7280] shrink-0" />
                 <input
                   id="auth-password"
@@ -282,7 +288,7 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
 
             {/* Quick Demo Login */}
             <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6B7280] text-center mb-3">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#4B5563] text-center mb-3">
                 Quick Demo Login
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -297,7 +303,7 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
                     <div className="text-[12.5px] font-semibold text-[#0B0F1A]">
                       {demo.label}
                     </div>
-                    <div className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                    <div className="text-[11px] text-[#4B5563] truncate mt-0.5">
                       {demo.email}
                     </div>
                   </button>

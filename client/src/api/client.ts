@@ -1,3 +1,12 @@
+import {
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  isSupabaseDirectEnabled,
+  getStoredAccessToken,
+  setStoredSessionTokens,
+  handleDirectPostgrestRequest,
+} from "./supabaseClient";
+
 const getApiBaseUrl = (): string => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   if (import.meta.env.DEV) {
@@ -70,6 +79,91 @@ export async function request<T = any>(
   path: string,
   { method = "GET", body, params, headers: extraHeaders }: RequestOptions = {},
 ): Promise<T> {
+  if (isSupabaseDirectEnabled) {
+    // Skip /auth/me probe when no token is stored (e.g. public landing page)
+    if (path === "/auth/me" && !getStoredAccessToken()) {
+      throw new ApiError("Not authenticated", 401);
+    }
+
+    // Route to Supabase Edge Functions: /auth -> auth, /users|/platform -> admin, else -> transactions
+    let fnName = "transactions";
+    let fnPath = path;
+    if (path.startsWith("/auth")) {
+      fnName = "auth";
+      fnPath = path.slice(5) || "/";
+    } else if (path.startsWith("/users") || path.startsWith("/platform")) {
+      fnName = "admin";
+    }
+
+    const fnUrl = new URL(`${SUPABASE_URL}/functions/v1/${fnName}${fnPath}`);
+    if (params) {
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null && value !== "") {
+          fnUrl.searchParams.set(key, value as string);
+        }
+      }
+    }
+
+    const token = getStoredAccessToken();
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+    const fnHeaders: Record<string, string> = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token || SUPABASE_ANON_KEY}`,
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(extraHeaders || {}),
+    };
+
+    let fnRes: Response;
+    try {
+      fnRes = await fetch(fnUrl, {
+        method,
+        headers: fnHeaders,
+        body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
+      });
+    } catch {
+      throw new ApiError("Cannot reach Supabase Edge Functions. Please check your connection.", 0);
+    }
+
+    const fnText = await fnRes.text();
+    let fnPayload: any = null;
+    if (fnText) {
+      try {
+        fnPayload = JSON.parse(fnText);
+      } catch {
+        fnPayload = null;
+      }
+    }
+
+    if (fnRes.status === 401 && token) {
+      setStoredSessionTokens(null, null);
+      clearSession();
+    }
+
+    if (!fnRes.ok || (fnPayload && fnPayload.success === false)) {
+      const msg = fnRes.status >= 500 ? "Server error. Please try again." : fnPayload?.message || `Request failed (${fnRes.status}).`;
+      throw new ApiError(msg, fnRes.status, fnPayload);
+    }
+
+    const data = fnPayload && "data" in fnPayload ? fnPayload.data : fnPayload;
+    if (path === "/auth/logout" || path === "/auth/logout-all") {
+      setStoredSessionTokens(null, null);
+    } else if ((path === "/auth/login" || path === "/auth/me" || path === "/auth/password") && data) {
+      const nextToken = data.token || data.accessToken || token;
+      const nextBizId = data.business?.id || data.user?.businessId || data.user?.business || null;
+      setStoredSessionTokens(nextToken, nextBizId);
+    }
+
+    if (method !== "GET") {
+      try {
+        window.dispatchEvent(new CustomEvent("stockroom:data-changed"));
+      } catch {
+        /* ignore */
+      }
+    }
+
+    return data as T;
+  }
+
   const url = new URL(
     `${API_BASE_URL}${path}`,
     typeof window !== "undefined" ? window.location.origin : "http://localhost"

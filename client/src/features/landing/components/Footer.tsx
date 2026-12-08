@@ -160,14 +160,14 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
             >
               Privacy Policy
             </Link>
-            <span className="text-white/25" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-white/25" aria-hidden="true">|</span>
             <Link
               to="/terms-and-conditions"
               className="hover:text-white transition-colors"
             >
               Terms &amp; Conditions
             </Link>
-            <span className="text-white/25" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-white/25" aria-hidden="true">|</span>
             <button
               type="button"
               onClick={() => onOpenGetStarted()}
