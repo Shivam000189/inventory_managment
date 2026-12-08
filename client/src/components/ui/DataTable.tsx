@@ -134,7 +134,7 @@ export function DataTable<T = any>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEE6DA]/70">
+            <tbody className="divide-y divide-[#F2F1F8]">
               {Array.from({ length: 5 }).map((_, rIdx) => (
                 <tr key={rIdx}>
                   {selectable && (

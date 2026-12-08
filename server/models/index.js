@@ -152,6 +152,11 @@ export const DEFAULT_PERMISSIONS = [
   'manage_customers',
   'manage_purchase_orders',
   'manage_payments',
+  'view_batches',
+  'manage_batches',
+  'dispose_batches',
+  'view_prescriptions',
+  'manage_prescriptions',
 ]
 
 export const ALL_PERMISSIONS = DEFAULT_PERMISSIONS
@@ -166,13 +171,13 @@ export const INDUSTRY_ROLE_DEFINITIONS = {
       roleId: 'ROLE-PHARMACIST',
       name: 'Pharmacist',
       description: 'POS billing, prescription review, medicine batches, expiry tracking, and customer sales',
-      permissions: ['view_dashboard', 'view_inventory', 'create_order', 'process_pos_sale', 'view_returns', 'create_returns'],
+      permissions: ['view_dashboard', 'view_inventory', 'create_order', 'process_pos_sale', 'view_returns', 'create_returns', 'view_batches', 'view_prescriptions', 'manage_prescriptions'],
     },
     {
       roleId: 'ROLE-PHARMA-STOCKIST',
       name: 'Pharmacy Stockist',
       description: 'Medicine catalog, batch inwards, expiry tracking, purchase orders, receiving (GRN), and stock adjustments',
-      permissions: ['view_inventory', 'create_product', 'edit_product', 'stock_in', 'stock_out', 'manage_purchase_orders', 'view_replenishment', 'manage_replenishment', 'manage_suppliers'],
+      permissions: ['view_inventory', 'create_product', 'edit_product', 'stock_in', 'stock_out', 'manage_purchase_orders', 'view_replenishment', 'manage_replenishment', 'manage_suppliers', 'view_batches', 'manage_batches', 'dispose_batches'],
     },
   ],
   clothing: [

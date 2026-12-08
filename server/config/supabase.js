@@ -54,6 +54,11 @@ export function getPgPool() {
       ssl: { rejectUnauthorized: false }, // Supabase requires SSL
       max: 10,
       idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 15000,
+      keepAlive: true,
+    })
+    pgPoolInstance.on('error', (err) => {
+      console.warn('[Database] PostgreSQL pool client error:', err.message)
     })
   }
   return pgPoolInstance
@@ -74,21 +79,22 @@ export async function testSupabaseConnection() {
     return results
   }
 
-  // 1. Test Supabase Client REST
-  try {
-    const supabase = getSupabaseAdmin()
-    const { error } = await supabase.from('businesses').select('id').limit(1)
-    if (!error) {
-      results.restConnected = true
-    } else {
-      results.details.restError = error.message
+  const restCheck = (async () => {
+    try {
+      const supabase = getSupabaseAdmin()
+      const { error } = await supabase.from('businesses').select('id').limit(1)
+      if (!error) {
+        results.restConnected = true
+      } else {
+        results.details.restError = error.message
+      }
+    } catch (err) {
+      results.details.restError = err.message
     }
-  } catch (err) {
-    results.details.restError = err.message
-  }
+  })()
 
-  // 2. Test Direct PostgreSQL Connection (if DATABASE_URL provided)
-  if (env.supabase?.databaseUrl || process.env.DATABASE_URL) {
+  const pgCheck = (async () => {
+    if (!(env.supabase?.databaseUrl || process.env.DATABASE_URL)) return
     try {
       const pool = getPgPool()
       const client = await pool.connect()
@@ -100,9 +106,11 @@ export async function testSupabaseConnection() {
         client.release()
       }
     } catch (err) {
-      results.details.directDbError = err.message
+      results.details.directDbError = err.message || err.code || 'PostgreSQL connection failed'
     }
-  }
+  })()
+
+  await Promise.all([restCheck, pgCheck])
 
   return results
 }

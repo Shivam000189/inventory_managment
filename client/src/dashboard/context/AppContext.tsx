@@ -1345,64 +1345,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       salespersonId: currentUser.id,
     };
 
-    newBill.items.forEach((item) => {
-      const prevStock = products.find((p) => p.id === item.productId)?.stock || 0;
-      const newStock = businessProfile.allowNegativeStock
-        ? prevStock - item.quantity
-        : Math.max(0, prevStock - item.quantity);
-
-      setProducts((prev) =>
-        prev.map((p) => {
-          if (p.id === item.productId) {
-            return {
-              ...p,
-              stock: newStock,
-            };
-          }
-          return p;
-        })
-      );
-
-      const movement: StockMovement = {
-        id: `tx-${Date.now()}-${item.productId}`,
-        date: 'Today, Just now',
-        type: 'Sale',
-        productId: item.productId,
-        productName: item.productName,
-        sku: item.sku,
-        qtyDelta: -item.quantity,
-        balanceAfter: Math.max(
-          0,
-          (products.find((p) => p.id === item.productId)?.stock || 0) - item.quantity
-        ),
-        reference: billNumber,
-        user: currentUser.name.split(' ')[0],
-        amount: item.total,
-      };
-      setStockMovements((prev) => [movement, ...prev]);
-    });
-
-    if (newBill.customerId) {
-      setCustomers((prev) =>
-        prev.map((cust) => {
-          if (cust.id === newBill.customerId) {
-            return {
-              ...cust,
-              totalSpent: cust.totalSpent + newBill.total,
-              lastPurchase: 'Today',
-              outstanding:
-                newBill.paymentMethod === 'Credit'
-                  ? cust.outstanding + newBill.total
-                  : cust.outstanding,
-            };
-          }
-          return cust;
-        })
-      );
-    }
-
-    setBills((prev) => [newBill, ...prev]);
-
     const validCustomerId =
       newBill.customerId && !newBill.customerId.startsWith('cust-') && newBill.customerId !== 'cust-01'
         ? newBill.customerId
@@ -1451,17 +1393,12 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         res?.invoiceNumber ||
         res?.orderNumber;
 
-      let confirmedBill = newBill;
-      if (orderId || authoritativeNumber) {
-        confirmedBill = {
-          ...newBill,
-          ...(orderId ? { id: orderId } : {}),
-          ...(authoritativeNumber ? { billNumber: authoritativeNumber } : {}),
-        };
-        setBills((prev) =>
-          prev.map((b) => (b.id === tempId ? confirmedBill : b))
-        );
-      }
+      const confirmedBill: Bill = {
+        ...newBill,
+        ...(orderId ? { id: orderId } : {}),
+        ...(authoritativeNumber ? { billNumber: authoritativeNumber } : {}),
+      };
+      setBills((prev) => [confirmedBill, ...prev]);
       refreshBackendData();
       return confirmedBill;
     } catch (err) {
@@ -1588,7 +1525,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
     const saved = await usersApi.invite({
       name: userData.name,
       email: userData.email,
-      roleId: 'ROLE-SALESPERSON',
+      roleId: (userData as any).roleId || 'ROLE-SALESPERSON',
     });
     if (!saved || typeof saved.id !== 'string' || typeof saved.accountId !== 'string' ||
       typeof saved.temporaryPassword !== 'string' || !saved.temporaryPassword) {

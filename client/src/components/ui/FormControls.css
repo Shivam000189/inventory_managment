@@ -42,11 +42,11 @@
   font-size: 16px; /* 16px prevents mobile iOS automatic zoom */
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-3);
+  border: 1px solid #E2E1EC;
+  border-radius: 10px;
+  padding: 0 14px;
   transition: border-color 0.18s var(--sr-ease), box-shadow 0.18s var(--sr-ease);
-  min-height: var(--control-h);
+  min-height: 40px;
 }
 
 @media (min-width: 768px) {
@@ -60,14 +60,14 @@
 .ui-input:hover:not(:disabled),
 .ui-select:hover:not(:disabled),
 .ui-textarea:hover:not(:disabled) {
-  border-color: var(--line-strong);
+  border-color: #C7C2DC;
 }
 
 .ui-input:focus,
 .ui-select:focus,
 .ui-textarea:focus {
-  border-color: var(--orange);
-  box-shadow: var(--sr-focus);
+  border-color: #5329D6;
+  box-shadow: 0 0 0 3px rgba(83, 41, 214, 0.16);
   outline: none;
 }
 
@@ -93,7 +93,7 @@
 /* Select arrow custom styling */
 .ui-select {
   appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f8175' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666B7F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px;

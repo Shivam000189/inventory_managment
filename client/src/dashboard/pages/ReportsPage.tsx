@@ -10,6 +10,14 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
+import {
+  PaymentCoin3DIcon,
+  Pos3DIcon,
+  Reports3DIcon,
+  Box3DIcon,
+  Clock3DIcon,
+  Check3DIcon,
+} from '../components/common/Icons3D';
 import { StatGridSkeleton, ChartSkeleton } from '../../components/ui/Feedback';
 import { DateRangePicker } from '../components/common/DateRangePicker';
 import { useApp } from '../context/AppContext';
@@ -176,18 +184,18 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Page Header (matching Port 3000) */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-            Financial & Analytics Reports
+          <h1 className="text-[24px] sm:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            Financial &amp; Inventory Reports
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Audit sales performance, inventory valuation, gross margins, and GST breakdown.
+          <p className="text-[13.5px] text-[#666B7F] mt-1">
+            Audit sales performance, stock valuation, gross margins, salesperson output, and GST liability
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
           <DateRangePicker
             value={selectedDateRange}
             onChange={setSelectedDateRange}
@@ -196,18 +204,20 @@ export const ReportsPage: React.FC = () => {
             type="button"
             onClick={fetchSummary}
             disabled={isLoadingSummary}
+            aria-label="Refresh financial summary"
             title="Refresh authoritative backend summary"
-            className="inline-flex items-center justify-center p-2 rounded-full border border-[#EEE6DA] bg-white text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[38px] min-w-[44px] lg:min-w-0 text-[13px] font-medium text-[#1E2030] bg-white border border-[#E2E1EC] hover:bg-[#F8F7FC] rounded-[10px] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw size={14} className={isLoadingSummary ? 'animate-spin' : ''} />
+            <RefreshCw size={15} className={isLoadingSummary ? 'animate-spin' : ''} />
+            <span className="hidden sm:inline">Refresh</span>
           </button>
           <button
             type="button"
             onClick={handleExportCSV}
             disabled={!backendSummary}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[38px] text-[13px] font-medium text-[#1E2030] bg-white border border-[#E2E1EC] hover:bg-[#F8F7FC] rounded-[10px] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Download size={14} />
+            <Download size={15} />
             <span>Export CSV</span>
           </button>
         </div>
@@ -225,7 +235,7 @@ export const ReportsPage: React.FC = () => {
           <button
             type="button"
             onClick={fetchSummary}
-            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-[#F3E2BD] text-[#8C6D1F] hover:bg-[#FAF6EF] transition-colors cursor-pointer shrink-0 ml-2"
+            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-[#F3E2BD] text-[#8C6D1F] hover:bg-[#FAF9FF] transition-colors cursor-pointer shrink-0 ml-2"
           >
             Retry
           </button>
@@ -239,8 +249,8 @@ export const ReportsPage: React.FC = () => {
             <AlertCircle size={24} />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[#1C1B18]">Financial Analytics Unavailable</h2>
-            <p className="text-xs text-[#6B665E] max-w-md mx-auto mt-1 leading-relaxed">
+            <h2 className="text-base font-semibold text-[#11131E]">Financial Analytics Unavailable</h2>
+            <p className="text-xs text-[#666B7F] max-w-md mx-auto mt-1 leading-relaxed">
               Could not retrieve authoritative financial analytics from the backend: {summaryError}.
               Client-side estimations are disabled to preserve accounting and tax integrity.
             </p>
@@ -248,7 +258,7 @@ export const ReportsPage: React.FC = () => {
           <button
             type="button"
             onClick={fetchSummary}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#381e12] text-white text-xs font-semibold hover:bg-[#2a160d] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5329D6] text-white text-xs font-semibold hover:bg-[#451EB8] transition-colors cursor-pointer"
           >
             <RefreshCw size={14} />
             <span>Retry Connection</span>
@@ -256,25 +266,24 @@ export const ReportsPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-[#EEE6DA] pb-2 scrollbar-none">
+          {/* Segmented Pill Tabs (matching Port 3000) */}
+          <div className="inline-flex items-center gap-1 p-1 bg-[#F6F5FB] border border-[#EAE8F4] rounded-[11px] overflow-x-auto max-w-full no-scrollbar">
             {[
-              { id: 'sales', label: 'Sales & Revenue' },
-              { id: 'valuation', label: 'Inventory Valuation' },
-              { id: 'profit', label: 'Profit & Margins' },
-              { id: 'salesperson', label: 'Salesperson Performance' },
-              { id: 'tax', label: 'GST & Tax Summary' },
+              { id: 'sales', label: 'Sales' },
+              { id: 'valuation', label: 'Valuation' },
+              { id: 'profit', label: 'Profit & COGS' },
+              { id: 'salesperson', label: 'Salesperson' },
+              { id: 'tax', label: 'GST & Tax' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                   activeTab === tab.id
-                    ? 'bg-[#381e12] !text-white'
-                    : 'text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF]'
+                    ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                    : 'text-[#5A5F75] hover:text-[#181A25]'
                 }`}
-                style={{ color: activeTab === tab.id ? '#ffffff' : undefined }}
               >
                 {tab.label}
               </button>
@@ -289,56 +298,50 @@ export const ReportsPage: React.FC = () => {
               <ChartSkeleton className="min-h-[280px]" />
             </div>
           ) : activeTab === 'sales' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard
-                  icon={<TrendingUp size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<PaymentCoin3DIcon size={24} />}
+                  tone="lavender"
                   label="Gross Sales Revenue"
                   value={formatINR(totalSalesRevenue)}
-                  trend="Verified completed orders"
-                  isPositive={true}
+                  subtext="Verified completed orders"
                 />
                 <StatCard
-                  icon={<FileBarChart size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<Pos3DIcon size={24} />}
+                  tone="blue"
                   label="Completed Bills"
                   value={completedBillsCount}
-                  trend="Processed sales"
-                  isPositive={true}
+                  subtext="POS counter & bulk invoices"
                 />
                 <StatCard
-                  icon={<DollarSign size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<Reports3DIcon size={24} />}
+                  tone="mint"
                   label="Average Order Value"
                   value={formatINR(
                     Math.round(totalSalesRevenue / (completedBillsCount || 1))
                   )}
-                  trend="Per completed order"
-                  isPositive={true}
+                  subtext="Mean basket value per bill"
                 />
               </div>
 
               {/* Revenue Chart Visual */}
-              <div className="bg-white rounded-2xl p-5 border border-[#EEE6DA]">
+              <div className="bg-white rounded-[16px] p-5 sm:p-6 border border-[#EAE9F2]">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-[#1C1B18]">
-                    Monthly Revenue Performance (INR)
+                  <h3 className="text-[15.5px] font-bold text-[#11131E]">
+                    Gross Sales Revenue Trend ({backendSummary?.businessTimezone || 'Trailing 6 Months'})
                   </h3>
-                  <span className="text-[11px] text-[#6B665E]">
-                    Trailing 6 months ({backendSummary?.businessTimezone || 'Business Timezone'})
-                  </span>
                 </div>
 
                 {monthlyRevenueData.length === 0 ? (
-                  <div className="h-44 flex items-center justify-center text-xs text-[#8C867A]">
+                  <div className="h-44 flex items-center justify-center text-[13px] text-[#666B7F]">
                     No monthly sales records found.
                   </div>
                 ) : (
                   (() => {
                     const maxRevenue = Math.max(...monthlyRevenueData.map((d: any) => Number(d.revenue) || 0), 1);
                     return (
-                      <div className="h-44 flex items-end gap-4 px-4 pt-6 border-b border-[#EEE6DA]">
+                      <div className="h-44 flex items-end gap-4 px-4 pt-6 border-b border-[#EFEFF6]">
                         {monthlyRevenueData.map((d: any, i: number) => {
                           const rev = Number(d.revenue) || 0;
                           const heightPercent = maxRevenue > 0 && rev > 0
@@ -346,18 +349,18 @@ export const ReportsPage: React.FC = () => {
                             : 4;
                           return (
                             <div key={`${d.year || ''}-${d.month}`} className="flex-1 flex flex-col items-center gap-1 group">
-                              <span className="text-[10px] font-bold text-[#1C1B18] tabular-nums opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                              <span className="text-[10px] font-bold text-[#11131E] tabular-nums opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                                 {formatINR(rev)}
                               </span>
                               <div
                                 className={`w-full max-w-[42px] rounded-t-lg transition-all ${
                                   i === monthlyRevenueData.length - 1
-                                    ? 'bg-[#7FAE82]'
-                                    : 'bg-[#B9D4BA] hover:bg-[#a3c9a5]'
+                                    ? 'bg-[#5329D6]'
+                                    : 'bg-[#DDD6FE] hover:bg-[#C4B5FD]'
                                 }`}
                                 style={{ height: `${heightPercent}%` }}
                               />
-                              <span className="text-xs text-[#6B665E] font-medium mt-1">{d.month}</span>
+                              <span className="text-xs text-[#666B7F] font-medium mt-1">{d.month}</span>
                             </div>
                           );
                         })}
@@ -370,39 +373,36 @@ export const ReportsPage: React.FC = () => {
           )}
 
           {activeTab === 'valuation' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard
-                  icon={<Layers size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<Box3DIcon size={24} />}
+                  tone="lavender"
                   label="Total Cost Valuation"
                   value={formatINR(totalStockCost)}
-                  trend="Purchase cost basis"
-                  isPositive={true}
+                  subtext="Purchase cost basis"
                 />
                 <StatCard
-                  icon={<TrendingUp size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<PaymentCoin3DIcon size={24} />}
+                  tone="blue"
                   label="Estimated Retail Valuation"
                   value={formatINR(totalStockRetail)}
-                  trend="Selling price basis"
-                  isPositive={true}
+                  subtext="Selling price basis"
                 />
                 <StatCard
-                  icon={<Percent size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<Reports3DIcon size={24} />}
+                  tone="mint"
                   label="Unrealized Margin"
                   value={formatINR(totalStockRetail - totalStockCost)}
-                  trend="Projected return"
-                  isPositive={true}
+                  subtext="Projected return"
                 />
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+              <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs min-w-[680px]">
-                    <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                      <tr>
+                  <table className="w-full text-left border-collapse min-w-[680px]">
+                    <thead>
+                      <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
                         <th className="py-3 px-4">Product Name</th>
                         <th className="py-3 px-3">Category</th>
                         <th className="py-3 px-3 text-center">On Hand</th>
@@ -411,15 +411,15 @@ export const ReportsPage: React.FC = () => {
                         <th className="py-3 px-4 text-right">Total Cost Value</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEE6DA]">
+                    <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
                       {products.map((p) => (
-                        <tr key={p.id} className="hover:bg-[#FAF6EF]/50">
-                          <td className="py-3 px-4 font-semibold text-[#1C1B18]">{p.name}</td>
-                          <td className="py-3 px-3 text-[#6B665E]">{p.category}</td>
-                          <td className="py-3 px-3 text-center font-bold tabular-nums">{p.stock}</td>
-                          <td className="py-3 px-3 text-right tabular-nums">{formatINR(p.purchasePrice)}</td>
-                          <td className="py-3 px-3 text-right tabular-nums">{formatINR(p.sellingPrice)}</td>
-                          <td className="py-3 px-4 text-right font-bold text-[#1C1B18] tabular-nums">
+                        <tr key={p.id} className="hover:bg-[#FAF9FE] transition-colors">
+                          <td className="py-3 px-4 font-semibold text-[#11131E]">{p.name}</td>
+                          <td className="py-3 px-3 text-[#666B7F]">{p.category}</td>
+                          <td className="py-3 px-3 text-center font-bold tabular-nums text-[#11131E]">{p.stock}</td>
+                          <td className="py-3 px-3 text-right tabular-nums text-[#4E5266]">{formatINR(p.purchasePrice)}</td>
+                          <td className="py-3 px-3 text-right tabular-nums text-[#4E5266]">{formatINR(p.sellingPrice)}</td>
+                          <td className="py-3 px-4 text-right font-bold text-[#5329D6] tabular-nums">
                             {formatINR(p.stock * p.purchasePrice)}
                           </td>
                         </tr>
@@ -432,47 +432,44 @@ export const ReportsPage: React.FC = () => {
           )}
 
           {activeTab === 'profit' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard
-                  icon={<DollarSign size={18} strokeWidth={2} />}
-                  iconBgColor={profitStatus === 'unavailable' ? 'bg-[#FAF6EF] text-[#6B665E]' : 'bg-[#E6F1E6] text-[#2E8B57]'}
+                  icon={<Check3DIcon size={24} />}
+                  tone="mint"
                   label={profitStatus === 'indicative_partial' ? 'Gross Profit (Indicative Partial)' : 'Gross Profit'}
                   value={profitStatus === 'unavailable' ? 'Unavailable' : formatINR(grossProfit || 0)}
-                  trend={
+                  subtext={
                     profitStatus === 'unavailable'
                       ? 'Missing cost basis'
                       : profitStatus === 'indicative_partial'
                       ? 'Partial estimate'
                       : (grossProfit || 0) >= 0 ? 'Net profit positive' : 'Gross loss'
                   }
-                  isPositive={profitStatus !== 'unavailable' && (grossProfit || 0) >= 0}
                 />
                 <StatCard
-                  icon={<Percent size={18} strokeWidth={2} />}
-                  iconBgColor={profitStatus === 'unavailable' ? 'bg-[#FAF6EF] text-[#6B665E]' : 'bg-[#E6F1E6] text-[#2E8B57]'}
+                  icon={<Reports3DIcon size={24} />}
+                  tone="lavender"
                   label={profitStatus === 'indicative_partial' ? 'Gross Margin (Partial)' : 'Gross Profit Margin'}
                   value={profitStatus === 'unavailable' ? 'Unavailable' : `${grossMargin}%`}
-                  trend={
+                  subtext={
                     profitStatus === 'unavailable'
                       ? 'Cannot compute'
-                      : (grossMargin || 0) > 0 ? `${grossMargin}% margin` : '0% margin'
+                      : `${grossMargin || 0}% margin`
                   }
-                  isPositive={profitStatus !== 'unavailable' && (grossMargin || 0) > 0}
                 />
                 <StatCard
-                  icon={<Layers size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#FAF6EF] text-[#6B665E]"
+                  icon={<Clock3DIcon size={24} />}
+                  tone="cream"
                   label="Cost of Goods Sold (COGS)"
                   value={cogsStatus === 'unavailable' ? 'Unavailable' : formatINR(cogs)}
-                  trend={
+                  subtext={
                     cogsStatus === 'unavailable'
                       ? 'No items costed'
                       : cogsStatus === 'partial'
                       ? `${uncostedItemsCount} uncosted item(s)`
                       : 'Verified cost basis'
                   }
-                  isPositive={false}
                 />
               </div>
 
@@ -496,20 +493,20 @@ export const ReportsPage: React.FC = () => {
           )}
 
           {activeTab === 'salesperson' && (
-            <div className="space-y-6">
-              <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+            <div className="space-y-5">
+              <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs min-w-[680px]">
-                    <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                      <tr>
-                        <th className="py-3 px-4">Salesperson</th>
+                  <table className="w-full text-left border-collapse min-w-[680px]">
+                    <thead>
+                      <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                        <th className="py-3 px-4">Team Member</th>
                         <th className="py-3 px-3">Role</th>
-                        <th className="py-3 px-3 text-center">Bills Count</th>
-                        <th className="py-3 px-3 text-right">Total Revenue Generated</th>
-                        <th className="py-3 px-4 text-right">Avg Ticket Size</th>
+                        <th className="py-3 px-3 text-center">Bills Processed</th>
+                        <th className="py-3 px-3 text-right">Avg Ticket Size</th>
+                        <th className="py-3 px-4 text-right">Total Sales</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEE6DA]">
+                    <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
                       {users.map((u) => {
                         const userBills = bills.filter(
                           (b) => b.salespersonId === u.id || b.createdBy.includes(u.name.split(' ')[0])
@@ -518,17 +515,17 @@ export const ReportsPage: React.FC = () => {
                         const avg = userBills.length > 0 ? Math.round(userRev / userBills.length) : 0;
 
                         return (
-                          <tr key={u.id} className="hover:bg-[#FAF6EF]/50">
-                            <td className="py-3 px-4 font-bold text-[#1C1B18]">{u.name}</td>
-                            <td className="py-3 px-3 capitalize text-[#6B665E]">{u.role}</td>
-                            <td className="py-3 px-3 text-center font-bold tabular-nums">
+                          <tr key={u.id} className="hover:bg-[#FAF9FE] transition-colors">
+                            <td className="py-3 px-4 font-bold text-[#11131E]">{u.name}</td>
+                            <td className="py-3 px-3 capitalize text-[#4E5266]">{u.role}</td>
+                            <td className="py-3 px-3 text-center font-bold tabular-nums text-[#11131E]">
                               {userBills.length}
                             </td>
-                            <td className="py-3 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
-                              {formatINR(userRev)}
-                            </td>
-                            <td className="py-3 px-4 text-right tabular-nums text-[#1C1B18] font-semibold">
+                            <td className="py-3 px-3 text-right tabular-nums text-[#4E5266]">
                               {formatINR(avg)}
+                            </td>
+                            <td className="py-3 px-4 text-right font-bold text-[#5329D6] tabular-nums">
+                              {formatINR(userRev)}
                             </td>
                           </tr>
                         );
@@ -541,23 +538,28 @@ export const ReportsPage: React.FC = () => {
           )}
 
           {activeTab === 'tax' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard
-                  icon={<DollarSign size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+                  icon={<PaymentCoin3DIcon size={24} />}
+                  tone="lavender"
                   label="Net GST Liability"
                   value={formatINR(totalTaxesCollected)}
-                  trend="Applicable to GSTR-1"
-                  isPositive={true}
+                  subtext="Applicable to GSTR-1"
                 />
                 <StatCard
-                  icon={<FileBarChart size={18} strokeWidth={2} />}
-                  iconBgColor="bg-[#FAF6EF] text-[#6B665E]"
+                  icon={<Reports3DIcon size={24} />}
+                  tone="cream"
+                  label="Output GST Collected"
+                  value={formatINR(backendSummary?.taxTotal ?? totalTaxesCollected)}
+                  subtext="Gross tax collected on sales"
+                />
+                <StatCard
+                  icon={<Check3DIcon size={24} />}
+                  tone="mint"
                   label="Net Taxable Sales Base"
                   value={formatINR(netRevenue)}
-                  trend="Excludes GST liability"
-                  isPositive={true}
+                  subtext="Excludes GST liability"
                 />
               </div>
             </div>

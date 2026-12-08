@@ -113,6 +113,98 @@ export interface BusinessAdminStatusResult {
   status: BusinessAdminStatus
 }
 
+export type SubscriptionStatus = 'active' | 'trialing' | 'past_due' | 'cancelled'
+export type BillingCycle = 'monthly' | 'yearly'
+
+export interface FeatureCatalogItem {
+  key: string
+  label: string
+  category: string
+}
+
+export interface SubscriptionPlan {
+  id: string
+  name: string
+  slug: string
+  description: string
+  monthlyPrice: number
+  yearlyPrice: number
+  currency: string
+  maxUsers: number
+  maxProducts: number
+  features: string[]
+  isPopular: boolean
+  isActive: boolean
+  subscriberCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PlanUpsertInput {
+  name: string
+  slug?: string
+  description: string
+  monthlyPrice: number
+  yearlyPrice: number
+  currency: string
+  maxUsers: number
+  maxProducts: number
+  features?: string[]
+  isPopular: boolean
+  isActive: boolean
+}
+
+export interface BusinessSubscriptionItem {
+  businessId: string
+  businessName: string
+  industry: string
+  businessStatus: BusinessStatus
+  businessEmail: string | null
+  owner: { id: string; name: string; email: string } | null
+  subscription: {
+    id: string
+    status: SubscriptionStatus
+    billingCycle: BillingCycle
+    startsAt: string
+    endsAt: string | null
+    notes: string
+    updatedAt: string
+    plan: {
+      id: string
+      name: string
+      slug: string
+      monthlyPrice: number
+      yearlyPrice: number
+      currency: string
+    }
+  } | null
+}
+
+export interface AssignSubscriptionInput {
+  planId: string
+  status: SubscriptionStatus
+  billingCycle: BillingCycle
+  endsAt?: string | null
+  notes?: string
+}
+
+export interface PlatformSettingsPayload {
+  profile: {
+    id: string
+    name: string
+    email: string
+  }
+  settings: {
+    platformName: string
+    supportEmail: string
+    defaultCurrency: string
+    defaultTrialDays: number
+    allowSelfSignup: boolean
+    maintenanceMode: boolean
+    updatedAt: string | null
+  }
+}
+
 export const platformApi = {
   overview: () => apiClient.get<PlatformOverview>('/platform/overview'),
   businesses: (filters: PlatformListFilters) =>
@@ -125,4 +217,27 @@ export const platformApi = {
     apiClient.patch<BusinessStatusResult>(`/platform/businesses/${encodeURIComponent(businessId)}/status`, { status }),
   setBusinessAdminStatus: (userId: string, status: BusinessAdminStatus) =>
     apiClient.patch<BusinessAdminStatusResult>(`/platform/business-admins/${encodeURIComponent(userId)}/status`, { status }),
+
+  // Plans & Feature Control
+  plans: () => apiClient.get<{ plans: SubscriptionPlan[]; featureCatalog: FeatureCatalogItem[] }>('/platform/plans'),
+  createPlan: (input: PlanUpsertInput) => apiClient.post<SubscriptionPlan>('/platform/plans', input),
+  updatePlan: (planId: string, input: PlanUpsertInput) =>
+    apiClient.put<SubscriptionPlan>(`/platform/plans/${encodeURIComponent(planId)}`, input),
+  deletePlan: (planId: string) =>
+    apiClient.delete<{ id: string; deleted: boolean }>(`/platform/plans/${encodeURIComponent(planId)}`),
+  updatePlanFeatures: (planId: string, features: string[]) =>
+    apiClient.put<SubscriptionPlan>(`/platform/plans/${encodeURIComponent(planId)}/features`, { features }),
+
+  // Business Subscriptions
+  subscriptions: (filters: { page: number; limit: number; q?: string; status?: string; planId?: string }) =>
+    apiClient.get<PlatformPage<BusinessSubscriptionItem>>('/platform/subscriptions', { params: { ...filters } }),
+  assignSubscription: (businessId: string, input: AssignSubscriptionInput) =>
+    apiClient.put(`/platform/subscriptions/${encodeURIComponent(businessId)}`, input),
+
+  // Platform Settings & Profile
+  getSettings: () => apiClient.get<PlatformSettingsPayload>('/platform/settings'),
+  updateSettings: (payload: {
+    profile?: { name: string }
+    settings?: Omit<PlatformSettingsPayload['settings'], 'updatedAt'>
+  }) => apiClient.patch<PlatformSettingsPayload>('/platform/settings', payload),
 }

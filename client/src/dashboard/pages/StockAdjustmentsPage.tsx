@@ -16,8 +16,16 @@ import {
   ArrowUpDown,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
+import {
+  Sliders3DIcon,
+  Layers3DIcon,
+  PaymentCoin3DIcon,
+  Box3DIcon,
+} from '../components/common/Icons3D';
 import { Badge } from '../components/common/Badge';
 import { ProductIcon } from '../components/common/ProductIcon';
+import { FilterSelect } from '../components/common/FilterSelect';
+import { SearchInput } from '../components/common/SearchInput';
 import { TableSkeleton } from '../../components/ui/Feedback';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../lib/formatters';
@@ -172,140 +180,114 @@ export const StockAdjustmentsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
             Inventory Adjustments
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
             Reconcile physical counts vs system records, audit discrepancies, and record stock adjustments.
           </p>
         </div>
 
         {/* Action Button */}
-        <div className="flex items-center gap-3">
+        <div className="w-full sm:w-auto flex items-center gap-3 shrink-0">
           <button
+            type="button"
             onClick={handleOpenDrawer}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#381e12] hover:bg-[#2a160d] text-[#ffffff] font-medium text-[13px] rounded-lg transition-colors shadow-sm cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-[38px] bg-[#5329D6] hover:bg-[#451EB8] text-white font-semibold text-[13px] rounded-[10px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] focus-visible:ring-offset-2"
           >
-            <SlidersHorizontal size={16} className="text-[#ffffff]" />
-            <span className="text-[#ffffff]">Record Adjustment</span>
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            <span>Record Adjustment</span>
           </button>
         </div>
       </div>
 
-      {/* 4 StatCards matching Stock Ledger style (2x2 on Mobile, 4 columns on Desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
+      {/* 4 StatCards */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<SlidersHorizontal size={18} strokeWidth={2.2} />}
-          iconBgColor="bg-[#EBF3FC] text-[#2563EB]"
+          icon={<Sliders3DIcon size={24} />}
+          tone="lavender"
           label="Total Adjustments"
           value={totalAdjustmentsCount.toLocaleString('en-IN')}
-          trend={`${totalAdjustmentsCount} audit records`}
-          isPositive={true}
+          subtext={`${totalAdjustmentsCount} audit records`}
         />
         <StatCard
-          icon={<Scale size={18} strokeWidth={2} />}
-          iconBgColor={
-            netVarianceUnits >= 0
-              ? 'bg-[#E6F1E6] text-[#2E8B57]'
-              : 'bg-[#FDECEC] text-[#D64545]'
-          }
+          icon={<Layers3DIcon size={24} />}
+          tone="cream"
           label="Net Variance"
           value={`${netVarianceUnits >= 0 ? '+' : ''}${netVarianceUnits.toLocaleString('en-IN')} units`}
-          trend={netVarianceUnits >= 0 ? 'Net surplus' : 'Net deficit / shrinkage'}
-          isPositive={netVarianceUnits >= 0}
+          subtext={netVarianceUnits >= 0 ? 'Net surplus' : 'Net deficit / shrinkage'}
         />
         <StatCard
-          icon={<Layers size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<PaymentCoin3DIcon size={24} />}
+          tone="blue"
           label="Valuation Impact"
           value={formatINR(totalValuationImpact)}
-          trend="Cumulative value adjusted"
-          isPositive={true}
+          subtext="Cumulative value adjusted"
         />
         <StatCard
-          icon={<Package size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#F7F5F0] text-[#6B665E]"
+          icon={<Box3DIcon size={24} />}
+          tone="mint"
           label="Products Audited"
           value={uniqueAuditedProductsCount}
-          trend={`${products.length} total in catalog`}
-          isPositive={true}
+          subtext={`${products.length} total in catalog`}
         />
       </div>
 
-      {/* Filter and Search Bar (Dropdown alongside Search) */}
-      <div className="bg-white rounded-xl border border-[#EBE8E2] p-3.5 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Box & Dropdown */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
-            {/* Search Box */}
-            <div className="relative flex-1 min-w-[240px]">
-              <Search
-                size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C827A]"
-              />
-              <input
-                type="text"
-                placeholder="Search product, SKU, audit reference, user..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] placeholder-[#8C827A] transition-all"
-              />
-            </div>
+      {/* Full-Width Filter Bar Card (matching port 3000) */}
+      <div className="bg-white border border-[#EAE9F2] rounded-[15px] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search product, SKU, audit reference, user..."
+          ariaLabel="Search inventory adjustments"
+          className="flex-1 min-w-0"
+        />
 
-            {/* Adjustment Reason Dropdown */}
-            <div className="relative sm:w-60">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C827A] pointer-events-none">
-                <Filter size={14} />
-              </div>
-              <select
-                value={filterReason}
-                onChange={(e) => setFilterReason(e.target.value)}
-                className="w-full pl-8 pr-8 py-2 bg-[#FAF9F7] text-[13px] font-medium border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] cursor-pointer transition-all appearance-none"
-              >
-                <option value="All">All Adjustment Reasons</option>
-                <option value="Physical Audit">Physical Audit / Cycle Count</option>
-                <option value="Shrinkage">Shrinkage / Discrepancy</option>
-                <option value="Damaged">Damaged / Spoiled</option>
-                <option value="Found Stock">Found Stock / Surplus</option>
-                <option value="Correction">Data Entry / Correction</option>
-              </select>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C827A] pointer-events-none text-[9px]">
-                ▼
-              </div>
-            </div>
-          </div>
+        <FilterSelect
+          value={filterReason}
+          onChange={setFilterReason}
+          icon={<Filter size={14} />}
+          ariaLabel="Filter by adjustment reason"
+          className="w-full sm:w-[200px] shrink-0"
+          options={[
+            { value: 'All', label: 'All Reasons' },
+            { value: 'Physical Audit', label: 'Physical Audit / Cycle Count' },
+            { value: 'Shrinkage', label: 'Shrinkage / Discrepancy' },
+            { value: 'Damaged', label: 'Damaged / Spoiled' },
+            { value: 'Found Stock', label: 'Found Stock / Surplus' },
+            { value: 'Correction', label: 'Data Entry / Correction' },
+          ]}
+        />
 
-          {/* Reset button */}
-          {(searchQuery || filterReason !== 'All') && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setFilterReason('All');
-              }}
-              className="text-[12px] font-medium text-[#8C827A] hover:text-[#381e12] px-2 py-1 transition-colors self-end sm:self-center cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
+        {(searchQuery || filterReason !== 'All') && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setFilterReason('All');
+            }}
+            className="text-[12px] font-semibold text-[#666B7F] hover:text-[#5329D6] px-3 py-1.5 rounded-[10px] hover:bg-[#F3F0FF] transition-colors self-end sm:self-center shrink-0 cursor-pointer"
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
       {/* Table Section */}
-      <div className="bg-white rounded-xl border border-[#EBE8E2] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
         {isLoadingBackend ? (
           <TableSkeleton rows={8} />
         ) : filteredMovements.length === 0 ? (
           <div className="py-16 text-center flex flex-col items-center justify-center">
-            <div className="w-12 h-12 rounded-full bg-[#EBF3FC] text-[#2563EB] flex items-center justify-center mb-3">
-              <SlidersHorizontal size={22} />
+            <div className="w-12 h-12 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mb-3">
+              <SlidersHorizontal size={22} aria-hidden="true" />
             </div>
-            <h3 className="text-[16px] font-semibold text-[#1C1B18] text-center w-full">
+            <h3 className="text-[16px] font-semibold text-[#11131E] text-center w-full">
               No Inventory Adjustments Found
             </h3>
-            <p className="text-[13px] text-[#8C827A] mt-1.5 max-w-md mx-auto text-center w-full leading-relaxed">
+            <p className="text-[13px] text-[#666B7F] mt-1.5 max-w-md mx-auto text-center w-full leading-relaxed">
               {searchQuery || filterReason !== 'All'
                 ? 'Try adjusting your search query or selected reason filter.'
                 : 'No stock variance or reconciliation entries logged yet. Click "Record Adjustment" to audit physical stock.'}
@@ -313,9 +295,9 @@ export const StockAdjustmentsPage: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[760px]">
               <thead>
-                <tr className="border-b border-[#EBE8E2] bg-[#FAF9F7] text-[11px] font-medium uppercase tracking-wider text-[#8C827A]">
+                <tr className="border-b border-[#EFEFF6] bg-[#FAF9FE] text-[12px] font-semibold text-[#666B7F]">
                   <th className="py-3 px-4">Product / Item</th>
                   <th className="py-3 px-4">Audit Reference</th>
                   <th className="py-3 px-4">Reason / Type</th>
@@ -325,7 +307,7 @@ export const StockAdjustmentsPage: React.FC = () => {
                   <th className="py-3 px-4">Audited By / Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2EFE9] text-[13px] text-[#1C1B18]">
+              <tbody className="divide-y divide-[#F2F1F8] text-[13.5px] text-[#11131E]">
                 {filteredMovements.map((m) => {
                   const product = getProduct(m.productId, m.sku);
                   const categoryName = product?.category || 'General';
@@ -335,20 +317,20 @@ export const StockAdjustmentsPage: React.FC = () => {
                   return (
                     <tr
                       key={m.id}
-                      className="hover:bg-[#FCFBF9] transition-colors"
+                      className="hover:bg-[#FAF9FF] transition-colors"
                     >
                       {/* Product details with icon */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <ProductIcon category={categoryName} size="md" />
                           <div>
-                            <div className="font-medium text-[#1C1B18]">
+                            <div className="font-semibold text-[#11131E] text-[13.5px]">
                               {m.productName}
                             </div>
-                            <div className="text-[11px] text-[#8C827A] flex items-center gap-1.5">
+                            <div className="text-[11.5px] text-[#666B7F] flex items-center gap-1.5">
                               <span>SKU: {m.sku || 'N/A'}</span>
                               <span>•</span>
-                              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-[#F7F5F0] text-[#6B665E]">
+                              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-[#F8FAFC] border border-[#E5EAF2] text-[#4C5564]">
                                 {categoryName}
                               </span>
                             </div>
@@ -358,14 +340,14 @@ export const StockAdjustmentsPage: React.FC = () => {
 
                       {/* Reference */}
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-[#FAF9F7] text-[#4A443D] border border-[#EBE8E2]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-[#F8FAFC] text-[#0B0F1A] border border-[#E5EAF2]">
                           {m.reference || 'ADJ-AUDIT'}
                         </span>
                       </td>
 
                       {/* Reason / Type */}
                       <td className="py-3 px-4">
-                        <span className="text-[12px] font-medium text-[#4A443D] bg-[#F7F5F0] px-2.5 py-0.5 rounded-full inline-block border border-[#EBE8E2]">
+                        <span className="text-[12px] font-medium text-[#4C5564] bg-[#F8FAFC] px-2.5 py-0.5 rounded-full inline-block border border-[#E5EAF2]">
                           {m.type || 'Adjustment'}
                         </span>
                       </td>
@@ -373,12 +355,12 @@ export const StockAdjustmentsPage: React.FC = () => {
                       {/* Variance / Delta */}
                       <td className="py-3 px-4 text-right">
                         <span
-                          className={`inline-flex items-center font-semibold px-2 py-0.5 rounded text-[12px] ${
+                          className={`inline-flex items-center font-semibold px-2 py-0.5 rounded text-[12px] tabular-nums ${
                             isZero
-                              ? 'bg-[#F7F5F0] text-[#6B665E]'
+                              ? 'bg-[#F8FAFC] text-[#4C5564]'
                               : isPositive
-                              ? 'bg-[#E6F1E6] text-[#2E8B57]'
-                              : 'bg-[#FDECEC] text-[#D64545]'
+                              ? 'bg-[#ECFDF5] text-[#15803D]'
+                              : 'bg-[#FEF2F2] text-[#DC2626]'
                           }`}
                         >
                           {isPositive ? `+${m.qtyDelta}` : m.qtyDelta} units
@@ -386,26 +368,26 @@ export const StockAdjustmentsPage: React.FC = () => {
                       </td>
 
                       {/* Balance After */}
-                      <td className="py-3 px-4 text-right font-medium text-[#1C1B18]">
+                      <td className="py-3 px-4 text-right font-semibold text-[#0B0F1A] tabular-nums">
                         {m.balanceAfter?.toLocaleString('en-IN') ?? '-'}
                       </td>
 
                       {/* Value Impact */}
-                      <td className="py-3 px-4 text-right text-[#4A443D]">
+                      <td className="py-3 px-4 text-right text-[#4C5564] tabular-nums">
                         {m.amount ? formatINR(m.amount) : '-'}
                       </td>
 
                       {/* User & Date */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-[#EBE8E2] text-[#4A443D] font-medium text-[10px] flex items-center justify-center">
+                          <div className="w-6 h-6 rounded-full bg-[#EFF6FF] text-[#3B82F6] font-semibold text-[10px] flex items-center justify-center shrink-0">
                             {(m.user || 'SYS').slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <div className="text-[12px] font-medium text-[#1C1B18]">
+                            <div className="text-[12px] font-medium text-[#0B0F1A]">
                               {m.user || 'System'}
                             </div>
-                            <div className="text-[11px] text-[#8C827A]">
+                            <div className="text-[11px] text-[#64748B]">
                               {m.date || 'Today'}
                             </div>
                           </div>
@@ -422,55 +404,62 @@ export const StockAdjustmentsPage: React.FC = () => {
 
       {/* Slide-over Right Drawer for Stock Adjustment */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="adjustment-drawer-title"
+          className="fixed inset-0 z-50 overflow-hidden"
+        >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-in fade-in"
+            className="absolute inset-0 bg-[#0B0F1A]/40 backdrop-blur-xs transition-opacity animate-in fade-in"
             onClick={() => setIsDrawerOpen(false)}
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#EBE8E2] flex flex-col animate-in slide-in-from-right duration-200">
+            <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#E5EAF2] flex flex-col animate-in slide-in-from-right duration-200">
               {/* Drawer Header */}
-              <div className="p-5 border-b border-[#EBE8E2] flex items-center justify-between bg-[#FAF9F7]">
+              <div className="p-5 border-b border-[#E5EAF2] flex items-center justify-between bg-[#F8FAFC]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#EBF3FC] text-[#2563EB]">
-                    <SlidersHorizontal size={20} />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#EFF6FF] text-[#3B82F6]">
+                    <SlidersHorizontal size={20} aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-semibold text-[#1C1B18]">
+                    <h2 id="adjustment-drawer-title" className="text-[16px] font-semibold text-[#0B0F1A]">
                       Record Stock Adjustment
                     </h2>
-                    <p className="text-[12px] text-[#8C827A]">
+                    <p className="text-[12px] text-[#4C5564]">
                       Audit recorded stock against actual physical counts
                     </p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsDrawerOpen(false)}
-                  className="p-1.5 rounded-lg text-[#8C827A] hover:text-[#1C1B18] hover:bg-[#EBE8E2] transition-colors"
+                  aria-label="Close adjustment drawer"
+                  className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#64748B] hover:text-[#0B0F1A] hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
               </div>
 
               {/* Drawer Body / Form */}
               <form onSubmit={handleSubmitAdjustment} className="flex-1 overflow-y-auto p-5 space-y-4">
                 {drawerError && (
-                  <div className="p-3 rounded-lg bg-[#FDECEC] text-[#D64545] text-[12px] border border-[#FAD2D2]">
+                  <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#DC2626] text-[12px] border border-[#FECACA]">
                     {drawerError}
                   </div>
                 )}
                 {drawerSuccess && (
-                  <div className="p-3 rounded-lg bg-[#E6F1E6] text-[#2E8B57] text-[12px] border border-[#BCE1BC] flex items-center gap-2">
-                    <CheckCircle2 size={16} />
+                  <div className="p-3 rounded-xl bg-[#ECFDF5] text-[#15803D] text-[12px] border border-[#BBF7D0] flex items-center gap-2">
+                    <CheckCircle2 size={16} aria-hidden="true" />
                     <span>{drawerSuccess}</span>
                   </div>
                 )}
 
                 {/* Product Select */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#4A443D] mb-1.5">
+                  <label className="block text-[12px] font-semibold text-[#0B0F1A] mb-1.5">
                     Select Product to Adjust *
                   </label>
                   <select
@@ -481,7 +470,7 @@ export const StockAdjustmentsPage: React.FC = () => {
                       const p = products.find((prod) => prod.id === id);
                       if (p) setNewCount(p.stock);
                     }}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#EBE8E2] rounded-lg text-[13px] text-[#1C1B18] focus:outline-none focus:border-[#C4BAAE] focus:bg-white"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#E5EAF2] rounded-xl text-[13px] text-[#0B0F1A] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 focus:bg-white"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -492,9 +481,9 @@ export const StockAdjustmentsPage: React.FC = () => {
 
                   {/* Current Balance Banner */}
                   {selectedProduct && (
-                    <div className="mt-2 p-2.5 rounded-lg bg-[#FAF9F7] border border-[#EBE8E2] flex items-center justify-between text-[12px]">
-                      <span className="text-[#6B665E]">Current Recorded Balance:</span>
-                      <span className="font-semibold text-[#1C1B18]">
+                    <div className="mt-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5EAF2] flex items-center justify-between text-[12px]">
+                      <span className="text-[#4C5564]">Current Recorded Balance:</span>
+                      <span className="font-semibold text-[#0B0F1A] tabular-nums">
                         {selectedProduct.stock} units
                       </span>
                     </div>
@@ -503,7 +492,7 @@ export const StockAdjustmentsPage: React.FC = () => {
 
                 {/* Physical Count Input */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#4A443D] mb-1.5">
+                  <label className="block text-[12px] font-semibold text-[#0B0F1A] mb-1.5">
                     Actual Physical Count *
                   </label>
                   <input
@@ -514,23 +503,23 @@ export const StockAdjustmentsPage: React.FC = () => {
                     onChange={(e) =>
                       setNewCount(e.target.value === '' ? '' : parseInt(e.target.value, 10))
                     }
-                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#EBE8E2] rounded-lg text-[13px] text-[#1C1B18] focus:outline-none focus:border-[#C4BAAE] focus:bg-white"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#E5EAF2] rounded-xl text-[13px] text-[#0B0F1A] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 focus:bg-white"
                     required
                   />
 
                   {/* Auto-computed Variance indicator */}
                   {selectedProduct && newCount !== '' && (
                     <div
-                      className={`mt-2 p-2.5 rounded-lg border flex items-center justify-between text-[12px] ${
+                      className={`mt-2 p-2.5 rounded-xl border flex items-center justify-between text-[12px] ${
                         computedDelta > 0
-                          ? 'bg-[#E6F1E6] border-[#BCE1BC] text-[#2E8B57]'
+                          ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#15803D]'
                           : computedDelta < 0
-                          ? 'bg-[#FDECEC] border-[#FAD2D2] text-[#D64545]'
-                          : 'bg-[#F7F5F0] border-[#EBE8E2] text-[#6B665E]'
+                          ? 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
+                          : 'bg-[#F8FAFC] border-[#E5EAF2] text-[#4C5564]'
                       }`}
                     >
                       <span className="font-medium">Calculated Variance (Delta):</span>
-                      <span className="font-semibold text-[13px]">
+                      <span className="font-semibold text-[13px] tabular-nums">
                         {computedDelta > 0 ? `+${computedDelta}` : computedDelta} units
                       </span>
                     </div>
@@ -539,7 +528,7 @@ export const StockAdjustmentsPage: React.FC = () => {
 
                 {/* Audit Reference */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#4A443D] mb-1.5">
+                  <label className="block text-[12px] font-semibold text-[#0B0F1A] mb-1.5">
                     Audit Reference / Memo No.
                   </label>
                   <input
@@ -547,19 +536,19 @@ export const StockAdjustmentsPage: React.FC = () => {
                     placeholder="e.g. AUDIT-Q1-01 or COUNT-12"
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#EBE8E2] rounded-lg text-[13px] text-[#1C1B18] focus:outline-none focus:border-[#C4BAAE] focus:bg-white"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#E5EAF2] rounded-xl text-[13px] text-[#0B0F1A] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 focus:bg-white"
                   />
                 </div>
 
                 {/* Adjustment Reason */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#4A443D] mb-1.5">
+                  <label className="block text-[12px] font-semibold text-[#0B0F1A] mb-1.5">
                     Adjustment Reason *
                   </label>
                   <select
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#EBE8E2] rounded-lg text-[13px] text-[#1C1B18] focus:outline-none focus:border-[#C4BAAE] focus:bg-white"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#E5EAF2] rounded-xl text-[13px] text-[#0B0F1A] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 focus:bg-white"
                   >
                     <option value="Physical Audit">Physical Audit / Cycle Count</option>
                     <option value="Shrinkage">Shrinkage / Inventory Discrepancy</option>
@@ -571,7 +560,7 @@ export const StockAdjustmentsPage: React.FC = () => {
 
                 {/* Remarks / Notes */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#4A443D] mb-1.5">
+                  <label className="block text-[12px] font-semibold text-[#0B0F1A] mb-1.5">
                     Remarks / Investigation Notes
                   </label>
                   <textarea
@@ -579,24 +568,24 @@ export const StockAdjustmentsPage: React.FC = () => {
                     placeholder="Provide details on root cause or audit sheet page number..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#EBE8E2] rounded-lg text-[13px] text-[#1C1B18] focus:outline-none focus:border-[#C4BAAE] focus:bg-white"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#E5EAF2] rounded-xl text-[13px] text-[#0B0F1A] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 focus:bg-white"
                   />
                 </div>
 
                 {/* Submit Action */}
-                <div className="pt-4 border-t border-[#EBE8E2] flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-[#E5EAF2] flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setIsDrawerOpen(false)}
-                    className="px-4 py-2 border border-[#EBE8E2] text-[#4A443D] hover:bg-[#FAF9F7] rounded-lg text-[13px] font-medium transition-colors cursor-pointer"
+                    className="px-4 py-2 min-h-[44px] sm:min-h-[38px] border border-[#E5EAF2] hover:border-[#BFDBFE] text-[#0B0F1A] bg-white hover:bg-[#F8FAFC] rounded-full text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#381e12] hover:bg-[#2a160d] text-[#ffffff] font-medium text-[13px] rounded-lg transition-colors cursor-pointer"
+                    className="px-5 py-2 min-h-[44px] sm:min-h-[38px] bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold text-[13px] rounded-full transition-colors cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
                   >
-                    <span className="text-[#ffffff]">Confirm Adjustment</span>
+                    Confirm Adjustment
                   </button>
                 </div>
               </form>

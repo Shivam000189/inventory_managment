@@ -70,17 +70,17 @@ button:active:not(:disabled),
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: #D9D2C7;
+    background: #E2E1EC;
     border-radius: 9999px;
     transition: background 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #B8B0A2;
+    background: #C7C2DC;
 }
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: #D9D2C7 transparent;
+    scrollbar-color: #E2E1EC transparent;
 }
 
 /* Reduce layout thrashing on heavy data tables */
@@ -100,35 +100,37 @@ table {
 }
 
 
-/* Universal Button Styling: #381e12 background and crisp white text */
-button[class*="bg-[#381e12]"],
-button[class*="bg-[#381E12]"],
+/* Universal Button Styling: #5329D6 background and crisp white text */
+button[class*="bg-[#5329D6]"],
+button[class*="bg-[#5329d6]"],
 button[class*="bg-brand"],
 button.ui-btn,
 button.btn,
 .ui-btn-primary,
-.ui-btn-secondary,
-.ui-btn-outline,
 .submit-button,
 .product-add-button,
-.restock-button,
-.outline-button {
+.restock-button {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
-button[class*="bg-[#381e12]"] *,
-button[class*="bg-[#381E12]"] *,
+button[class*="bg-[#5329D6]"] *,
+button[class*="bg-[#5329d6]"] *,
 button[class*="bg-brand"] *,
 button.ui-btn *,
 button.btn *,
 .ui-btn-primary *,
-.ui-btn-secondary *,
-.ui-btn-outline *,
 .submit-button *,
 .product-add-button *,
-.restock-button *,
-.outline-button * {
+.restock-button * {
   color: #ffffff !important;
   stroke: #ffffff !important;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

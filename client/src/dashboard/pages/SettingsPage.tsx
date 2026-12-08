@@ -42,22 +42,22 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
-      {/* Header */}
+      {/* Header (matching Port 3000 Settings) */}
       <div>
-        <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-          {isAdmin ? 'System Settings' : 'Business Profile'}
+        <h1 className="text-[24px] sm:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+          {isAdmin ? 'Settings' : 'Business Profile'}
         </h1>
-        <p className="text-[13px] text-[#6B665E] mt-0.5">
+        <p className="text-[13.5px] text-[#666B7F] mt-1">
           {isAdmin
-            ? 'Configure business identity, invoicing defaults, UPI payment integrations, and stock thresholds.'
+            ? `Configure ${profileData.name || 'business'} profile, POS billing, UPI payments, and inventory rules`
             : 'View and update company and store identity.'}
         </p>
       </div>
 
       {/* Main Settings Grid: Left Vertical Sub-tabs & Right Form Content */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Sub-tabs */}
-        <div className="md:col-span-3 bg-white rounded-2xl border border-[#EEE6DA] p-2 space-y-1">
+        <aside className="lg:col-span-3 bg-white rounded-[16px] border border-[#EAE9F2] p-2.5 space-y-1">
           {(isAdmin
             ? [
                 { id: 'profile', label: 'Business Profile', icon: Building2 },
@@ -75,24 +75,24 @@ export const SettingsPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveSubTab(tab.id as any)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left ${
+                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-[13.5px] transition-colors cursor-pointer text-left ${
                   isActive
-                    ? 'bg-[#F4EDE2] text-[#1C1B18]'
-                    : 'text-[#6B665E] hover:bg-[#FAF6EF] hover:text-[#1C1B18]'
+                    ? 'bg-[#EAE4FC] text-[#4B22CC] font-semibold'
+                    : 'text-[#3A3E52] font-medium hover:bg-[#F6F5FB]'
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={17} />
                 <span>{tab.label}</span>
               </button>
             );
           })}
-        </div>
+        </aside>
 
         {/* Right Form Container */}
-        <div className="md:col-span-9 bg-white rounded-3xl border border-[#EEE6DA] p-6 shadow-2xs">
-          <form onSubmit={handleSave} className="space-y-5">
+        <div className="lg:col-span-9 bg-white rounded-[16px] border border-[#EAE9F2] p-5 sm:p-6">
+          <form onSubmit={handleSave} className="space-y-6">
             {savedNotice && (
-              <div className="p-3 bg-[#E8F5EC] border border-[#a8dcb3] text-[#2E8B57] text-xs font-semibold rounded-xl flex items-center gap-2">
+              <div className="p-3 bg-[#E8F8EE] border border-[#C6EED3] text-[#15803D] text-xs font-semibold rounded-[10px] flex items-center gap-2">
                 <CheckCircle2 size={16} />
                 <span>Settings successfully saved and applied across the system!</span>
               </div>
@@ -101,82 +101,99 @@ export const SettingsPage: React.FC = () => {
             {/* Sub-tab 1: Business Profile */}
             {activeSubTab === 'profile' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-[#1C1B18]">Business Identity</h3>
+                <div className="flex items-center gap-3 p-4 rounded-[14px] bg-[#FAF9FE] border border-[#EAE8F4]">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#ECE7FD] text-[#5329D6] flex items-center justify-center shrink-0">
+                    <Building2 size={20} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-bold text-[#11131E] truncate">
+                      {profileData.name || 'Business Profile'}
+                    </div>
+                    <div className="text-[12.5px] text-[#666B7F] truncate">
+                      {profileData.businessType || 'Retail & Inventory'}
+                    </div>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Business Name
                     </label>
                     <input
                       type="text"
-                      value={profileData.name}
+                      aria-label="Business Name"
+                      value={profileData.name ?? ''}
                       onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Business Category / Type
                     </label>
                     <input
                       type="text"
-                      value={profileData.businessType}
+                      aria-label="Business Category or Type"
+                      value={profileData.businessType ?? ''}
                       onChange={(e) =>
                         setProfileData({ ...profileData, businessType: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       GSTIN / Tax ID
                     </label>
                     <input
                       type="text"
-                      value={profileData.taxNumber}
+                      aria-label="GSTIN or Tax ID"
+                      value={profileData.taxNumber ?? ''}
                       onChange={(e) =>
                         setProfileData({ ...profileData, taxNumber: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none font-mono focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors font-mono focus:border-[#5329D6]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Store Support Phone
                     </label>
                     <input
                       type="text"
-                      value={profileData.phone}
+                      aria-label="Store Support Phone"
+                      value={profileData.phone ?? ''}
                       onChange={(e) =>
                         setProfileData({ ...profileData, phone: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Store Physical Address (Printed on Invoices)
                   </label>
                   <textarea
                     rows={2}
-                    value={profileData.address}
+                    aria-label="Store Physical Address"
+                    value={profileData.address ?? ''}
                     onChange={(e) =>
                       setProfileData({ ...profileData, address: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none resize-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors resize-none focus:border-[#5329D6]"
                   />
                 </div>
 
                 {/* Pharmacy Drug License Details */}
                 {isPharmacyBusiness(profileData) && (
-                  <div className="pt-3 border-t border-[#EEE6DA] space-y-3">
+                  <div className="pt-3 border-t border-[#EAE9F2] space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#1C1B18] uppercase tracking-wider">
+                      <span className="text-xs font-bold text-[#11131E] uppercase tracking-wider">
                         Pharmacy Regulatory & Drug License
                       </span>
                       <span className="text-[10px] text-[#2E8B57] bg-[#E6F1E6] font-semibold px-2 py-0.5 rounded-full">
@@ -186,7 +203,7 @@ export const SettingsPage: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                        <label className="block text-xs font-semibold text-[#11131E] mb-1">
                           Drug License 20B (Retail)
                         </label>
                         <input
@@ -196,12 +213,12 @@ export const SettingsPage: React.FC = () => {
                           onChange={(e) =>
                             setProfileData({ ...profileData, drugLicense20B: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs font-mono outline-none focus:border-[#7FAE82]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs font-mono outline-none focus:border-[#5329D6]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                        <label className="block text-xs font-semibold text-[#11131E] mb-1">
                           Drug License 21B (Wholesale / Schedule C)
                         </label>
                         <input
@@ -211,12 +228,12 @@ export const SettingsPage: React.FC = () => {
                           onChange={(e) =>
                             setProfileData({ ...profileData, drugLicense21B: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs font-mono outline-none focus:border-[#7FAE82]"
+                          className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs font-mono outline-none focus:border-[#5329D6]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                        <label className="block text-xs font-semibold text-[#11131E] mb-1">
                           Pharmacist In-Charge
                         </label>
                         <input
@@ -226,7 +243,7 @@ export const SettingsPage: React.FC = () => {
                           onChange={(e) =>
                             setProfileData({ ...profileData, pharmacistInCharge: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                          className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                         />
                       </div>
                     </div>
@@ -238,118 +255,118 @@ export const SettingsPage: React.FC = () => {
             {/* Sub-tab 2: Billing & POS Defaults */}
             {activeSubTab === 'billing' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-[#1C1B18]">Billing & Invoicing Rules</h3>
+                <h3 className="text-base font-bold text-[#11131E]">Billing & Invoicing Rules</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Invoice Prefix
                     </label>
                     <input
                       type="text"
-                      value={profileData.invoicePrefix}
+                      value={profileData.invoicePrefix ?? ''}
                       onChange={(e) =>
                         setProfileData({ ...profileData, invoicePrefix: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none font-mono"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Starting Number
                     </label>
                     <input
                       type="number"
-                      value={profileData.startingInvoiceNumber}
+                      value={profileData.startingInvoiceNumber ?? 1000}
                       onChange={(e) =>
                         setProfileData({
                           ...profileData,
                           startingInvoiceNumber: parseInt(e.target.value) || 1000,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none tabular-nums"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Receipt Paper Size
                     </label>
                     <select
-                      value={profileData.receiptPaperSize}
+                      value={profileData.receiptPaperSize ?? '80mm'}
                       onChange={(e) =>
                         setProfileData({
                           ...profileData,
                           receiptPaperSize: e.target.value as any,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs bg-white outline-none"
+                      className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] hover:border-[#C7C2DC] text-[13.5px] text-[#11131E] bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                     >
-                      <option value="80mm">80mm Thermal Receipt (Standard POS)</option>
-                      <option value="58mm">58mm Thermal Receipt (Compact)</option>
-                      <option value="A4">A4 Full Sheet Invoice</option>
+                      <option value="80mm">80mm Thermal (Standard)</option>
+                      <option value="58mm">58mm Thermal (Compact)</option>
+                      <option value="A4">A4 Full Invoice</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-[#FAF6EF] rounded-2xl border border-[#EEE6DA] space-y-3">
+                <div className="p-3.5 bg-[#FAF9FE] rounded-2xl border border-[#EAE9F2] space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-[#1C1B18]">
+                      <div className="text-xs font-bold text-[#11131E]">
                         Allow Negative Stock on POS
                       </div>
-                      <div className="text-[11px] text-[#6B665E]">
+                      <div className="text-[11px] text-[#666B7F]">
                         Permit bill creation even if product on-hand quantity is 0
                       </div>
                     </div>
                     <input
                       type="checkbox"
-                      checked={profileData.allowNegativeStock}
+                      checked={Boolean(profileData.allowNegativeStock)}
                       onChange={(e) =>
                         setProfileData({
                           ...profileData,
                           allowNegativeStock: e.target.checked,
                         })
                       }
-                      className="w-4 h-4 rounded text-[#7FAE82] cursor-pointer"
+                      className="w-4 h-4 rounded text-[#5329D6] cursor-pointer"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#EEE6DA] pt-2">
+                  <div className="flex items-center justify-between border-t border-[#EAE9F2] pt-2">
                     <div>
-                      <div className="text-xs font-bold text-[#1C1B18]">
+                      <div className="text-xs font-bold text-[#11131E]">
                         Prices Inclusive of Taxes
                       </div>
-                      <div className="text-[11px] text-[#6B665E]">
+                      <div className="text-[11px] text-[#666B7F]">
                         Display retail selling prices inclusive of GST
                       </div>
                     </div>
                     <input
                       type="checkbox"
-                      checked={profileData.isTaxInclusive}
+                      checked={Boolean(profileData.isTaxInclusive)}
                       onChange={(e) =>
                         setProfileData({
                           ...profileData,
                           isTaxInclusive: e.target.checked,
                         })
                       }
-                      className="w-4 h-4 rounded text-[#7FAE82] cursor-pointer"
+                      className="w-4 h-4 rounded text-[#5329D6] cursor-pointer"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Receipt Footer Note
                   </label>
                   <input
                     type="text"
-                    value={profileData.receiptFooterText}
+                    value={profileData.receiptFooterText ?? ''}
                     onChange={(e) =>
                       setProfileData({
                         ...profileData,
                         receiptFooterText: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none"
+                    className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
                   />
                 </div>
               </div>
@@ -358,21 +375,21 @@ export const SettingsPage: React.FC = () => {
             {/* Sub-tab 3: Payments & UPI */}
             {activeSubTab === 'payments' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-[#1C1B18]">Payment Gateways & UPI</h3>
+                <h3 className="text-base font-bold text-[#11131E]">Payment Gateways & UPI</h3>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Merchant UPI ID for QR Code Display at Billing
                   </label>
                   <input
                     type="text"
-                    value={profileData.upiId}
+                    value={profileData.upiId ?? ''}
                     onChange={(e) =>
                       setProfileData({ ...profileData, upiId: e.target.value })
                     }
                     placeholder="store@bankupi"
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none font-mono focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors font-mono focus:border-[#5329D6]"
                   />
-                  <p className="text-[11px] text-[#6B665E] mt-1">
+                  <p className="text-[11px] text-[#666B7F] mt-1">
                     Customers can scan this QR code directly at the checkout terminal for instant payment.
                   </p>
                 </div>
@@ -382,24 +399,24 @@ export const SettingsPage: React.FC = () => {
             {/* Sub-tab 4: Inventory Rules */}
             {activeSubTab === 'inventory' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-[#1C1B18]">Inventory Thresholds</h3>
+                <h3 className="text-base font-bold text-[#11131E]">Inventory Thresholds</h3>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Default Low-Stock Warning Threshold (Units)
                   </label>
                   <input
                     type="number"
                     min={1}
-                    value={profileData.lowStockThreshold}
+                    value={profileData.lowStockThreshold ?? 5}
                     onChange={(e) =>
                       setProfileData({
                         ...profileData,
                         lowStockThreshold: parseInt(e.target.value) || 5,
                       })
                     }
-                    className="w-full max-w-xs px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none tabular-nums"
+                    className="w-full max-w-xs px-3 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] bg-white focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors tabular-nums"
                   />
-                  <p className="text-[11px] text-[#6B665E] mt-1">
+                  <p className="text-[11px] text-[#666B7F] mt-1">
                     Items with quantities below this count trigger notification alerts on the Overview dashboard.
                   </p>
                 </div>
@@ -409,15 +426,15 @@ export const SettingsPage: React.FC = () => {
             {/* Sub-tab 5: My Account */}
             {activeSubTab === 'account' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-[#1C1B18]">My Profile</h3>
-                <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#FAF6EF] border border-[#EEE6DA]">
-                  <div className="w-12 h-12 rounded-full bg-[#1C1B18] text-white flex items-center justify-center font-bold text-base">
+                <h3 className="text-[16px] font-bold text-[#11131E]">My Account</h3>
+                <div className="flex items-center gap-4 p-4 rounded-[14px] bg-[#F7F5FF] border border-[#EAE4FA]">
+                  <div className="w-11 h-11 rounded-full bg-[#6B628A] text-white flex items-center justify-center font-bold text-base shrink-0">
                     {currentUser.avatarInitials}
                   </div>
                   <div>
-                    <div className="font-bold text-sm text-[#1C1B18]">{currentUser.name}</div>
-                    <div className="text-xs text-[#6B665E]">{currentUser.email}</div>
-                    <div className="text-[11px] text-[#7FAE82] font-semibold capitalize mt-0.5">
+                    <div className="font-bold text-sm text-[#11131E]">{currentUser.name}</div>
+                    <div className="text-xs text-[#666B7F]">{currentUser.email}</div>
+                    <div className="text-[11px] text-[#5329D6] font-semibold capitalize mt-0.5">
                       Role: {currentUser.role === 'admin' ? 'Owner / Super Admin' : 'Salesperson'}
                     </div>
                   </div>
@@ -426,10 +443,10 @@ export const SettingsPage: React.FC = () => {
             )}
 
             {/* Save Button */}
-            <div className="pt-4 border-t border-[#EEE6DA] flex justify-end">
+            <div className="pt-4 border-t border-[#EFEFF6] flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer"
               >
                 <Save size={15} />
                 <span>Save Settings</span>

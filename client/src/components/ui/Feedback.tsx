@@ -82,7 +82,7 @@ export interface StatCardSkeletonProps {
 export function StatCardSkeleton({ className = '' }: StatCardSkeletonProps) {
   return (
     <div
-      className={`bg-white rounded-2xl sm:rounded-[22px] p-3 sm:p-4 md:p-5 border border-[#EEE6DA] shadow-2xs ${className}`}
+      className={`bg-white rounded-2xl sm:rounded-[22px] p-3 sm:p-4 md:p-5 border border-[#EAE9F2] shadow-2xs ${className}`}
       aria-hidden="true"
     >
       <div className="flex items-center gap-2.5 sm:gap-3.5">
@@ -144,7 +144,7 @@ export function TableSkeleton({
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs ${className}`}
+      className={`bg-white rounded-2xl border border-[#EAE9F2] overflow-hidden shadow-2xs ${className}`}
       role="status"
       aria-busy="true"
     >
@@ -152,7 +152,7 @@ export function TableSkeleton({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs min-w-[700px]">
           {showHeader && (
-            <thead className="bg-[#FAF6EF] border-b border-[#EEE6DA]">
+            <thead className="bg-[#FAF9FE] border-b border-[#EFEFF6]">
               <tr>
                 {cols.map((col, idx) => (
                   <th
@@ -176,7 +176,7 @@ export function TableSkeleton({
               </tr>
             </thead>
           )}
-          <tbody className="divide-y divide-[#EEE6DA]/80">
+          <tbody className="divide-y divide-[#F2F1F8]/80">
             {Array.from({ length: rows }).map((_, rIdx) => (
               <tr key={rIdx}>
                 {cols.map((col, cIdx) => (
@@ -220,7 +220,7 @@ export function ChartSkeleton({ className = '' }: ChartSkeletonProps) {
   const barHeights = [45, 60, 75, 90, 80, 85];
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between ${className}`}
+      className={`bg-white rounded-[20px] p-5 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between ${className}`}
       role="status"
       aria-busy="true"
     >
@@ -229,7 +229,7 @@ export function ChartSkeleton({ className = '' }: ChartSkeletonProps) {
         <Skeleton width={140} height={20} borderRadius={6} />
         <Skeleton width={110} height={26} borderRadius={20} />
       </div>
-      <div className="flex items-end justify-between px-6 pt-8 pb-4 h-[180px] border-b border-[#EEE6DA]/70">
+      <div className="flex items-end justify-between px-6 pt-8 pb-4 h-[180px] border-b border-[#EAE9F2]/80">
         {barHeights.map((h, i) => (
           <div key={i} className="flex-1 flex flex-col items-center gap-2">
             <Skeleton width={24} height={`${h}%`} borderRadius="6px 6px 0 0" />
@@ -250,20 +250,20 @@ export interface CardListSkeletonProps {
 export function CardListSkeleton({ title, items = 4, className = '' }: CardListSkeletonProps) {
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between ${className}`}
+      className={`bg-white rounded-[20px] p-5 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between ${className}`}
       role="status"
       aria-busy="true"
     >
       <span className="sr-only">Loading ${title || 'items'}...</span>
       <div className="flex items-center justify-between mb-4">
         {title ? (
-          <h3 className="text-[15px] font-semibold text-[#1C1B18]">{title}</h3>
+          <h3 className="text-[15px] font-semibold text-[#0B0F1A]">{title}</h3>
         ) : (
           <Skeleton width={120} height={18} borderRadius={6} />
         )}
         <Skeleton width={60} height={16} borderRadius={4} />
       </div>
-      <div className="divide-y divide-[#EEE6DA] flex-1 flex flex-col justify-around">
+      <div className="divide-y divide-[#F2F1F8] flex-1 flex flex-col justify-around">
         {Array.from({ length: items }).map((_, i) => (
           <div key={i} className="py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">
@@ -315,7 +315,7 @@ export function TablePageSkeleton({ className = '' }: { className?: string }) {
 export function InventoryTrendSkeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 sm:p-6 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between ${className}`.trim()}
+      className={`bg-white rounded-[20px] p-5 sm:p-6 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between ${className}`.trim()}
       role="status"
       aria-busy="true"
     >
@@ -327,7 +327,7 @@ export function InventoryTrendSkeleton({ className = '' }: { className?: string 
       </div>
 
       {/* Hero Highlight Card */}
-      <div className="bg-[#F0F5EE]/60 border border-[#DEEAD9]/60 rounded-2xl p-4 sm:p-5 mb-5 space-y-2">
+      <div className="bg-[#EFF4FF]/60 border border-[#BFDBFE]/60 rounded-2xl p-4 sm:p-5 mb-5 space-y-2">
         <Skeleton width={150} height={12} borderRadius={4} />
         <Skeleton width={180} height={32} borderRadius={6} />
         <Skeleton width={220} height={14} borderRadius={4} />
@@ -341,7 +341,7 @@ export function InventoryTrendSkeleton({ className = '' }: { className?: string 
       {/* Cards Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="p-3.5 rounded-xl border border-[#E8ECE6] bg-[#F7F9F6] flex flex-col justify-between space-y-3">
+          <div key={i} className="p-3.5 rounded-xl border border-[#EAE9F2] bg-[#F8FAFC] flex flex-col justify-between space-y-3">
             <div className="space-y-1.5">
               <Skeleton width={32} height={12} borderRadius={4} />
               <Skeleton width="80%" height={20} borderRadius={4} />
@@ -357,7 +357,7 @@ export function InventoryTrendSkeleton({ className = '' }: { className?: string 
 export function StockAlertsSkeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between min-h-[280px] ${className}`.trim()}
+      className={`bg-white rounded-[20px] p-5 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between min-h-[280px] ${className}`.trim()}
       role="status"
       aria-busy="true"
     >
@@ -366,7 +366,7 @@ export function StockAlertsSkeleton({ className = '' }: { className?: string }) 
         <Skeleton width={110} height={20} borderRadius={6} />
         <Skeleton width={60} height={14} borderRadius={4} />
       </div>
-      <div className="divide-y divide-[#EEE6DA] flex-1 flex flex-col justify-around">
+      <div className="divide-y divide-[#F2F1F8] flex-1 flex flex-col justify-around">
         {[1, 2, 3].map((i) => (
           <div key={i} className="py-3 flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">
@@ -387,7 +387,7 @@ export function StockAlertsSkeleton({ className = '' }: { className?: string }) 
 export function RecentTransactionsSkeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between min-h-[300px] ${className}`.trim()}
+      className={`bg-white rounded-[20px] p-5 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between min-h-[300px] ${className}`.trim()}
       role="status"
       aria-busy="true"
     >
@@ -399,7 +399,7 @@ export function RecentTransactionsSkeleton({ className = '' }: { className?: str
       <div className="overflow-x-auto min-w-0">
         <table className="w-full text-left text-xs min-w-[320px]">
           <thead>
-            <tr className="border-b border-[#EEE6DA] pb-2">
+            <tr className="border-b border-[#EAE9F2] pb-2">
               <th className="py-2"><Skeleton width={40} height={12} borderRadius={4} /></th>
               <th className="py-2"><Skeleton width={45} height={12} borderRadius={4} /></th>
               <th className="py-2"><Skeleton width={50} height={12} borderRadius={4} /></th>
@@ -407,7 +407,7 @@ export function RecentTransactionsSkeleton({ className = '' }: { className?: str
               <th className="py-2 text-right"><Skeleton width={45} height={12} borderRadius={4} style={{ marginLeft: 'auto' }} /></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EEE6DA]/70">
+          <tbody className="divide-y divide-[#F2F1F8]/80">
             {[1, 2, 3, 4].map((i) => (
               <tr key={i}>
                 <td className="py-3"><Skeleton width={70} height={13} borderRadius={4} /></td>
@@ -427,7 +427,7 @@ export function RecentTransactionsSkeleton({ className = '' }: { className?: str
 export function TopStockSkeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] shadow-2xs h-full flex flex-col justify-between min-h-[300px] ${className}`.trim()}
+      className={`bg-white rounded-[20px] p-5 border border-[#EAE9F2] shadow-2xs h-full flex flex-col justify-between min-h-[300px] ${className}`.trim()}
       role="status"
       aria-busy="true"
     >
@@ -439,7 +439,7 @@ export function TopStockSkeleton({ className = '' }: { className?: string }) {
         </div>
         <Skeleton width={60} height={14} borderRadius={4} />
       </div>
-      <div className="divide-y divide-[#EEE6DA] flex-1 flex flex-col justify-around">
+      <div className="divide-y divide-[#F2F1F8] flex-1 flex flex-col justify-around">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">

@@ -186,7 +186,19 @@ export const paymentsApi = {
     const qs = new URLSearchParams(params).toString();
     return request<any[]>(`/payments${qs ? `?${qs}` : ''}`);
   },
-  create: (payload: any) => request<any>('/payments', { method: 'POST', body: JSON.stringify(payload) }),
+  create: (payload: any, idempotencyKey?: string) => {
+    const key =
+      idempotencyKey ||
+      payload?.idempotencyKey ||
+      (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `pay_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+    return request<any>('/payments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Idempotency-Key': key },
+    });
+  },
 };
 
 // 9. POS Terminal Checkout API

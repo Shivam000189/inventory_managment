@@ -23,7 +23,7 @@ export const ProductIcon: React.FC<ProductIconProps> = ({
   type,
   name = '',
   category = '',
-  className = 'w-9 h-9 rounded-xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center shrink-0 border border-[#EEE6DA]',
+  className = 'w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#3B82F6] flex items-center justify-center shrink-0 border border-[#DBEAFE]',
   size = 18,
 }) => {
   const numericSize =

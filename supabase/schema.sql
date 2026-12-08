@@ -700,10 +700,44 @@ CREATE INDEX IF NOT EXISTS idx_refunds_return ON refunds(return_id);
 CREATE INDEX IF NOT EXISTS idx_refunds_order ON refunds(order_id);
 CREATE INDEX IF NOT EXISTS idx_payments_business ON payments(business_id);
 CREATE INDEX IF NOT EXISTS idx_payments_ref ON payments(reference_id);
+CREATE INDEX IF NOT EXISTS idx_payments_business_ref ON payments(business_id, reference_id);
+CREATE INDEX IF NOT EXISTS idx_refunds_business_return ON refunds(business_id, return_id);
 CREATE INDEX IF NOT EXISTS idx_stock_tx_business ON stock_transactions(business_id);
 CREATE INDEX IF NOT EXISTS idx_stock_tx_product ON stock_transactions(product_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(business_id, recipient_id, dismissed_at, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_product_imports_business ON product_imports(business_id);
+
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    business_id uuid NOT NULL,
+    user_id uuid,
+    scope text NOT NULL,
+    idempotency_key text NOT NULL,
+    request_fingerprint text NOT NULL,
+    status text NOT NULL DEFAULT 'in_progress',
+    response_status int,
+    response_body jsonb,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    expires_at timestamptz NOT NULL DEFAULT now() + interval '48 hours',
+    UNIQUE (business_id, scope, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS idx_idem_expires ON idempotency_keys(expires_at);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    business_id uuid NOT NULL,
+    user_id uuid,
+    action text NOT NULL,
+    entity text NOT NULL,
+    entity_id text,
+    before jsonb,
+    after jsonb,
+    ip text,
+    request_id text,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_business_created ON audit_logs(business_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(business_id, entity, entity_id);
 
 -- ----------------------------------------------------------------------------
 -- 8. AUTOMATIC UPDATED_AT TRIGGERS

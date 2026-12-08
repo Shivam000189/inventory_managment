@@ -1,6 +1,6 @@
-import { Building2, ChevronRight, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, X } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { Box, Building2, CreditCard, LayoutDashboard, LogOut, Menu, Search, Settings, Sliders, Users, X } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import './platform.css'
 
@@ -8,13 +8,10 @@ const navigation = [
   { label: 'Dashboard', to: '/super-admin/dashboard', icon: LayoutDashboard },
   { label: 'Businesses', to: '/super-admin/businesses', icon: Building2 },
   { label: 'Business Admins', to: '/super-admin/business-admins', icon: Users },
+  { label: 'Subscriptions', to: '/super-admin/subscriptions', icon: CreditCard },
+  { label: 'Feature Control', to: '/super-admin/feature-control', icon: Sliders },
+  { label: 'Settings', to: '/super-admin/settings', icon: Settings },
 ]
-
-function pageName(pathname: string) {
-  if (pathname.startsWith('/super-admin/businesses')) return 'Businesses'
-  if (pathname.startsWith('/super-admin/business-admins')) return 'Business Admins'
-  return 'Dashboard'
-}
 
 function initials(name?: string) {
   return (name || 'Super Admin')
@@ -30,7 +27,21 @@ export function PlatformLayout() {
   const { account, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [navSearch, setNavSearch] = useState(() => searchParams.get('q') || '')
+
+  useEffect(() => {
+    setNavSearch(searchParams.get('q') || '')
+  }, [location.pathname, searchParams])
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 768) setMobileMenuOpen(false)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const signOut = async () => {
     await logout()
@@ -38,6 +49,13 @@ export function PlatformLayout() {
   }
 
   const closeMenu = () => setMobileMenuOpen(false)
+
+  const submitNavSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const trimmed = navSearch.trim()
+    navigate(trimmed ? `/super-admin/businesses?q=${encodeURIComponent(trimmed)}` : '/super-admin/businesses')
+    closeMenu()
+  }
 
   return (
     <div className="platform-shell">
@@ -53,10 +71,10 @@ export function PlatformLayout() {
       <aside className={`platform-sidebar${mobileMenuOpen ? ' platform-sidebar-open' : ''}`}>
         <div className="platform-sidebar-brand-row">
           <Link className="platform-brand" to="/super-admin/dashboard" onClick={closeMenu}>
-            <span className="platform-brand-mark"><ShieldCheck size={19} aria-hidden="true" /></span>
+            <span className="platform-brand-mark"><Box size={19} aria-hidden="true" /></span>
             <span className="platform-brand-copy">
-              <strong>Stockroom</strong>
-              <small>PLATFORM</small>
+              <strong>StockRoom</strong>
+              <small>Super Admin</small>
             </span>
           </Link>
           <button
@@ -69,7 +87,17 @@ export function PlatformLayout() {
           </button>
         </div>
 
-        <div className="platform-sidebar-section-label">Workspace</div>
+        <form className="platform-mobile-drawer-search" onSubmit={submitNavSearch} role="search">
+          <Search size={15} className="platform-header-search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Quick search businesses"
+            placeholder="Search businesses, admins…"
+            value={navSearch}
+            onChange={(event) => setNavSearch(event.target.value)}
+          />
+        </form>
+
         <nav className="platform-sidebar-nav" aria-label="Super Admin navigation">
           {navigation.map(({ label, to, icon: Icon }) => (
             <NavLink
@@ -79,9 +107,8 @@ export function PlatformLayout() {
               onClick={closeMenu}
               className={({ isActive }) => `platform-sidebar-link${isActive ? ' is-active' : ''}`}
             >
-              <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
+              <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
               <span>{label}</span>
-              <ChevronRight className="platform-sidebar-chevron" size={15} aria-hidden="true" />
             </NavLink>
           ))}
         </nav>
@@ -91,11 +118,11 @@ export function PlatformLayout() {
             <span className="platform-avatar" aria-hidden="true">{initials(account?.name)}</span>
             <span className="platform-profile-copy">
               <strong>{account?.name || 'Super Admin'}</strong>
-              <small>Platform administrator</small>
+              <small>Super Admin</small>
             </span>
           </div>
           <button className="platform-sidebar-signout" type="button" onClick={() => void signOut()}>
-            <LogOut size={17} aria-hidden="true" />
+            <LogOut size={15} aria-hidden="true" />
             <span>Sign out</span>
           </button>
         </div>
@@ -113,18 +140,36 @@ export function PlatformLayout() {
             >
               <Menu size={20} />
             </button>
-            <div className="platform-breadcrumb" aria-label="Current page">
-              <span>Platform</span>
-              <ChevronRight size={15} aria-hidden="true" />
-              <strong>{pageName(location.pathname)}</strong>
+            <div className="platform-header-brand">
+              <strong>StockRoom Platform</strong>
+              <small>Platform Administration</small>
             </div>
           </div>
-          <div className="platform-header-account">
-            <span className="platform-header-avatar" aria-hidden="true">{initials(account?.name)}</span>
-            <span className="platform-header-account-copy">
-              <strong>{account?.name || 'Super Admin'}</strong>
-              <small>Super Admin</small>
-            </span>
+
+          <form className="platform-header-search" onSubmit={submitNavSearch} role="search">
+            <Search size={15} className="platform-header-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Quick search businesses"
+              placeholder="Search businesses, emails, admins…"
+              value={navSearch}
+              onChange={(event) => setNavSearch(event.target.value)}
+            />
+          </form>
+
+          <div className="platform-header-actions">
+            <Link
+              to="/super-admin/settings"
+              className="platform-header-account"
+              aria-label="Account settings"
+              style={{ textDecoration: 'none' }}
+            >
+              <span className="platform-header-avatar" aria-hidden="true">{initials(account?.name)}</span>
+            </Link>
+            <button className="platform-header-logout" type="button" onClick={() => void signOut()}>
+              <LogOut size={15} aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
           </div>
         </header>
         <main className="platform-main">

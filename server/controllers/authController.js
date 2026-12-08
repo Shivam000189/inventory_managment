@@ -4,6 +4,7 @@ import { ok } from '../utils/respond.js'
 import { attachSession, clearSessionCookies, newCsrfToken } from '../utils/cookies.js'
 import { env } from '../config/env.js'
 import { verifyToken } from '../utils/token.js'
+import { audit } from '../utils/audit.js'
 import * as authService from '../services/authService.js'
 
 /** Adds the httpOnly session cookie + CSRF token to a service session result. */
@@ -34,6 +35,7 @@ export const onboardingController = asyncHandler(async (req, res) => {
 
 export const changePasswordController = asyncHandler(async (req, res) => {
   const session = await authService.changePassword(req.user, req.body)
+  await audit(null, req, { action: 'auth.password_change', entity: 'user', entityId: String(req.user._id) }).catch(() => {})
   ok(res, withCookies(res, session), 'Password updated. You are now signed in.')
 })
 
@@ -50,7 +52,14 @@ export const logoutAllController = asyncHandler(async (req, res) => {
     try {
       const payload = verifyToken(token)
       const user = await User.findById(payload.sub)
-      if (user) await authService.revokeAllSessions(user)
+      if (user) {
+        await authService.revokeAllSessions(user)
+        await audit(null, { ...req, businessId: user.business, auth: { userId: String(user._id) } }, {
+          action: 'auth.logout_all',
+          entity: 'user',
+          entityId: String(user._id),
+        }).catch(() => {})
+      }
     } catch {
       /* invalid token - nothing to revoke, still clear the cookie */
     }

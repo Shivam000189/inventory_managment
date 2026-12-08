@@ -15,6 +15,17 @@ import {
   setPlatformBusinessStatus,
   setPlatformBusinessAdminStatus,
 } from '../services/platformService.js'
+import {
+  listSubscriptionPlans,
+  createSubscriptionPlan,
+  updateSubscriptionPlan,
+  deleteSubscriptionPlan,
+  updatePlanFeatures,
+  listBusinessSubscriptions,
+  assignBusinessSubscription,
+  getPlatformSettings,
+  updatePlatformSettings,
+} from '../services/platformManagementService.js'
 import { created, ok } from '../utils/respond.js'
 
 // ---------------------------------------------------------------------------
@@ -57,4 +68,53 @@ export const businessAdminStatusController = asyncHandler(async (req, res) => {
 export const businessAdminsController = asyncHandler(async (req, res) => {
   const result = await fetchPlatformBusinessAdmins(req.query)
   res.json({ success: true, data: result })
+})
+
+// ---------------------------------------------------------------------------
+// Subscriptions, Plans, Feature Control & Settings
+// ---------------------------------------------------------------------------
+
+export const plansListController = asyncHandler(async (_req, res) => {
+  const result = await listSubscriptionPlans()
+  ok(res, result)
+})
+
+export const planCreateController = asyncHandler(async (req, res) => {
+  const result = await createSubscriptionPlan(req.user, req.body, req)
+  created(res, result, 'Subscription plan created.')
+})
+
+export const planUpdateController = asyncHandler(async (req, res) => {
+  const result = await updateSubscriptionPlan(req.user, req.params.planId, req.body, req)
+  ok(res, result, 'Subscription plan updated.')
+})
+
+export const planDeleteController = asyncHandler(async (req, res) => {
+  const result = await deleteSubscriptionPlan(req.user, req.params.planId, req)
+  ok(res, result, 'Subscription plan deleted.')
+})
+
+export const planFeaturesUpdateController = asyncHandler(async (req, res) => {
+  const result = await updatePlanFeatures(req.user, req.params.planId, req.body, req)
+  ok(res, result, 'Plan feature access updated.')
+})
+
+export const subscriptionsListController = asyncHandler(async (req, res) => {
+  const result = await listBusinessSubscriptions(req.query)
+  ok(res, result)
+})
+
+export const subscriptionAssignController = asyncHandler(async (req, res) => {
+  const result = await assignBusinessSubscription(req.user, req.params.businessId, req.body, req)
+  ok(res, result, 'Business subscription updated.')
+})
+
+export const platformSettingsGetController = asyncHandler(async (req, res) => {
+  const result = await getPlatformSettings(req.user)
+  ok(res, result)
+})
+
+export const platformSettingsUpdateController = asyncHandler(async (req, res) => {
+  const result = await updatePlatformSettings(req.user, req.body, req)
+  ok(res, result, 'Platform settings updated.')
 })

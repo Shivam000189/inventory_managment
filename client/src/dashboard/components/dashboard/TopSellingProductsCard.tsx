@@ -176,16 +176,16 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
 
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 border border-[#EEE6DA] h-full flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all min-h-[300px] ${className}`.trim()}
+      className={`bg-white rounded-[16px] p-5 sm:p-6 border border-[#EAE9F2] h-full flex flex-col justify-between hover:border-[#CFC4F6] transition-colors min-h-[300px] ${className}`.trim()}
     >
       <div className="flex-1 flex flex-col">
         {/* Header & Controls */}
-        <div className="flex items-center gap-2.5 mb-3">
-          <h3 className="text-[15px] font-semibold text-[#1C1B18]">
+        <div className="flex items-center justify-between gap-2.5 mb-4">
+          <h3 className="text-[16.5px] font-bold text-[#11131E]">
             {viewMode === 'stock' ? 'Top Stock' : 'Top Selling'}
           </h3>
           <div
-            className="flex items-center bg-[#FAF6EF] p-0.5 rounded-lg border border-[#EEE6DA]"
+            className="flex items-center bg-[#F6F4FF] p-0.5 rounded-full border border-[#EAE4FA]"
             role="tablist"
             aria-label="Inventory ranking criteria"
           >
@@ -194,10 +194,10 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
               role="tab"
               aria-selected={viewMode === 'stock'}
               onClick={() => setViewMode('stock')}
-              className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${
+              className={`px-3 min-h-[44px] lg:min-h-[28px] text-xs font-semibold rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
                 viewMode === 'stock'
-                  ? 'bg-white text-[#1C1B18] shadow-2xs font-bold'
-                  : 'text-[#6B665E] hover:text-[#1C1B18]'
+                  ? 'bg-[#5329D6] text-white font-bold'
+                  : 'text-[#4E5266] hover:text-[#11131E]'
               }`}
             >
               Stock
@@ -207,10 +207,10 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
               role="tab"
               aria-selected={viewMode === 'selling'}
               onClick={() => setViewMode('selling')}
-              className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${
+              className={`px-3 min-h-[44px] lg:min-h-[28px] text-xs font-semibold rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
                 viewMode === 'selling'
-                  ? 'bg-white text-[#1C1B18] shadow-2xs font-bold'
-                  : 'text-[#6B665E] hover:text-[#1C1B18]'
+                  ? 'bg-[#5329D6] text-white font-bold'
+                  : 'text-[#4E5266] hover:text-[#11131E]'
               }`}
             >
               Sales
@@ -220,7 +220,7 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
 
         {/* Content State: Loading, Empty, or List */}
         {isLoading ? (
-          <div className="divide-y divide-[#EEE6DA] flex-1 flex flex-col justify-around">
+          <div className="divide-y divide-[#F2F1F8] flex-1 flex flex-col justify-start">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-3 flex-1 min-w-0 pr-3">
@@ -236,10 +236,10 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
           </div>
         ) : displayProducts.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-xs text-[#9A948A]">No products recorded in database.</p>
+            <p className="text-xs text-[#6B7686]">No products recorded in database.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#EEE6DA] flex-1 flex flex-col justify-around">
+          <div className="divide-y divide-[#F2F1F8] flex-1 flex flex-col justify-start">
             {displayProducts.map((p) => {
               const isOutOfStock = p.stock <= 0;
               const isLowStock = !isOutOfStock && p.stock <= p.reorderLevel;
@@ -256,46 +256,46 @@ export const TopSellingProductsCard: React.FC<{ className?: string }> = ({ class
                       navigate('/products');
                     }
                   }}
-                  className="py-2.5 flex items-center justify-between group cursor-pointer hover:bg-[#FAF6EF]/50 -mx-2 px-2 rounded-xl transition-colors"
+                  className="py-2.5 flex items-center justify-between group cursor-pointer hover:bg-[#FAF9FF] -mx-2 px-2 rounded-xl transition-colors"
                   aria-label={`${p.name}, SKU ${p.sku || 'N/A'}. ${p.stock} in stock, ${p.sold} sold.`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
                     <ProductIcon name={p.name} type={p.iconType} />
                     <div className="min-w-0">
-                      <span className="text-[13px] font-medium text-[#1C1B18] truncate block">
+                      <span className="text-[13.5px] font-semibold text-[#11131E] truncate block">
                         {p.name}
                       </span>
                       {p.sku && (
-                        <span className="text-[11px] font-normal text-[#9A948A] truncate block">
+                        <span className="text-[12px] font-normal text-[#666B7F] truncate block">
                           SKU: {p.sku}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-3">
-                    <span className="text-xs font-semibold text-[#1C1B18] tabular-nums block">
+                    <span className="text-xs font-semibold text-[#11131E] tabular-nums block">
                       {p.stock.toLocaleString('en-IN')} {p.unit}
                     </span>
                     {viewMode === 'stock' ? (
                       isOutOfStock ? (
-                        <span className="text-[11px] font-medium text-[#DC2626] block">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-[7px] text-[11px] font-semibold text-[#C53030] bg-[#FDECEC] mt-0.5">
                           Out of Stock
                         </span>
                       ) : isLowStock ? (
-                        <span className="text-[11px] font-medium text-[#D97706] block">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-[7px] text-[11px] font-semibold text-[#B45309] bg-[#FEF4E4] mt-0.5">
                           Low Stock
                         </span>
                       ) : (
-                        <span className="text-[11px] font-medium text-[#2E8B57] block">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-[7px] text-[11px] font-semibold text-[#15803D] bg-[#DCF5E6] mt-0.5">
                           In Stock
                         </span>
                       )
                     ) : p.sold > 0 ? (
-                      <span className="text-[11px] font-medium text-[#2E8B57] tabular-nums block">
+                      <span className="text-[11px] font-semibold text-[#15803D] tabular-nums block">
                         {p.sold} sold
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#9A948A] block">
+                      <span className="text-[11px] text-[#666B7F] block">
                         0 sold
                       </span>
                     )}

@@ -145,19 +145,19 @@ export const BottomNav: React.FC = () => {
 
       {/* Mobile Profile Bottom Sheet Drawer */}
       {isProfileSheetOpen && (
-        <div className="fixed bottom-0 inset-x-0 z-50 lg:hidden bg-white rounded-t-[32px] border-t border-[#EEE6DA] shadow-2xl p-5 pb-8 max-w-lg mx-auto animate-in slide-in-from-bottom duration-200">
+        <div className="fixed bottom-0 inset-x-0 z-50 lg:hidden bg-white rounded-t-[32px] border-t border-[#EAE9F2] shadow-2xl p-5 pb-8 max-w-lg mx-auto animate-in slide-in-from-bottom duration-200">
           {/* Top Grab Handle */}
-          <div className="w-12 h-1.5 bg-[#DDD3C4] rounded-full mx-auto mb-3" />
+          <div className="w-12 h-1.5 bg-[#D4D9E2] rounded-full mx-auto mb-3" />
 
           {/* Sheet Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-[#EEE6DA]">
-            <span className="text-xs font-bold text-[#1C1B18] uppercase tracking-wider">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E5EAF2]">
+            <span className="text-xs font-bold text-[#0B0F1A] uppercase tracking-wider">
               Profile & Account
             </span>
             <button
               type="button"
               onClick={() => setIsProfileSheetOpen(false)}
-              className="p-1.5 rounded-xl text-[#9A948A] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl text-[#6B7686] hover:text-[#0B0F1A] hover:bg-[#F3F6FB] transition-colors cursor-pointer"
               aria-label="Close profile sheet"
             >
               <X size={18} />
@@ -165,23 +165,23 @@ export const BottomNav: React.FC = () => {
           </div>
 
           {/* User Info Card */}
-          <div className="mt-4 p-4 rounded-2xl bg-[#FAF6EF] border border-[#EEE6DA] flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-[#1C1B18] text-white flex items-center justify-center font-bold text-base shrink-0 tracking-wider shadow-xs">
+          <div className="mt-4 p-4 rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#3B82F6] flex items-center justify-center font-bold text-base shrink-0 tracking-wider shadow-xs">
               {currentUser?.avatarInitials || 'U'}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold text-[#1C1B18] truncate">
+              <div className="text-sm font-bold text-[#0B0F1A] truncate">
                 {currentUser?.name || 'User'}
               </div>
-              <div className="text-xs text-[#6B665E] truncate">
+              <div className="text-xs text-[#6B7686] truncate">
                 {currentUser?.email || ''}
               </div>
               <div className="flex items-center gap-2 mt-1">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#E8F5EC] text-[#2E8B57] capitalize">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFF6FF] text-[#3B82F6] capitalize">
                   {isAdmin ? 'Owner / Admin' : 'Salesperson'}
                 </span>
                 {businessProfile?.name && (
-                  <span className="text-[11px] text-[#8C8479] truncate">
+                  <span className="text-[11px] text-[#6B7686] truncate">
                     · {businessProfile.name}
                   </span>
                 )}
@@ -198,22 +198,22 @@ export const BottomNav: React.FC = () => {
                   setIsProfileSheetOpen(false);
                   navigate('/settings');
                 }}
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#FAF6EF] border border-[#EEE6DA] transition-colors cursor-pointer group text-left"
+                className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#F8FAFC] border border-[#E5EAF2] transition-colors cursor-pointer group text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#FAF6EF] text-[#1C1B18] flex items-center justify-center shrink-0 group-hover:bg-[#F4EDE2] transition-colors">
+                  <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#3B82F6] flex items-center justify-center shrink-0 group-hover:bg-[#E0ECFF] transition-colors">
                     <Store size={18} />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-[#1C1B18]">
+                    <div className="text-xs font-bold text-[#0B0F1A]">
                       Business Profile & Settings
                     </div>
-                    <div className="text-[11px] text-[#6B665E]">
+                    <div className="text-[11px] text-[#6B7686]">
                       Store identity, billing rules, UPI & inventory
                     </div>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-[#9A948A] group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight size={16} className="text-[#6B7686] group-hover:translate-x-0.5 transition-transform" />
               </button>
             )}
 
@@ -223,22 +223,22 @@ export const BottomNav: React.FC = () => {
                 setIsProfileSheetOpen(false);
                 await logout();
               }}
-              className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#FDECEC] border border-[#EEE6DA] hover:border-[#f5c6c6] transition-colors cursor-pointer group text-left"
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#FEF2F2] border border-[#E5EAF2] hover:border-[#FECACA] transition-colors cursor-pointer group text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#FAF6EF] text-[#6B665E] group-hover:bg-[#FDECEC] group-hover:text-[#D64545] flex items-center justify-center shrink-0 transition-colors">
+                <div className="w-9 h-9 rounded-xl bg-[#F8FAFC] text-[#4C5564] group-hover:bg-[#FEF2F2] group-hover:text-[#DC2626] flex items-center justify-center shrink-0 transition-colors">
                   <LogOut size={18} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#1C1B18] group-hover:text-[#D64545] transition-colors">
+                  <div className="text-xs font-bold text-[#0B0F1A] group-hover:text-[#DC2626] transition-colors">
                     Sign Out
                   </div>
-                  <div className="text-[11px] text-[#6B665E] group-hover:text-[#D64545]/70 transition-colors">
+                  <div className="text-[11px] text-[#6B7686] group-hover:text-[#DC2626]/70 transition-colors">
                     End your current session safely
                   </div>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-[#9A948A] group-hover:text-[#D64545] group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight size={16} className="text-[#6B7686] group-hover:text-[#DC2626] group-hover:translate-x-0.5 transition-all" />
             </button>
           </div>
         </div>
@@ -247,7 +247,7 @@ export const BottomNav: React.FC = () => {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EEE6DA] rounded-t-[26px] shadow-[0_-4px_24px_rgba(28,27,24,0.06)] px-2.5 pt-2 pb-3 transition-all duration-200"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E5EAF2] rounded-t-[26px] shadow-[0_-4px_24px_rgba(11,15,26,0.06)] px-2.5 pt-2 pb-3 transition-all duration-200"
       >
         <div
           className={`max-w-md mx-auto grid ${
@@ -280,15 +280,15 @@ export const BottomNav: React.FC = () => {
                 }}
                 className={`flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-all duration-150 cursor-pointer select-none active:scale-95 ${
                   active
-                    ? 'text-[#1C1B18]'
-                    : 'text-[#8C867A] hover:text-[#1C1B18]'
+                    ? 'text-[#3B82F6]'
+                    : 'text-[#6B7686] hover:text-[#0B0F1A]'
                 }`}
               >
                 <div
                   className={`flex items-center justify-center w-10 h-7 rounded-xl transition-all duration-150 ${
                     active
-                      ? 'bg-[#F4EDE2] text-[#1C1B18] shadow-2xs font-semibold'
-                      : 'bg-transparent text-[#8C867A]'
+                      ? 'bg-[#EFF6FF] text-[#3B82F6] shadow-2xs font-semibold'
+                      : 'bg-transparent text-[#6B7686]'
                   }`}
                 >
                   <Icon size={19} strokeWidth={active ? 2.3 : 1.8} />
@@ -296,8 +296,8 @@ export const BottomNav: React.FC = () => {
                 <span
                   className={`text-[10px] sm:text-[11px] leading-tight tracking-tight truncate max-w-full transition-colors ${
                     active
-                      ? 'font-bold text-[#1C1B18]'
-                      : 'font-medium text-[#8C867A]'
+                      ? 'font-bold text-[#3B82F6]'
+                      : 'font-medium text-[#6B7686]'
                   }`}
                 >
                   {tab.label}

@@ -1,7 +1,10 @@
+// Lock order across transactions: returns -> sales_orders -> customers (prevents deadlocks)
 import { Return, Refund, SalesOrder, PurchaseOrder, Receiving, Product, Payment, Customer, StockTransaction, StoreCreditTransaction } from '../models/index.js'
 import { ApiError } from '../utils/ApiError.js'
 import { withTransaction } from '../config/db.js'
 import { applyStockChange } from './inventoryService.js'
+import { withIdempotency } from '../utils/idempotency.js'
+import { audit } from '../utils/audit.js'
 import { toObjectId, toNumber, assert } from '../validators/assert.js'
 
 const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100
@@ -270,42 +273,115 @@ async function applySuccessfulRefund(businessId, refund, record, session) {
   refund.processedAt = new Date()
 }
 
-export async function createRefund(businessId, returnId, payload, processedBy, permissions = []) {
+export async function createRefund(businessId, returnId, payload, processedBy, permissions = [], { idempotencyKey, req } = {}) {
+  const bId = toObjectId(businessId, 'business')
+  const retId = toObjectId(returnId, 'return id')
+  const userId = req?.auth?.userId || null
+
   return withTransaction(async (session) => {
-    const record = await Return.findOne(scoped(businessId, { _id: toObjectId(returnId, 'return id'), type: 'sale' })).session(session)
-    assert(record && record.status === 'Completed', 'Only a completed sales return can be refunded.')
-    assert(record.refundRequired > 0, 'This return does not require a refund.')
-    const amount = toNumber(payload.amount, 'Refund amount', { min: 0.01 })
-    const totals = await refundTotals(businessId, record._id, session)
-    assert(totals.reserved + amount <= record.refundRequired + 0.001, `Only ${round2(record.refundRequired - totals.reserved)} remains refundable.`)
-    const availableForThisRefund = round2(record.refundRequired - totals.reserved)
-    assert(Math.abs(amount - availableForThisRefund) < 0.001 || permissions.includes('adjust_refunds'), 'Missing required permission: adjust_refunds.')
-    const method = REFUND_METHODS.includes(payload.method) ? payload.method : 'Original Payment Method'
-    const status = ['Pending', 'Refunded', 'Failed'].includes(payload.status) ? payload.status : 'Pending'
-    const allocations = method === 'Original Payment Method' ? await originalMethodAllocations(businessId, record.orderId, amount, session) : [{ method, amount }]
-    const [refund] = await Refund.create([{ business: record.business, returnId: record._id, orderId: record.orderId, customerId: record.customerId, customerName: record.customerName, amount, method, resolvedMethod: allocations.map((item) => item.method).join(' + '), allocations, status, transactionReference: String(payload.transactionReference || '').trim(), notes: String(payload.notes || '').trim(), processedBy }], { session })
-    if (status === 'Refunded') await applySuccessfulRefund(businessId, refund, record, session)
-    const refreshed = [...totals.refunds, refund]
-    updateRefundState(record, refreshed)
-    await Promise.all([record.save({ session }), refund.save({ session })])
-    return { return: record.toJSON(), refund: refund.toJSON() }
+    return withIdempotency({
+      session,
+      businessId: bId,
+      userId,
+      scope: 'refund',
+      key: idempotencyKey,
+      payload: { returnId: retId, ...payload },
+      responseStatus: 201,
+      handler: async (tx) => {
+        // 1. Lock return row first
+        const retRes = await tx.query(
+          `SELECT id FROM returns WHERE business_id = $1 AND id = $2 AND type = 'sale' FOR UPDATE`,
+          [bId, retId],
+        )
+        assert(retRes.rows.length > 0, 'Only a completed sales return can be refunded.')
+
+        const record = await Return.findOne(scoped(bId, { _id: retId, type: 'sale' })).session(tx)
+        assert(record && record.status === 'Completed', 'Only a completed sales return can be refunded.')
+        assert(record.refundRequired > 0, 'This return does not require a refund.')
+
+        // 2. Lock sales_orders row second (always returns -> sales_orders -> customers)
+        if (record.orderId) {
+          await tx.query(
+            `SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+            [bId, toObjectId(record.orderId, 'order id')],
+          )
+        }
+
+        // 3. Recompute reserved refunds inside the lock
+        const totals = await refundTotals(bId, record._id, tx)
+        const amount = round2(toNumber(payload.amount, 'Refund amount', { min: 0.01 }))
+        const availableForThisRefund = round2(Math.max(0, record.refundRequired - totals.reserved))
+        if (totals.reserved + amount > record.refundRequired + 0.001) {
+          throw new ApiError(422, `Only ${availableForThisRefund.toFixed(2)} remains refundable.`)
+        }
+        assert(Math.abs(amount - availableForThisRefund) < 0.001 || permissions.includes('adjust_refunds'), 'Missing required permission: adjust_refunds.')
+
+        const method = REFUND_METHODS.includes(payload.method) ? payload.method : 'Original Payment Method'
+        const status = ['Pending', 'Refunded', 'Failed'].includes(payload.status) ? payload.status : 'Pending'
+        const allocations = method === 'Original Payment Method' ? await originalMethodAllocations(bId, record.orderId, amount, tx) : [{ method, amount }]
+        const [refund] = await Refund.create([{ business: record.business, returnId: record._id, orderId: record.orderId, customerId: record.customerId, customerName: record.customerName, amount, method, resolvedMethod: allocations.map((item) => item.method).join(' + '), allocations, status, transactionReference: String(payload.transactionReference || '').trim(), notes: String(payload.notes || '').trim(), processedBy }], { session: tx })
+        if (status === 'Refunded') await applySuccessfulRefund(bId, refund, record, tx)
+        const refreshed = [...totals.refunds, refund]
+        updateRefundState(record, refreshed)
+        await Promise.all([record.save({ session: tx }), refund.save({ session: tx })])
+
+        const responseBody = { return: record.toJSON(), refund: refund.toJSON() }
+        await audit(tx, req, {
+          action: 'refund.create',
+          entity: 'refund',
+          entityId: responseBody.refund.refundId || String(refund._id),
+          before: { reserved: totals.reserved, refundStatus: record.refundStatus },
+          after: { amount, status, method: responseBody.refund.resolvedMethod },
+        })
+        return responseBody
+      },
+    })
   })
 }
 
-export async function updateRefund(businessId, returnId, refundId, payload, processedBy) {
+export async function updateRefund(businessId, returnId, refundId, payload, processedBy, { req } = {}) {
+  const bId = toObjectId(businessId, 'business')
+  const retId = toObjectId(returnId, 'return id')
+  const refId = toObjectId(refundId, 'refund id')
+
   return withTransaction(async (session) => {
-    const record = await Return.findOne(scoped(businessId, { _id: toObjectId(returnId, 'return id') })).session(session)
-    const refund = await Refund.findOne(scoped(businessId, { _id: toObjectId(refundId, 'refund id'), returnId: record?._id })).session(session)
+    // Lock order: returns -> refunds -> sales_orders -> customers
+    await session.query(`SELECT id FROM returns WHERE business_id = $1 AND id = $2 FOR UPDATE`, [bId, retId])
+    await session.query(`SELECT id FROM refunds WHERE business_id = $1 AND id = $2 AND return_id = $3 FOR UPDATE`, [bId, refId, retId])
+
+    const record = await Return.findOne(scoped(bId, { _id: retId })).session(session)
+    const refund = await Refund.findOne(scoped(bId, { _id: refId, returnId: record?._id })).session(session)
     if (!record || !refund) throw ApiError.notFound('Refund transaction not found.')
-    assert(refund.status !== 'Refunded', 'A completed refund cannot be changed.')
+
+    if (refund.status === 'Refunded') {
+      return { return: record.toJSON(), refund: refund.toJSON(), idempotentReplay: true }
+    }
+
+    if (record.orderId) {
+      await session.query(`SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`, [bId, toObjectId(record.orderId, 'order id')])
+    }
+
+    const previousStatus = refund.status
     const status = ['Pending', 'Refunded', 'Failed', 'Cancelled'].includes(payload.status) ? payload.status : refund.status
-    refund.status = status; refund.processedBy = processedBy
-    const totals = await refundTotals(businessId, record._id, session)
+    refund.status = status
+    refund.processedBy = processedBy
+    const totals = await refundTotals(bId, record._id, session)
     const reservedByOthers = totals.refunds.filter((item) => String(item._id) !== String(refund._id) && ['Pending', 'Refunded'].includes(item.status)).reduce((sum, item) => sum + item.amount, 0)
-    assert(status !== 'Refunded' || reservedByOthers + refund.amount <= record.refundRequired + 0.001, 'Refund exceeds the remaining refundable value.')
-    if (status === 'Refunded') await applySuccessfulRefund(businessId, refund, record, session)
+    if (status === 'Refunded' && reservedByOthers + refund.amount > record.refundRequired + 0.001) {
+      throw new ApiError(422, 'Refund exceeds the remaining refundable value.')
+    }
+    if (status === 'Refunded') await applySuccessfulRefund(bId, refund, record, session)
     updateRefundState(record, totals.refunds.map((item) => String(item._id) === String(refund._id) ? refund : item))
     await Promise.all([record.save({ session }), refund.save({ session })])
+
+    await audit(session, req, {
+      action: 'refund.status_change',
+      entity: 'refund',
+      entityId: String(refund._id),
+      before: { status: previousStatus },
+      after: { status },
+    })
+
     return { return: record.toJSON(), refund: refund.toJSON() }
   })
 }

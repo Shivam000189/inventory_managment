@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { authenticate, requireBusiness, requireModule, requirePermission, requirePlatformRole } from '../middleware/auth.js'
 import { requireDatabase } from '../middleware/database.js'
+import { stripBusinessFromBody } from '../middleware/stripBusinessBody.js'
 import { getDatabaseStatus } from '../config/db.js'
 import { getPgPool } from '../config/supabase.js'
 import { authRoutes } from './authRoutes.js'
@@ -88,7 +89,7 @@ api.use('/platform', platformGuard, platformRoutes)
 api.get('/product-imports/template', productImportController.downloadTemplate)
 
 // Business-scoped resources: DB up + authenticated user + completed business workspace.
-const guard = [requireDatabase, authenticate, requireBusiness]
+const guard = [requireDatabase, authenticate, requireBusiness, stripBusinessFromBody]
 api.use('/products', guard, requireModule('products'), productRoutes)
 api.use('/suppliers', guard, requireModule('suppliers'), supplierRoutes)
 api.use('/customers', guard, requireModule('customers'), customerRoutes)

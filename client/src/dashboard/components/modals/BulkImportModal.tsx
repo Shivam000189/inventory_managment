@@ -470,28 +470,34 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-3xl w-full border border-[#EEE6DA] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-import-title"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0B0F1A]/50 backdrop-blur-xs animate-in fade-in duration-150"
+      >
+      <div className="bg-white rounded-3xl max-w-3xl w-full border border-[#E5EAF2] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-[#EEE6DA] flex items-start justify-between bg-[#FAF6EF]/50 shrink-0">
+        <div className="p-5 sm:p-6 border-b border-[#E5EAF2] flex items-start justify-between bg-[#F8FAFC] shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[#7FAE82]/15 text-[#2E8B57] flex items-center justify-center">
-                <UploadCloud size={18} />
+              <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#3B82F6] flex items-center justify-center">
+                <UploadCloud size={18} aria-hidden="true" />
               </span>
-              <h2 className="text-lg font-bold text-[#1C1B18]">Bulk Import Products</h2>
+              <h2 id="bulk-import-title" className="text-lg font-bold text-[#0B0F1A]">Bulk Import Products</h2>
             </div>
-            <p className="text-xs text-[#6B665E] mt-1">
-              Upload an <span className="font-semibold text-[#1C1B18]">Excel spreadsheet (.xlsx)</span> or{' '}
-              <span className="font-semibold text-[#1C1B18]">PDF invoice/catalog</span> to import products in bulk.
+            <p className="text-xs text-[#4C5564] mt-1">
+              Upload an <span className="font-semibold text-[#0B0F1A]">Excel spreadsheet (.xlsx)</span> or{' '}
+              <span className="font-semibold text-[#0B0F1A]">PDF invoice/catalog</span> to import products in bulk.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#9A948A] hover:text-[#1C1B18] hover:bg-white border border-transparent hover:border-[#EEE6DA] transition-colors cursor-pointer"
+            aria-label="Close bulk import modal"
+            className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#64748B] hover:text-[#0B0F1A] hover:bg-white border border-transparent hover:border-[#E5EAF2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -499,11 +505,11 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {/* Error Banner */}
           {errorMessage && (
-            <div className="p-3.5 rounded-2xl bg-[#FDECEC] border border-[#f5b8b8] text-xs text-[#D64545] flex items-start gap-2.5 animate-in fade-in">
-              <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#DC2626] flex items-start gap-2.5 animate-in fade-in">
+              <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex-1">
                 <p className="font-semibold">{errorMessage}</p>
-                <p className="text-[11px] text-[#D64545]/80 mt-0.5">
+                <p className="text-[11px] text-[#DC2626]/80 mt-0.5">
                   Check your file formatting or download the sample template below.
                 </p>
               </div>
@@ -513,13 +519,13 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
           {/* Success Screen */}
           {successInfo ? (
             <div className="text-center py-8 space-y-4">
-              <div className="w-14 h-14 rounded-full bg-[#E8F5EC] text-[#2E8B57] flex items-center justify-center mx-auto shadow-xs">
-                <CheckCircle2 size={32} />
+              <div className="w-14 h-14 rounded-full bg-[#ECFDF5] text-[#15803D] flex items-center justify-center mx-auto shadow-xs">
+                <CheckCircle2 size={32} aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#1C1B18]">Import Completed Successfully!</h3>
-                <p className="text-xs text-[#6B665E] mt-1 max-w-sm mx-auto">
-                  Imported <span className="font-bold text-[#2E8B57]">{successInfo.count} products</span> into your
+                <h3 className="text-base font-bold text-[#0B0F1A]">Import Completed Successfully!</h3>
+                <p className="text-xs text-[#4C5564] mt-1 max-w-sm mx-auto">
+                  Imported <span className="font-bold text-[#15803D]">{successInfo.count} products</span> into your
                   catalog. Your inventory and stock records have been updated.
                 </p>
               </div>
@@ -527,14 +533,14 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold border border-[#EEE6DA] text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-full text-xs font-semibold border border-[#E5EAF2] text-[#4C5564] hover:text-[#0B0F1A] hover:bg-[#F8FAFC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                 >
                   Import Another File
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#381e12] !text-white hover:bg-[#26140c] transition-colors cursor-pointer shadow-xs"
+                  className="px-5 py-2 min-h-[44px] sm:min-h-[38px] rounded-full text-xs font-bold bg-[#3B82F6] !text-white hover:bg-[#2563EB] transition-colors cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
                   style={{ color: '#ffffff' }}
                 >
                   View Products
@@ -560,75 +566,75 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                 onClick={() => !isExtracting && fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-3xl p-8 sm:p-10 text-center transition-all cursor-pointer flex flex-col items-center justify-center ${
                   dragActive
-                    ? 'border-[#7FAE82] bg-[#E8F5EC]/30 scale-[0.99]'
-                    : 'border-[#DDD3C4] bg-[#FAF6EF]/60 hover:bg-[#FAF6EF] hover:border-[#7FAE82]'
+                    ? 'border-[#3B82F6] bg-[#EFF6FF]/60 scale-[0.99]'
+                    : 'border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EFF6FF]/40 hover:border-[#3B82F6]'
                 }`}
               >
                 {isExtracting ? (
                   <div className="space-y-3 py-4">
-                    <Loader2 size={36} className="animate-spin text-[#7FAE82] mx-auto" />
+                    <Loader2 size={36} className="animate-spin text-[#3B82F6] mx-auto" />
                     <div>
-                      <p className="text-sm font-bold text-[#1C1B18]">Analyzing & extracting products...</p>
-                      <p className="text-xs text-[#6B665E] mt-0.5">
+                      <p className="text-sm font-bold text-[#0B0F1A]">Analyzing & extracting products...</p>
+                      <p className="text-xs text-[#4C5564] mt-0.5">
                         Parsing {selectedFile?.name} for catalog entries
                       </p>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <div className="w-14 h-14 rounded-2xl bg-white border border-[#EEE6DA] shadow-xs flex items-center justify-center text-[#7FAE82] mb-3">
-                      <UploadCloud size={28} />
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-[#E5EAF2] shadow-xs flex items-center justify-center text-[#3B82F6] mb-3">
+                      <UploadCloud size={28} aria-hidden="true" />
                     </div>
-                    <h3 className="text-sm font-bold text-[#1C1B18]">
+                    <h3 className="text-sm font-bold text-[#0B0F1A]">
                       Click to upload or drag & drop file
                     </h3>
-                    <p className="text-xs text-[#6B665E] mt-1 max-w-sm">
+                    <p className="text-xs text-[#4C5564] mt-1 max-w-sm">
                       Upload your Excel spreadsheet or supplier invoice. Our system automatically extracts rows and prices.
                     </p>
 
                     {/* Supported Format Pills */}
-                    <div className="flex items-center gap-2 mt-4">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#EEE6DA] text-[11px] font-semibold text-[#1C1B18]">
-                        <FileSpreadsheet size={13} className="text-[#107C41]" />
+                    <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5EAF2] text-[11px] font-semibold text-[#0B0F1A]">
+                        <FileSpreadsheet size={13} className="text-[#15803D]" aria-hidden="true" />
                         <span>.Excel Spreadsheets (.xlsx)</span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#EEE6DA] text-[11px] font-semibold text-[#1C1B18]">
-                        <FileText size={13} className="text-[#D64545]" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5EAF2] text-[11px] font-semibold text-[#0B0F1A]">
+                        <FileText size={13} className="text-[#DC2626]" aria-hidden="true" />
                         <span>.PDF Invoices & Catalogs</span>
                       </span>
                     </div>
 
-                    <p className="text-[10.5px] text-[#9A948A] mt-3">Up to 15MB file size supported</p>
+                    <p className="text-[11px] text-[#64748B] mt-3">Up to 15MB file size supported</p>
                   </>
                 )}
               </div>
 
               {/* Sample Template Section */}
-              <div className="bg-[#FAF6EF] rounded-2xl p-4 border border-[#EEE6DA] flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-[#E5EAF2] flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-[#1C1B18] flex items-center gap-1.5">
-                    <Download size={14} className="text-[#7FAE82]" />
+                  <div className="text-xs font-bold text-[#0B0F1A] flex items-center gap-1.5">
+                    <Download size={14} className="text-[#3B82F6]" aria-hidden="true" />
                     <span>Need a starting format for {templateConfig.label}?</span>
                   </div>
-                  <p className="text-[11px] text-[#6B665E]">
+                  <p className="text-[11px] text-[#4C5564]">
                     Download our ready-to-use Excel template or PDF sample customized with schema fields for {templateConfig.label}.
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleDownloadTemplate('xlsx')}
-                    className="px-3.5 py-1.5 rounded-xl border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2 min-h-[40px] rounded-full border border-[#E5EAF2] bg-white text-xs font-semibold text-[#0B0F1A] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                   >
-                    <FileSpreadsheet size={13} className="text-[#107C41]" />
+                    <FileSpreadsheet size={13} className="text-[#15803D]" aria-hidden="true" />
                     <span>Download Excel Template (.xlsx)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDownloadTemplate('pdf')}
-                    className="px-3 py-1.5 rounded-xl border border-[#EEE6DA] bg-white text-xs font-semibold text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2 min-h-[40px] rounded-full border border-[#E5EAF2] bg-white text-xs font-semibold text-[#4C5564] hover:text-[#0B0F1A] hover:bg-[#F8FAFC] transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                   >
-                    <FileText size={13} className="text-[#D64545]" />
+                    <FileText size={13} className="text-[#DC2626]" aria-hidden="true" />
                     <span>Download PDF Sample</span>
                   </button>
                 </div>
@@ -638,29 +644,29 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
             /* Extracted Preview View */
             <div className="space-y-4">
               {/* File Info & Summary Banner */}
-              <div className="bg-[#FAF6EF] rounded-2xl p-4 border border-[#EEE6DA] flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-[#E5EAF2] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#EEE6DA] flex items-center justify-center text-lg shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E5EAF2] flex items-center justify-center text-lg shrink-0">
                     {detectedFileType === 'pdf' ? (
-                      <FileText size={20} className="text-[#D64545]" />
+                      <FileText size={20} className="text-[#DC2626]" aria-hidden="true" />
                     ) : (
-                      <FileSpreadsheet size={20} className="text-[#2E8B57]" />
+                      <FileSpreadsheet size={20} className="text-[#15803D]" aria-hidden="true" />
                     )}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-[#1C1B18] truncate max-w-xs sm:max-w-md">
+                      <h4 className="text-xs font-bold text-[#0B0F1A] truncate max-w-xs sm:max-w-md">
                         {selectedFile?.name}
                       </h4>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#EEE6DA] uppercase">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#E5EAF2] uppercase text-[#0B0F1A]">
                         {detectedFileType}
                       </span>
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E8F5EC] text-[#2E8B57]">
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D]">
                         {templateConfig.label.split('&')[0].trim()}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#6B665E] mt-0.5">
-                      Extracted <span className="font-bold text-[#1C1B18]">{extractedRows.length} items</span> ready for
+                    <p className="text-[11px] text-[#4C5564] mt-0.5">
+                      Extracted <span className="font-bold text-[#0B0F1A]">{extractedRows.length} items</span> ready for
                       import
                     </p>
                   </div>
@@ -669,25 +675,25 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-xs font-semibold text-[#6B665E] hover:text-[#1C1B18] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#EEE6DA] cursor-pointer"
+                  className="text-xs font-semibold text-[#4C5564] hover:text-[#0B0F1A] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#E5EAF2] hover:border-[#BFDBFE] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                 >
-                  <RefreshCw size={12} />
+                  <RefreshCw size={12} aria-hidden="true" />
                   <span>Change file</span>
                 </button>
               </div>
 
               {/* Optional Meta Configuration (Supplier & Reference) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-[#EEE6DA]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-[#E5EAF2]">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#6B665E] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4C5564] mb-1">
                     Assign Supplier (Optional)
                   </label>
                   <div className="relative">
-                    <Building2 size={13} className="absolute left-3 top-2.5 text-[#9A948A]" />
+                    <Building2 size={13} className="absolute left-3 top-2.5 text-[#64748B]" aria-hidden="true" />
                     <select
                       value={selectedSupplierId}
                       onChange={(e) => setSelectedSupplierId(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs bg-white text-[#1C1B18] outline-none focus:border-[#7FAE82]"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E5EAF2] text-xs bg-white text-[#0B0F1A] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15"
                     >
                       <option value="">No supplier / Master catalog</option>
                       {suppliers.map((s) => (
@@ -700,34 +706,34 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#6B665E] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4C5564] mb-1">
                     Purchase / Invoice Reference (Optional)
                   </label>
                   <div className="relative">
-                    <Layers size={13} className="absolute left-3 top-2.5 text-[#9A948A]" />
+                    <Layers size={13} className="absolute left-3 top-2.5 text-[#64748B]" aria-hidden="true" />
                     <input
                       type="text"
                       placeholder="e.g. INV-2026-001"
                       value={purchaseReference}
                       onChange={(e) => setPurchaseReference(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] outline-none focus:border-[#7FAE82]"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E5EAF2] text-xs text-[#0B0F1A] outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Products Preview Table */}
-              <div className="border border-[#EEE6DA] rounded-2xl overflow-hidden bg-white shadow-2xs">
-                <div className="px-4 py-2.5 bg-[#FAF6EF]/60 border-b border-[#EEE6DA] flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#1C1B18]">Items to be Created/Updated</span>
-                  <span className="text-[#6B665E] text-[11px]">
+              <div className="border border-[#E5EAF2] rounded-2xl overflow-hidden bg-white shadow-2xs">
+                <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E5EAF2] flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#0B0F1A]">Items to be Created/Updated</span>
+                  <span className="text-[#4C5564] text-[11px]">
                     Showing {Math.min(extractedRows.length, 50)} of {extractedRows.length} items
                   </span>
                 </div>
 
                 <div className="max-h-64 overflow-y-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#FAF6EF] text-[#6B665E] text-[11px] font-semibold sticky top-0 z-10 border-b border-[#EEE6DA]">
+                    <thead className="bg-[#F8FAFC] text-[#4C5564] text-[11px] font-semibold sticky top-0 z-10 border-b border-[#E5EAF2]">
                       <tr>
                         {isPharmacy ? (
                           <>
@@ -792,160 +798,160 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEE6DA]">
+                    <tbody className="divide-y divide-[#E5EAF2]">
                       {extractedRows.slice(0, 50).map((row, idx) => (
-                        <tr key={`${row.sku}-${idx}`} className="hover:bg-[#FAF6EF]/40 transition-colors">
+                        <tr key={`${row.sku}-${idx}`} className="hover:bg-[#F8FAFC] transition-colors">
                           {isPharmacy ? (
                             <>
                               <td className="py-2 px-3">
-                                <div className="font-semibold text-[#1C1B18] max-w-[200px] truncate">{row.name}</div>
+                                <div className="font-semibold text-[#0B0F1A] max-w-[200px] truncate">{row.name}</div>
                                 {row.genericName && (
-                                  <div className="text-[10px] text-[#2E8B57] font-medium truncate max-w-[200px]">
+                                  <div className="text-[10px] text-[#15803D] font-medium truncate max-w-[200px]">
                                     {row.genericName}
                                   </div>
                                 )}
-                                <div className="text-[9.5px] text-[#8C827A] font-mono">{row.sku}</div>
+                                <div className="text-[9.5px] text-[#64748B] font-mono">{row.sku}</div>
                               </td>
                               <td className="py-2 px-3">
                                 {row.batchNumber ? (
-                                  <div className="font-mono text-[11px] font-semibold text-[#1C1B18]">
+                                  <div className="font-mono text-[11px] font-semibold text-[#0B0F1A]">
                                     {row.batchNumber}
                                   </div>
                                 ) : (
-                                  <span className="text-[#8C827A]">—</span>
+                                  <span className="text-[#64748B]">—</span>
                                 )}
                                 {row.expiryDate && (
-                                  <div className="text-[10px] text-[#D97706] font-medium">Exp: {row.expiryDate}</div>
+                                  <div className="text-[10px] text-[#B45309] font-medium">Exp: {row.expiryDate}</div>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E]">{row.category}</td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-[#4C5564]">{row.category}</td>
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'strip'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
                               <td className="py-2 px-3 text-right tabular-nums">
-                                <div className="font-bold text-[#2E8B57]">{formatINR(row.sellingPrice)}</div>
+                                <div className="font-bold text-[#15803D]">{formatINR(row.sellingPrice)}</div>
                                 {row.mrp ? (
-                                  <div className="text-[10px] text-[#8C827A]">MRP: {formatINR(row.mrp)}</div>
+                                  <div className="text-[10px] text-[#64748B]">MRP: {formatINR(row.mrp)}</div>
                                 ) : null}
                               </td>
                             </>
                           ) : isClothing ? (
                             <>
                               <td className="py-2 px-3">
-                                <div className="font-semibold text-[#1C1B18] max-w-[200px] truncate">{row.name}</div>
-                                <div className="text-[9.5px] text-[#8C827A] font-mono">{row.sku}</div>
+                                <div className="font-semibold text-[#0B0F1A] max-w-[200px] truncate">{row.name}</div>
+                                <div className="text-[9.5px] text-[#64748B] font-mono">{row.sku}</div>
                               </td>
                               <td className="py-2 px-3">
                                 {row.size || row.color ? (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#FAF6EF] border border-[#EEE6DA] text-[#381e12] font-semibold text-[10px]">
+                                  <span className="px-1.5 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[#3B82F6] font-semibold text-[10px]">
                                     {[row.size, row.color].filter(Boolean).join(' / ')}
                                   </span>
                                 ) : (
-                                  <span className="text-[#8C827A]">—</span>
+                                  <span className="text-[#64748B]">—</span>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E]">{row.category}</td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-[#4C5564]">{row.category}</td>
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'pcs'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#15803D] tabular-nums">
                                 {formatINR(row.sellingPrice)}
                               </td>
                             </>
                           ) : isElectronics ? (
                             <>
                               <td className="py-2 px-3">
-                                <div className="font-semibold text-[#1C1B18] max-w-[200px] truncate">{row.name}</div>
-                                <div className="text-[9.5px] text-[#8C827A] font-mono">{row.sku}</div>
+                                <div className="font-semibold text-[#0B0F1A] max-w-[200px] truncate">{row.name}</div>
+                                <div className="text-[9.5px] text-[#64748B] font-mono">{row.sku}</div>
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E]">
+                              <td className="py-2 px-3 text-[#4C5564]">
                                 {[row.brand, row.model].filter(Boolean).join(' · ') || '—'}
                               </td>
                               <td className="py-2 px-3">
                                 {row.warrantyMonths ? (
-                                  <span className="text-[10.5px] text-[#2563EB] font-medium">{row.warrantyMonths}m Warranty</span>
+                                  <span className="text-[10.5px] text-[#3B82F6] font-medium">{row.warrantyMonths}m Warranty</span>
                                 ) : (
-                                  <span className="text-[#8C827A]">—</span>
+                                  <span className="text-[#64748B]">—</span>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'pcs'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#15803D] tabular-nums">
                                 {formatINR(row.sellingPrice)}
                               </td>
                             </>
                           ) : isGrocery ? (
                             <>
                               <td className="py-2 px-3">
-                                <div className="font-semibold text-[#1C1B18] max-w-[200px] truncate">{row.name}</div>
-                                <div className="text-[9.5px] text-[#8C827A] font-mono">{row.sku}</div>
+                                <div className="font-semibold text-[#0B0F1A] max-w-[200px] truncate">{row.name}</div>
+                                <div className="text-[9.5px] text-[#64748B] font-mono">{row.sku}</div>
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E] font-medium">
+                              <td className="py-2 px-3 text-[#4C5564] font-medium">
                                 {row.weight || row.unit || '—'}
                               </td>
                               <td className="py-2 px-3">
                                 {row.expiryDate ? (
-                                  <span className="text-[10.5px] text-[#D97706] font-medium">{row.expiryDate}</span>
+                                  <span className="text-[10.5px] text-[#B45309] font-medium">{row.expiryDate}</span>
                                 ) : (
-                                  <span className="text-[#8C827A]">—</span>
+                                  <span className="text-[#64748B]">—</span>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'pack'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#15803D] tabular-nums">
                                 {formatINR(row.sellingPrice)}
                               </td>
                             </>
                           ) : isHardware ? (
                             <>
                               <td className="py-2 px-3">
-                                <div className="font-semibold text-[#1C1B18] max-w-[200px] truncate">{row.name}</div>
-                                <div className="text-[9.5px] text-[#8C827A] font-mono">{row.sku}</div>
+                                <div className="font-semibold text-[#0B0F1A] max-w-[200px] truncate">{row.name}</div>
+                                <div className="text-[9.5px] text-[#64748B] font-mono">{row.sku}</div>
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E]">
+                              <td className="py-2 px-3 text-[#4C5564]">
                                 {[row.dimensions, row.material].filter(Boolean).join(' · ') || '—'}
                               </td>
-                              <td className="py-2 px-3 font-mono text-[10px] text-[#6B665E]">
+                              <td className="py-2 px-3 font-mono text-[10px] text-[#4C5564]">
                                 {row.rackLocation || '—'}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'pcs'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#15803D] tabular-nums">
                                 {formatINR(row.sellingPrice)}
                               </td>
                             </>
                           ) : (
                             <>
-                              <td className="py-2 px-3 font-mono text-[11px] text-[#6B665E]">{row.sku}</td>
-                              <td className="py-2 px-3 font-semibold text-[#1C1B18] max-w-[180px] truncate">
+                              <td className="py-2 px-3 font-mono text-[11px] text-[#4C5564]">{row.sku}</td>
+                              <td className="py-2 px-3 font-semibold text-[#0B0F1A] max-w-[180px] truncate">
                                 {row.name}
                               </td>
-                              <td className="py-2 px-3 text-[#6B665E]">{row.category}</td>
-                              <td className="py-2 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                              <td className="py-2 px-3 text-[#4C5564]">{row.category}</td>
+                              <td className="py-2 px-3 text-right font-bold text-[#0B0F1A] tabular-nums">
                                 {row.quantity} {row.unit || 'pcs'}
                               </td>
-                              <td className="py-2 px-3 text-right text-[#6B665E] tabular-nums">
+                              <td className="py-2 px-3 text-right text-[#4C5564] tabular-nums">
                                 {formatINR(row.purchasePrice)}
                               </td>
-                              <td className="py-2 px-3 text-right font-bold text-[#2E8B57] tabular-nums">
+                              <td className="py-2 px-3 text-right font-bold text-[#15803D] tabular-nums">
                                 {formatINR(row.sellingPrice)}
                               </td>
                             </>
@@ -953,17 +959,17 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
                           <td className="py-2 px-3 text-center">
                             {row.valid === false ? (
                               <span
-                                className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FDECEC] text-[#D64545]"
+                                className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FEF2F2] text-[#DC2626]"
                                 title={row.errors?.join(', ')}
                               >
                                 Invalid
                               </span>
                             ) : row.duplicate ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FFF4DC] text-[#D98E0B]">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FEF3C7] text-[#B45309]">
                                 Update
                               </span>
                             ) : (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#E8F5EC] text-[#2E8B57]">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ECFDF5] text-[#15803D]">
                                 New
                               </span>
                             )}
@@ -979,11 +985,11 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 sm:p-5 border-t border-[#EEE6DA] flex items-center justify-between bg-[#FAF6EF]/50 shrink-0">
+        <div className="p-4 sm:p-5 border-t border-[#E5EAF2] flex items-center justify-between bg-[#F8FAFC] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#381e12] hover:bg-[#26140c] text-white transition-colors cursor-pointer"
+            className="px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-full text-xs font-semibold bg-white border border-[#E5EAF2] text-[#0B0F1A] hover:bg-[#F8FAFC] hover:border-[#BFDBFE] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
           >
             Cancel
           </button>
@@ -993,7 +999,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
               type="button"
               disabled={isImporting}
               onClick={handleConfirmImport}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#381e12] hover:bg-[#26140c] !text-white transition-all cursor-pointer shadow-md inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2.5 min-h-[44px] sm:min-h-[38px] rounded-full text-xs font-bold bg-[#3B82F6] hover:bg-[#2563EB] !text-white transition-all cursor-pointer shadow-md inline-flex items-center gap-1.5 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
               style={{ color: '#ffffff' }}
             >
               {isImporting ? (

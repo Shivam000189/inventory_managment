@@ -3,6 +3,8 @@ import { ApiError } from '../utils/ApiError.js'
 import { toObjectId, toNumber, assert } from '../validators/assert.js'
 import { notifyLowStockDecrease } from './notificationService.js'
 import { withTransaction } from '../config/db.js'
+import { withIdempotency } from '../utils/idempotency.js'
+import { audit } from '../utils/audit.js'
 import { objectIdToUuid } from '../utils/mongoSupabaseMapper.js'
 
 /** Canonical inventory operations. */
@@ -304,13 +306,14 @@ const ALLOWED_OP_FIELDS = new Set([
   'purchasePrice',
   'stockBucket',
   'createdBy',
+  'idempotencyKey',
 ])
 
 /**
  * Manual Stock In / Stock Out / Adjustment from the Inventory screen.
  * Validates metadata and rejects unsupported fields with 400.
  */
-export async function recordOperation(businessId, body = {}) {
+export async function recordOperation(businessId, body = {}, { idempotencyKey = null, req = null } = {}) {
   // Check for unknown / unsupported fields
   const submittedKeys = Object.keys(body)
   const unknownKeys = submittedKeys.filter((k) => !ALLOWED_OP_FIELDS.has(k))
@@ -328,24 +331,48 @@ export async function recordOperation(businessId, body = {}) {
   const qty = toNumber(body.quantity, 'Quantity', { min: 0, integer: true })
   assert(!(type !== 'adjustment' && qty === 0), 'Enter a quantity greater than zero.')
 
-  const { product, transaction } = await applyStockChange({
-    businessId,
-    productId: body.productId,
-    variantId: body.variantId,
-    type,
-    quantity: qty,
-    reason: (body.reason || '').trim() || (body.section || type),
-    referenceId: body.referenceId,
-    createdBy: body.createdBy,
-    batchNumber: body.batchNumber,
-    expiryDate: body.expiryDate,
-    rackLocation: body.rackLocation,
-    warehouse: body.warehouse,
-    unitCost: body.unitCost !== undefined ? body.unitCost : body.purchasePrice,
-    stockBucket: body.stockBucket,
-  })
+  return withTransaction(async (session) => {
+    return withIdempotency({
+      session,
+      businessId,
+      userId: req?.auth?.userId || null,
+      scope: 'inventory_op',
+      key: idempotencyKey,
+      payload: body,
+      responseStatus: 201,
+      handler: async (tx) => {
+        const { product, transaction } = await applyStockChange(
+          {
+            businessId,
+            productId: body.productId,
+            variantId: body.variantId,
+            type,
+            quantity: qty,
+            reason: (body.reason || '').trim() || (body.section || type),
+            referenceId: body.referenceId,
+            createdBy: body.createdBy,
+            batchNumber: body.batchNumber,
+            expiryDate: body.expiryDate,
+            rackLocation: body.rackLocation,
+            warehouse: body.warehouse,
+            unitCost: body.unitCost !== undefined ? body.unitCost : body.purchasePrice,
+            stockBucket: body.stockBucket,
+          },
+          tx,
+        )
 
-  return { product: product.toJSON(), transaction: transaction.toJSON() }
+        const out = { product: product.toJSON(), transaction: transaction.toJSON() }
+        await audit(tx, req, {
+          action: 'inventory.operation',
+          entity: 'product',
+          entityId: out.product.productId || String(out.product.id || body.productId),
+          before: { currentStock: out.transaction.previousStock },
+          after: { currentStock: out.transaction.newStock, type, quantity: qty },
+        })
+        return out
+      },
+    })
+  })
 }
 
 /**

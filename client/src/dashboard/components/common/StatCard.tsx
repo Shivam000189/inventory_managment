@@ -1,5 +1,7 @@
 import React from 'react';
-import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowUp, ArrowDown } from 'lucide-react';
+
+export type StatCardTone = 'lavender' | 'cream' | 'blue' | 'mint' | 'neutral';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -7,21 +9,36 @@ interface StatCardProps {
   label: string;
   value: string | number;
   trend?: string;
+  subtext?: string;
   isPositive?: boolean;
+  featured?: boolean;
+  tone?: StatCardTone;
   onClick?: () => void;
   className?: string;
 }
 
+const TONE_CLASSES: Record<StatCardTone, string> = {
+  lavender: 'bg-[#F6F4FF] border-[#EAE4FA]',
+  cream: 'bg-[#FFF8F0] border-[#F7E8D6]',
+  blue: 'bg-[#F2F7FF] border-[#E0ECFD]',
+  mint: 'bg-[#F2FBF5] border-[#DDF2E4]',
+  neutral: 'bg-white border-[#EAE9F2]',
+};
+
 export const StatCard: React.FC<StatCardProps> = ({
   icon,
-  iconBgColor = 'bg-[#4F86F7] text-white',
   label,
   value,
   trend,
+  subtext,
   isPositive = true,
+  featured = false,
+  tone,
   onClick,
   className = '',
 }) => {
+  const resolvedTone: StatCardTone = tone ?? (featured ? 'lavender' : 'neutral');
+
   return (
     <div
       role={onClick ? 'button' : undefined}
@@ -37,52 +54,49 @@ export const StatCard: React.FC<StatCardProps> = ({
             }
           : undefined
       }
-      className={`bg-white rounded-2xl sm:rounded-[22px] p-3 sm:p-4 md:p-5 border border-[#EEE6DA] shadow-2xs hover:shadow-xs transition-all duration-150 ${
+      className={`h-full rounded-[15px] p-3.5 sm:p-5 border transition-all duration-150 ${TONE_CLASSES[resolvedTone]} ${
         onClick
-          ? 'cursor-pointer hover:border-[#DDD3C4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7FAE82]'
+          ? 'cursor-pointer hover:border-[#CFC4F6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]'
           : ''
       } ${className}`}
     >
-      <div className="flex items-center gap-2.5 sm:gap-3.5">
-        {/* Round circular icon container */}
-        <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 ${iconBgColor}`}>
-          {icon}
-        </div>
-
-        {/* Big number on top, label on bottom, badge on its own line on desktop */}
-        <div className="min-w-0 flex-1">
-          <div className="text-[17px] xs:text-[19px] sm:text-[22px] font-bold text-[#1C1B18] tracking-tight tabular-nums leading-tight truncate">
-            {value}
-          </div>
-
-          <div
-            className="text-[11px] sm:text-xs font-medium text-[#6B665E] truncate leading-tight mt-0.5"
-            title={label}
-          >
-            {label}
-          </div>
-
-          {trend && (
-            <div className="hidden md:block mt-1 pt-0.5 min-w-0">
-              <span
-                className={`inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md truncate max-w-full ${
-                  isPositive
-                    ? 'bg-[#E8F5EC] text-[#2E8B57]'
-                    : 'bg-[#FDECEC] text-[#D64545]'
-                }`}
-                title={trend}
-              >
-                {isPositive ? (
-                  <ArrowUpRight size={11} strokeWidth={2.5} className="shrink-0" />
-                ) : (
-                  <ArrowDownRight size={11} strokeWidth={2.5} className="shrink-0" />
-                )}
-                <span className="truncate">{trend}</span>
-              </span>
-            </div>
-          )}
-        </div>
+      {/* Header Row: 3D Icon + Label */}
+      <div className="flex items-center gap-2 sm:gap-2.5 mb-2 sm:mb-3 min-w-0">
+        <span className="shrink-0 flex items-center">{icon}</span>
+        <span className="text-[12px] sm:text-[13.5px] font-semibold text-[#181A25] leading-snug" title={label}>
+          {label}
+        </span>
       </div>
+
+      {/* Metric Row: Value + Delta Pill */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap mb-1 sm:mb-1.5 min-w-0">
+        <span className="text-[20px] min-[380px]:text-[22px] sm:text-[27px] xl:text-[30px] leading-tight font-bold tracking-tight text-[#0F111A] tabular-nums truncate">
+          {value}
+        </span>
+
+        {trend && (
+          <span
+            className={`inline-flex items-center gap-0.5 text-[11px] sm:text-[12px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+              isPositive ? 'bg-[#DCF5E6] text-[#15803D]' : 'bg-[#FDE8E8] text-[#C53030]'
+            }`}
+            title={trend}
+          >
+            {isPositive ? (
+              <ArrowUp className="w-3 h-3 shrink-0" strokeWidth={2.4} />
+            ) : (
+              <ArrowDown className="w-3 h-3 shrink-0" strokeWidth={2.4} />
+            )}
+            <span>{trend}</span>
+          </span>
+        )}
+      </div>
+
+      {/* Subtext */}
+      {subtext && (
+        <p className="text-[11px] sm:text-[12.5px] text-[#666B7F] leading-snug" title={subtext}>
+          {subtext}
+        </p>
+      )}
     </div>
   );
 };

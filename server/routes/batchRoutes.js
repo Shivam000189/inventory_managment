@@ -1,15 +1,14 @@
 import { Router } from 'express'
-import { authenticate } from '../middleware/auth.js'
+import { authenticate, requireBusiness, requireModule, requirePermission } from '../middleware/auth.js'
 import * as batchController from '../controllers/batchController.js'
 
 const router = Router()
 
-router.use(authenticate)
+router.use(authenticate, requireBusiness, requireModule('batches'))
 
-router.get('/', batchController.listBatchesController)
-router.post('/', batchController.createBatchController)
-router.post('/:id/dispose', batchController.disposeBatchController)
-router.get('/summary', batchController.getPharmacySummaryController)
+router.get('/', requirePermission('view_batches'), batchController.listBatchesController)
+router.get('/summary', requirePermission('view_batches'), batchController.getPharmacySummaryController)
+router.post('/', requirePermission('manage_batches'), batchController.createBatchController)
+router.post('/:id/dispose', requirePermission('dispose_batches'), batchController.disposeBatchController)
 
 export default router
-

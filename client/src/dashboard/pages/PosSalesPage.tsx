@@ -19,6 +19,8 @@ import {
   ChevronRight,
   User,
   Phone,
+  ScanBarcode,
+  Receipt,
 } from 'lucide-react';
 import { ProductIcon } from '../components/common/ProductIcon';
 import { Badge } from '../components/common/Badge';
@@ -62,12 +64,13 @@ export const PosSalesPage: React.FC = () => {
 
   // Cart State
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [billNotes, setBillNotes] = useState('');
-  const [discountPercent, setDiscountPercent] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
 
   const isPharmacy = isPharmacyBusiness(businessProfile);
   const [availableBatches, setAvailableBatches] = useState<ProductBatch[]>([]);
@@ -154,7 +157,7 @@ export const PosSalesPage: React.FC = () => {
         if (stored.custPhone) setCustPhone(stored.custPhone);
         if (stored.paymentMethod) setPaymentMethod(stored.paymentMethod);
         if (stored.billNotes) setBillNotes(stored.billNotes);
-        if (stored.discountPercent) setDiscountPercent(stored.discountPercent);
+        if (stored.discountAmount) setDiscountAmount(stored.discountAmount);
         if (stored.cashTendered) setCashTendered(stored.cashTendered);
         setHasRestoredPendingRetry(true);
       } else {
@@ -273,19 +276,19 @@ export const PosSalesPage: React.FC = () => {
 
   // Cart totals calculations
   const rawSubtotal = cart.reduce((acc, it) => acc + it.product.sellingPrice * it.quantity, 0);
-  const totalDiscount = Math.round((rawSubtotal * discountPercent) / 100);
-  const discountedSubtotal = rawSubtotal - totalDiscount;
+  const totalDiscount = Math.min(rawSubtotal, Math.max(0, discountAmount || 0));
+  const discountedSubtotal = Math.max(0, rawSubtotal - totalDiscount);
 
   // Compute GST taxes
   const totalTax = Math.round(
     cart.reduce((acc, it) => {
-      const itemTotal = it.product.sellingPrice * it.quantity * (1 - discountPercent / 100);
-      const taxPart = (itemTotal * it.product.taxRate) / (100 + it.product.taxRate);
+      const lineSub = it.product.sellingPrice * it.quantity;
+      const taxPart = (lineSub * (it.product.taxRate || 0)) / 100;
       return acc + taxPart;
     }, 0)
   );
 
-  const cartTotal = discountedSubtotal;
+  const cartTotal = Math.round(discountedSubtotal + totalTax);
   const changeDue = Math.max(0, (cashTendered || 0) - cartTotal);
 
   const handleCreateBill = async () => {
@@ -311,7 +314,7 @@ export const PosSalesPage: React.FC = () => {
       custName,
       custPhone,
       paymentMethod,
-      discountPercent,
+      discountAmount,
       cashTendered,
       billNotes,
     });
@@ -343,24 +346,28 @@ export const PosSalesPage: React.FC = () => {
       customerId = added.id;
     }
 
-    const billItems: BillItem[] = cart.map((it) => ({
-      productId: it.product.id,
-      productName: it.product.name,
-      sku: it.product.sku,
-      quantity: it.quantity,
-      unitPrice: it.product.sellingPrice,
-      discountAmount: Math.round((it.product.sellingPrice * it.quantity * discountPercent) / 100),
-      taxRate: it.product.taxRate,
-      total: Math.round(it.product.sellingPrice * it.quantity * (1 - discountPercent / 100)),
-    }));
+    const billItems: BillItem[] = cart.map((it) => {
+      const ratio = rawSubtotal > 0 ? (it.product.sellingPrice * it.quantity) / rawSubtotal : 0;
+      const lineDisc = Math.round(totalDiscount * ratio);
+      return {
+        productId: it.product.id,
+        productName: it.product.name,
+        sku: it.product.sku,
+        quantity: it.quantity,
+        unitPrice: it.product.sellingPrice,
+        discountAmount: lineDisc,
+        taxRate: it.product.taxRate,
+        total: Math.round(it.product.sellingPrice * it.quantity - lineDisc),
+      };
+    });
 
     try {
       const newBill = await createBill({
-        customerId: customerId || 'cust-01',
+        customerId: selectedCustomerId || customerId || 'cust-01',
         customerName: finalCustomerName,
         customerPhone: trimmedPhone || (existing?.phone !== '—' ? existing?.phone : undefined),
         items: billItems,
-        subtotal: rawSubtotal - totalTax - totalDiscount,
+        subtotal: rawSubtotal,
         discount: totalDiscount,
         tax: totalTax,
         total: cartTotal,
@@ -407,355 +414,323 @@ export const PosSalesPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-150 pb-10">
-      {/* Sub-nav Tabs: New Bill | Bills */}
-      <div className="flex items-center justify-between border-b border-[#EEE6DA] pb-3">
-        <div className="flex items-center gap-2">
+    <div className="space-y-5 animate-in fade-in duration-150 pb-10">
+      {/* Header + Segmented Pill Tabs (matching port 3000 POS & Billing) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div>
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            POS & Billing Terminal
+          </h1>
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
+            Fast counter checkout with live barcode lookup, GST computation, and receipt history.
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-1 p-1 bg-[#F6F5FB] border border-[#EAE8F4] rounded-[11px] w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setPosActiveTab('new_bill')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${posActiveTab === 'new_bill'
-                ? 'bg-[#381e12] !text-white shadow-xs'
-                : 'bg-white border border-[#EEE6DA] text-[#6B665E] hover:text-[#1C1B18]'
-              }`}
-            style={{
-              backgroundColor: posActiveTab === 'new_bill' ? '#381e12' : '#ffffff',
-              color: posActiveTab === 'new_bill' ? '#ffffff' : '#6B665E',
-              WebkitTextFillColor: posActiveTab === 'new_bill' ? '#ffffff' : '#6B665E',
-            }}
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-[8px] text-[12.5px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+              posActiveTab === 'new_bill'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
+            }`}
           >
-            <span
-              className={posActiveTab === 'new_bill' ? '!text-white' : 'text-[#6B665E]'}
-              style={{
-                color: posActiveTab === 'new_bill' ? '#ffffff' : '#6B665E',
-                WebkitTextFillColor: posActiveTab === 'new_bill' ? '#ffffff' : '#6B665E',
-              }}
-            >
-              New Bill (POS Terminal)
-            </span>
+            New Bill
           </button>
           <button
             type="button"
             onClick={() => setPosActiveTab('bills')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${posActiveTab === 'bills'
-                ? 'bg-[#381e12] !text-white shadow-xs'
-                : 'bg-white border border-[#EEE6DA] text-[#6B665E] hover:text-[#1C1B18]'
-              }`}
-            style={{
-              backgroundColor: posActiveTab === 'bills' ? '#381e12' : '#ffffff',
-              color: posActiveTab === 'bills' ? '#ffffff' : '#6B665E',
-              WebkitTextFillColor: posActiveTab === 'bills' ? '#ffffff' : '#6B665E',
-            }}
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12.5px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap ${
+              posActiveTab === 'bills'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
+            }`}
           >
-            <span
-              className={posActiveTab === 'bills' ? '!text-white' : 'text-[#6B665E]'}
-              style={{
-                color: posActiveTab === 'bills' ? '#ffffff' : '#6B665E',
-                WebkitTextFillColor: posActiveTab === 'bills' ? '#ffffff' : '#6B665E',
-              }}
-            >
-              {currentUser.role === 'salesperson' ? 'My Bills' : 'All Bills'} ({userFilteredBills.length})
+            <span>{currentUser.role === 'salesperson' ? 'My Bills' : 'All Bills'}</span>
+            <span className={`text-[11.5px] tabular-nums ${posActiveTab === 'bills' ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+              {userFilteredBills.length}
             </span>
           </button>
         </div>
-
-        {posActiveTab === 'new_bill' && (
-          <div className="text-xs text-[#6B665E] hidden sm:block">
-            Press <kbd className="font-mono bg-white px-1.5 py-0.5 rounded border border-[#EEE6DA]">Enter</kbd> to add first searched item
-          </div>
-        )}
       </div>
 
-      {/* POS New Bill Two-Pane Layout */}
+      {/* POS New Bill Two-Pane Layout (exact match to Port 3000) */}
       {posActiveTab === 'new_bill' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Pane (≈62% / 7 cols on lg, 8 on xl): Product Search + Category Chips + Grid */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-4">
-            {/* Search Input Bar */}
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute left-3.5 top-3 text-[#9A948A] pointer-events-none"
-              />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder="Scan barcode or type product name, SKU (e.g. TS001, PM002)..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-[#EEE6DA] bg-white text-xs focus:border-[#381e12] outline-none shadow-2xs text-[#1C1B18]"
-              />
-              {productSearch && (
-                <button
-                  type="button"
-                  onClick={() => setProductSearch('')}
-                  className="absolute right-3.5 top-2.5 text-[#9A948A] hover:text-[#1C1B18] p-0.5"
-                >
-                  <X size={15} />
-                </button>
-              )}
-            </div>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Left Pane (7 cols on xl): Barcode/Search + Category Dropdown + Product Grid */}
+          <div className="xl:col-span-7 bg-white border border-[#EAE9F2] rounded-[16px] p-4 sm:p-5 space-y-4">
+            {/* Toolbar Row */}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <ScanBarcode
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5329D6] pointer-events-none"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder="Scan barcode, type SKU, or search product name..."
+                  className="w-full bg-white border border-[#E2E1EC] rounded-[10px] pl-10 pr-8 py-2 text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
+                />
+                {productSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setProductSearch('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#666B7F] hover:text-[#11131E] p-0.5 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
 
-            {/* Category Chips (Horizontally Scrollable) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${selectedCategory === cat
-                      ? 'bg-[#381e12] !text-white'
-                      : 'bg-white border border-[#EEE6DA] text-[#6B665E] hover:bg-[#FAF6EF]'
-                    }`}
-                  style={{ color: selectedCategory === cat ? '#ffffff' : '#6B665E' }}
-                >
-                  <span style={{ color: selectedCategory === cat ? '#ffffff' : 'inherit' }}>{cat}</span>
-                </button>
-              ))}
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full sm:w-48 whitespace-nowrap bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors cursor-pointer shrink-0"
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'All' ? 'All Categories' : cat}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Product Cards Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-3 max-h-[600px] overflow-y-auto pr-1">
               {filteredProducts.map((p) => {
                 const isOutOfStock = p.stock <= 0 && !businessProfile.allowNegativeStock;
                 const isLow = p.stock > 0 && p.stock <= p.reorderLevel;
-                const cartQty = cart.find((i) => i.product.id === p.id)?.quantity || 0;
 
                 return (
-                  <div
+                  <button
                     key={p.id}
+                    type="button"
+                    disabled={isOutOfStock}
                     onClick={() => !isOutOfStock && addToCart(p)}
-                    className={`bg-white rounded-2xl p-3 border transition-all flex flex-col justify-between text-left relative ${isOutOfStock
-                        ? 'opacity-40 cursor-not-allowed border-[#EEE6DA] bg-[#FAF6EF]/50'
-                        : 'border-[#EEE6DA] hover:border-[#381e12] hover:shadow-xs cursor-pointer active:scale-98'
-                      }`}
+                    className={`text-left p-3.5 rounded-[13px] border transition-all flex flex-col justify-between gap-2 ${
+                      isOutOfStock
+                        ? 'bg-[#FAFAFC] border-[#EFEFF6] opacity-55 cursor-not-allowed'
+                        : 'bg-white border-[#EAE9F2] hover:border-[#5329D6] hover:bg-[#FAF9FF] cursor-pointer'
+                    }`}
                   >
-                    {/* Cart counter badge if already in cart */}
-                    {cartQty > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#381e12] text-white font-bold text-[10px] flex items-center justify-center shadow-xs">
-                        {cartQty}
-                      </span>
-                    )}
-
-                    <div>
-                      <div className="flex items-start justify-between mb-2">
-                        <ProductIcon name={p.name} type={p.iconType} size={16} className="w-8 h-8 rounded-xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center border border-[#EEE6DA]" />
+                    <div className="w-full">
+                      <div className="flex items-center justify-between gap-1 text-[11px] text-[#666B7F] tabular-nums mb-1">
+                        <span className="truncate">{p.sku}</span>
                         <span
-                          className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${isOutOfStock
-                              ? 'bg-[#FDECEC] text-[#D64545]'
+                          className={`font-semibold shrink-0 ${
+                            isOutOfStock
+                              ? 'text-[#C53030]'
                               : isLow
-                                ? 'bg-[#FFF4DC] text-[#D98E0B]'
-                                : 'bg-[#E8F5EC] text-[#2E8B57]'
-                            }`}
+                                ? 'text-[#B45309]'
+                                : 'text-[#15803D]'
+                          }`}
                         >
-                          {isOutOfStock ? '0 stock' : `${p.stock} left`}
+                          {p.stock} {p.unit || 'Piece'}
                         </span>
                       </div>
-
-                      <h4 className="font-semibold text-xs text-[#1C1B18] line-clamp-1 leading-snug">
+                      <p className="text-[13px] font-semibold text-[#11131E] line-clamp-2 leading-snug">
                         {p.name}
-                      </h4>
-                      <p className="text-[10.5px] text-[#9A948A] mt-0.5">
-                        {p.sku}
                       </p>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-[#EEE6DA] flex items-center justify-between">
-                      <span className="font-bold text-[13px] text-[#1C1B18] tabular-nums">
+                    <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#F4F3F9]">
+                      <span className="text-[14.5px] font-bold text-[#5329D6] tabular-nums">
                         {formatINR(p.sellingPrice)}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#381e12] text-white text-[10px] font-semibold">
-                        + Add
+                      <span className="text-[11px] text-[#858AA0] tabular-nums">
+                        +{p.taxRate ?? 12}% GST
                       </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Right Pane (≈38% / 5 cols on lg, 4 on xl): Sticky Billing Cart Panel */}
-          <div className="lg:col-span-5 xl:col-span-4 bg-white rounded-3xl border border-[#EEE6DA] p-3.5 sm:p-4 shadow-sm lg:sticky lg:top-2 lg:h-[calc(100vh-5.5rem)] flex flex-col justify-between overflow-hidden">
-            {/* Top Fixed Zone: Cart Header & Customer Fields */}
-            <div className="shrink-0 space-y-2 pb-2.5 border-b border-[#EEE6DA]/80">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ShoppingBag size={16} className="text-[#1C1B18]" />
-                  <h3 className="font-bold text-sm text-[#1C1B18]">Current Bill</h3>
-                  {cart.length > 0 && (
-                    <span className="text-[11px] font-semibold text-[#6B665E] bg-[#FAF6EF] px-2 py-0.5 rounded-full border border-[#EEE6DA]">
-                      {cart.reduce((sum, i) => sum + i.quantity, 0)} items
-                    </span>
-                  )}
+          {/* Right Pane (5 cols on xl): Current Bill Checkout Panel (exact match to Port 3000) */}
+          <div className="xl:col-span-5 bg-white border border-[#EAE9F2] rounded-[16px] p-5 space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-[#EFEFF6]">
+              <h2 className="text-[16px] font-bold text-[#11131E]">Current Bill</h2>
+              <span className="text-[12.5px] font-semibold text-[#5329D6] tabular-nums">
+                {cart.reduce((sum, i) => sum + i.quantity, 0)} items
+              </span>
+            </div>
+
+            {hasRestoredPendingRetry && (
+              <div className="flex items-center justify-between p-2 rounded-[10px] bg-[#FFF4DC] border border-[#f0d499] text-[#945800] text-[11px]">
+                <div className="flex items-center gap-1.5">
+                  <RotateCcw size={12} className="shrink-0" />
+                  <span>Restored previous checkout retry state</span>
                 </div>
-                {cart.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      checkoutIdempotencyKeyRef.current = null;
-                      clearStoredPendingCheckout();
-                      setHasRestoredPendingRetry(false);
-                      setCart([]);
+                <button
+                  type="button"
+                  onClick={() => {
+                    checkoutIdempotencyKeyRef.current = null;
+                    clearStoredPendingCheckout();
+                    setHasRestoredPendingRetry(false);
+                    setCart([]);
+                    setSelectedCustomerId('');
+                    setCustName('');
+                    setCustPhone('');
+                    setDiscountAmount(0);
+                    setCashTendered(0);
+                  }}
+                  className="text-[10px] font-semibold underline ml-2 cursor-pointer"
+                >
+                  Discard
+                </button>
+              </div>
+            )}
+
+            {/* Customer Select + Customer Phone */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[12.5px] font-semibold text-[#3B3F52] mb-1.5">
+                  Customer
+                </label>
+                <select
+                  value={selectedCustomerId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setSelectedCustomerId(id);
+                    if (!id) {
                       setCustName('');
                       setCustPhone('');
-                      setBillNotes('');
-                      setCashTendered(0);
-                    }}
-                    className="text-[11px] font-medium text-[#D64545] hover:underline cursor-pointer"
-                  >
-                    Clear cart
-                  </button>
-                )}
+                    } else {
+                      const found = customers.find((c) => c.id === id);
+                      if (found) {
+                        setCustName(found.name);
+                        setCustPhone(found.phone && found.phone !== '—' ? found.phone : '');
+                      }
+                    }
+                  }}
+                  className="w-full bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
+                >
+                  <option value="">Walk-in Customer</option>
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {hasRestoredPendingRetry && (
-                <div className="flex items-center justify-between p-2 rounded-xl bg-[#FFF4DC] border border-[#f0d499] text-[#945800] text-[11px]">
-                  <div className="flex items-center gap-1.5">
-                    <RotateCcw size={12} className="shrink-0" />
-                    <span>Restored previous checkout retry state</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      checkoutIdempotencyKeyRef.current = null;
-                      clearStoredPendingCheckout();
-                      setHasRestoredPendingRetry(false);
-                      setCart([]);
-                      setCustName('');
-                      setCustPhone('');
-                      setBillNotes('');
-                      setCashTendered(0);
-                    }}
-                    className="text-[10px] font-semibold underline ml-2 cursor-pointer"
-                  >
-                    Discard
-                  </button>
-                </div>
-              )}
-
-              {/* Customer Name & Phone Number Fields (Replaced dropdown selector) */}
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <User size={13} className="absolute left-3 top-2.5 text-[#9A948A] pointer-events-none" />
-                  <input
-                    type="text"
-                    value={custName}
-                    onChange={(e) => setCustName(e.target.value)}
-                    placeholder="Customer Name (optional / Walk-in)"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs bg-white text-[#1C1B18] placeholder:text-[#9A948A] outline-none focus:border-[#381e12] transition-colors"
-                  />
-                </div>
-                <div className="relative">
-                  <Phone size={13} className="absolute left-3 top-2.5 text-[#9A948A] pointer-events-none" />
-                  <input
-                    type="tel"
-                    value={custPhone}
-                    onChange={(e) => setCustPhone(e.target.value)}
-                    placeholder="Mobile / Phone Number"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs bg-white text-[#1C1B18] placeholder:text-[#9A948A] outline-none focus:border-[#381e12] transition-colors"
-                  />
-                </div>
-
-                {suggestedCustomer && (
-                  <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-[#FAF6EF] border border-[#EEE6DA] text-[11px]">
-                    <span className="text-[#6B665E] truncate">
-                      Found: <strong className="text-[#1C1B18]">{suggestedCustomer.name}</strong> {suggestedCustomer.phone !== '—' ? `(${suggestedCustomer.phone})` : ''}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustName(suggestedCustomer.name);
-                        setCustPhone(suggestedCustomer.phone !== '—' ? suggestedCustomer.phone : '');
-                      }}
-                      className="ml-2 px-2 py-0.5 rounded-md bg-[#381e12] hover:bg-[#26140c] text-white text-[11px] font-semibold cursor-pointer shrink-0"
-                    >
-                      Fill
-                    </button>
-                  </div>
-                )}
+              <div>
+                <label className="block text-[12.5px] font-semibold text-[#3B3F52] mb-1.5">
+                  Customer Phone
+                </label>
+                <input
+                  type="tel"
+                  value={custPhone}
+                  onChange={(e) => setCustPhone(e.target.value)}
+                  placeholder="+91 98..."
+                  className="w-full bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
+                />
               </div>
             </div>
 
-            {/* Middle Flexible Zone: Line Items List (Internally scrollable, never stretches outer card) */}
-            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#EEE6DA] py-1 pr-1 my-1">
+            {/* Cart Line Items Box */}
+            <div className="divide-y divide-[#F2F1F8] max-h-[250px] overflow-y-auto border border-[#EFEFF6] rounded-[12px] px-3">
               {cart.length === 0 ? (
-                <div className="h-full min-h-[90px] flex flex-col items-center justify-center text-center text-[#9A948A] text-xs space-y-1 py-4">
-                  <ShoppingBag size={22} className="text-[#DDD3C4]" />
-                  <p className="font-medium text-[#6B665E]">Cart is currently empty</p>
-                  <p className="text-[11px] text-[#9A948A]">
-                    Click items on the left to add to bill
-                  </p>
+                <div className="py-10 text-center text-[13px] text-[#858AA0]">
+                  Click any item on the left to start billing
                 </div>
               ) : (
                 cart.map((item) => (
-                  <div key={item.product.id} className="py-2 flex items-center justify-between text-xs gap-2">
+                  <div key={item.product.id} className="py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold text-[#1C1B18] truncate leading-tight">
+                      <p className="text-[13px] font-semibold text-[#11131E] truncate">
                         {item.product.name}
-                      </div>
-                      <div className="text-[10.5px] text-[#6B665E] tabular-nums mt-0.5">
-                        {formatINR(item.product.sellingPrice)} × {item.quantity}
-                      </div>
+                      </p>
+                      <p className="text-[11.5px] text-[#666B7F] tabular-nums">
+                        {formatINR(item.product.sellingPrice)} × {item.quantity} · GST {item.product.taxRate ?? 12}%
+                      </p>
                     </div>
 
-                    {/* Stepper */}
-                    <div className="flex items-center border border-[#EEE6DA] rounded-lg bg-[#FAF6EF] shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => updateCartQty(item.product.id, -1)}
-                        className="p-1 text-[#6B665E] hover:text-[#1C1B18] cursor-pointer"
+                        className="p-1 rounded-md border border-[#E2E1EC] hover:bg-[#F5F4FA] text-[#11131E] cursor-pointer"
                       >
                         <Minus size={12} />
                       </button>
-                      <span className="px-1.5 font-bold text-[#1C1B18] tabular-nums text-xs min-w-[20px] text-center">
+                      <span className="w-6 text-center text-[13px] font-bold tabular-nums text-[#11131E]">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateCartQty(item.product.id, 1)}
-                        className="p-1 text-[#6B665E] hover:text-[#1C1B18] cursor-pointer"
+                        className="p-1 rounded-md border border-[#E2E1EC] hover:bg-[#F5F4FA] text-[#11131E] cursor-pointer"
                       >
                         <Plus size={12} />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.product.id)}
+                        className="p-1 text-[#C53030] hover:bg-[#FDECEC] rounded-md ml-1 cursor-pointer"
+                        title="Remove item"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
-
-                    <div className="text-right shrink-0 w-16">
-                      <div className="font-bold text-[#1C1B18] tabular-nums text-xs">
-                        {formatINR(item.product.sellingPrice * item.quantity)}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeFromCart(item.product.id)}
-                      className="text-[#9A948A] hover:text-[#D64545] p-1 cursor-pointer"
-                      title="Remove item"
-                    >
-                      <Trash2 size={13} />
-                    </button>
                   </div>
                 ))
               )}
             </div>
 
-            {/* Bottom Fixed Zone: Payment, Summary & Pinned Create Bill Button */}
-            <div className="shrink-0 pt-2 border-t border-[#EEE6DA] space-y-2 mt-auto bg-white">
-              {/* Payment Method Segmented Control */}
-              <div className="space-y-1">
-                <label className="block text-[10.5px] font-semibold text-[#6B665E]">
-                  Payment Method
+            {/* Bottom Checkout Controls */}
+            <div className="space-y-2.5 pt-2">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[12.5px] font-semibold text-[#3B3F52] mb-1.5">
+                    Discount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={discountAmount || ''}
+                    onChange={(e) => setDiscountAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+                    placeholder="0"
+                    className="w-full bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12.5px] font-semibold text-[#3B3F52] mb-1.5">
+                    Amount Paid (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={cashTendered || ''}
+                    onChange={(e) => setCashTendered(Math.max(0, parseFloat(e.target.value) || 0))}
+                    placeholder={cart.length > 0 ? cartTotal.toFixed(2) : '0.00'}
+                    className="w-full bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12.5px] font-semibold text-[#3B3F52] mb-1.5">
+                  Payment Mode
                 </label>
-                <div className="grid grid-cols-4 gap-1 p-0.5 bg-[#FAF6EF] rounded-xl border border-[#EEE6DA]">
+                <div className="grid grid-cols-4 gap-1.5">
                   {(['UPI', 'Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => (
                     <button
                       key={method}
                       type="button"
                       onClick={() => setPaymentMethod(method)}
-                      className={`py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${paymentMethod === method
-                          ? 'bg-white text-[#1C1B18] shadow-2xs'
-                          : 'text-[#6B665E] hover:text-[#1C1B18]'
-                        }`}
+                      className={`py-2 text-[12.5px] font-semibold rounded-[9px] border transition-colors cursor-pointer ${
+                        paymentMethod === method
+                          ? 'bg-[#F3F0FF] border-[#5329D6] text-[#5329D6]'
+                          : 'bg-white border-[#E2E1EC] text-[#4E5266] hover:bg-[#FAF9FE]'
+                      }`}
                     >
                       {method}
                     </button>
@@ -763,249 +738,193 @@ export const PosSalesPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Cash Tendered & Change if Cash */}
-              {paymentMethod === 'Cash' && (
-                <div className="grid grid-cols-2 gap-2 bg-[#FAF6EF] p-2 rounded-xl border border-[#EEE6DA] text-xs">
-                  <div>
-                    <label className="text-[10px] text-[#6B665E] block mb-0.5">Cash Tendered</label>
-                    <input
-                      type="number"
-                      value={cashTendered || ''}
-                      onChange={(e) => setCashTendered(parseFloat(e.target.value) || 0)}
-                      placeholder="₹ 0"
-                      className="w-full px-2 py-1 rounded-lg border border-[#DDD3C4] bg-white font-bold tabular-nums text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] text-[#6B665E] block mb-0.5">Change Due</label>
-                    <div className="px-2 py-1 font-bold text-[#2E8B57] text-xs tabular-nums">
-                      {formatINR(changeDue)}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* UPI QR preview notice if UPI */}
-              {paymentMethod === 'UPI' && (
-                <div className="p-1.5 px-2.5 rounded-xl bg-[#E8F5EC]/60 border border-[#b8dec0] flex items-center gap-2 text-xs text-[#2E8B57]">
-                  <QrCode size={15} className="shrink-0" />
-                  <span className="text-[10.5px] leading-tight truncate">
-                    UPI ID: <span className="font-mono font-bold">{businessProfile.upiId}</span>
-                  </span>
-                </div>
-              )}
-
               {/* Bill Summary */}
-              <div className="bg-[#FAF6EF] rounded-xl p-2.5 border border-[#EEE6DA] space-y-1 text-xs">
-                <div className="flex justify-between text-[#6B665E] text-[11px]">
-                  <span>Items Subtotal</span>
-                  <span className="font-semibold text-[#1C1B18] tabular-nums">{formatINR(rawSubtotal)}</span>
+              <div className="p-4 rounded-[13px] bg-[#F7F5FF] border border-[#EAE4FA] space-y-1.5 text-[13px] tabular-nums">
+                <div className="flex justify-between text-[#5A5F75]">
+                  <span>Subtotal</span>
+                  <span>{formatINR(rawSubtotal)}</span>
                 </div>
-                <div className="flex justify-between text-[#6B665E] text-[11px]">
-                  <span>GST Taxes (Included)</span>
-                  <span className="font-semibold text-[#1C1B18] tabular-nums">{formatINR(totalTax)}</span>
+                <div className="flex justify-between text-[#5A5F75]">
+                  <span>GST Tax</span>
+                  <span>{formatINR(totalTax)}</span>
                 </div>
                 {totalDiscount > 0 && (
-                  <div className="flex justify-between text-[#2E8B57] text-[11px]">
+                  <div className="flex justify-between text-[#15803D]">
                     <span>Discount</span>
-                    <span className="font-semibold tabular-nums">-{formatINR(totalDiscount)}</span>
+                    <span>-{formatINR(totalDiscount)}</span>
                   </div>
                 )}
-                <div className="border-t border-[#EEE6DA] pt-1.5 flex justify-between items-baseline">
-                  <span className="text-xs font-bold text-[#1C1B18]">Grand Total</span>
-                  <span className="text-lg font-extrabold text-[#1C1B18] tabular-nums">
-                    {formatINR(cartTotal)}
-                  </span>
+                <div className="flex justify-between text-[17px] font-bold text-[#11131E] pt-1.5 border-t border-[#E3DAF9]">
+                  <span>Grand Total</span>
+                  <span className="text-[#5329D6]">{formatINR(cartTotal)}</span>
                 </div>
               </div>
 
-              {/* Always Pinned Create Bill Button */}
               <button
                 type="button"
                 disabled={cart.length === 0 || isSubmittingBill}
                 onClick={handleCreateBill}
-                className={`w-full py-2.5 sm:py-3 rounded-2xl font-bold text-sm transition-all duration-150 cursor-pointer shadow-md ${cart.length === 0 || isSubmittingBill
-                    ? 'bg-[#DDD3C4] text-[#9A948A] cursor-not-allowed shadow-none'
-                    : 'bg-[#381e12] hover:bg-[#26140c] text-white active:scale-99'
-                  }`}
+                className="inline-flex items-center justify-center gap-2 px-4 text-[14px] font-semibold text-white bg-[#5329D6] hover:bg-[#451EB8] disabled:opacity-50 rounded-[10px] transition-colors whitespace-nowrap shrink-0 w-full py-2.5 cursor-pointer disabled:cursor-not-allowed"
               >
-                {isSubmittingBill ? 'Processing Bill...' : `Create bill ${cartTotal > 0 ? formatINR(cartTotal) : ''}`}
+                <CheckCircle2 size={16} />
+                <span>{isSubmittingBill ? 'Processing...' : 'Complete Bill & Generate Receipt'}</span>
               </button>
             </div>
           </div>
-
-          {/* Mobile Floating Checkout Bar (< lg screens when cart has items) */}
-          {cart.length > 0 && (
-            <div className="lg:hidden fixed bottom-16 left-0 right-0 z-30 px-4 py-2.5 bg-white/95 backdrop-blur-md border-t border-[#EEE6DA] shadow-lg flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <span className="text-[10px] text-[#6B665E] block font-medium">
-                  Total ({cart.reduce((sum, i) => sum + i.quantity, 0)} items)
-                </span>
-                <span className="text-base font-extrabold text-[#1C1B18] tabular-nums">
-                  {formatINR(cartTotal)}
-                </span>
-              </div>
-              <button
-                type="button"
-                disabled={isSubmittingBill}
-                onClick={handleCreateBill}
-                className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all whitespace-nowrap ${
-                  isSubmittingBill
-                    ? 'bg-[#DDD3C4] text-[#9A948A] cursor-not-allowed'
-                    : 'bg-[#381e12] hover:bg-[#26140c] text-white active:scale-95 cursor-pointer'
-                }`}
-              >
-                {isSubmittingBill ? 'Processing...' : 'Create Bill'}
-              </button>
-            </div>
-          )}
         </div>
       ) : (
-        /* Bills List Tab */
+        /* Bills List Tab (exact match to Port 3000) */
         <div className="space-y-4">
           {/* Bills Toolbar */}
-          <div className="bg-white rounded-2xl p-3 border border-[#EEE6DA] flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-            <div className="relative max-w-sm w-full">
-              <Search size={15} className="absolute left-3 top-2.5 text-[#9A948A]" />
+          <div className="bg-white border border-[#EAE9F2] rounded-[15px] p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A8FA6] pointer-events-none" />
               <input
                 type="text"
                 value={billSearch}
                 onChange={(e) => setBillSearch(e.target.value)}
-                placeholder="Search bills by number or customer..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#381e12]"
+                placeholder="Search invoice #, customer name, or phone..."
+                className="w-full bg-white border border-[#E2E1EC] rounded-[10px] pl-10 pr-3.5 py-2 text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
               />
             </div>
 
-            <div className="flex items-center gap-1 bg-[#FAF6EF] p-1 rounded-xl border border-[#EEE6DA]">
-              {(['All', 'UPI', 'Cash', 'Card', 'Credit'] as const).map((method) => (
-                <button
-                  key={method}
-                  type="button"
-                  onClick={() => setBillPaymentFilter(method)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${billPaymentFilter === method
-                      ? 'bg-white text-[#1C1B18] shadow-2xs'
-                      : 'text-[#6B665E] hover:text-[#1C1B18]'
-                    }`}
-                >
-                  {method}
-                </button>
-              ))}
-            </div>
+            <select
+              value={billPaymentFilter}
+              onChange={(e) => setBillPaymentFilter(e.target.value as 'All' | PaymentMethod)}
+              className="w-full sm:w-48 whitespace-nowrap bg-white border border-[#E2E1EC] rounded-[10px] px-3.5 py-2 text-[13.5px] text-[#11131E] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors cursor-pointer shrink-0"
+            >
+              <option value="All">All Payment Modes</option>
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Credit">Credit</option>
+            </select>
           </div>
 
-          {/* Bills Table */}
-          <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs min-w-[760px]">
-                <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 font-medium">Bill #</th>
-                    <th className="py-3 px-3 font-medium">Date & Time</th>
-                    <th className="py-3 px-3 font-medium">Customer</th>
-                    <th className="py-3 px-3 font-medium">Items</th>
-                    <th className="py-3 px-3 font-medium text-right">Total Amount</th>
-                    <th className="py-3 px-3 font-medium text-center">Payment</th>
-                    <th className="py-3 px-3 font-medium text-center">Status</th>
-                    <th className="py-3 px-3 font-medium">Created By</th>
-                    <th className="py-3 px-4 font-medium text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EEE6DA]/80">
-                  {displayBills.map((b) => (
-                    <tr
-                      key={b.id}
-                      onClick={() => setSelectedBillDetail(b)}
-                      className="hover:bg-[#FAF6EF]/60 transition-colors cursor-pointer group"
-                    >
-                      <td className="py-3 px-4 font-bold text-[#1C1B18] text-[13px] group-hover:text-[#6C9C70]">
-                        {b.billNumber}
-                      </td>
-                      <td className="py-3 px-3 text-[#6B665E] whitespace-nowrap">{b.date}</td>
-                      <td className="py-3 px-3 font-semibold text-[#1C1B18]">{b.customerName}</td>
-                      <td className="py-3 px-3 text-[#6B665E]">
-                        {b.items.map((i) => `${i.productName} (${i.quantity})`).join(', ')}
-                      </td>
-                      <td className="py-3 px-3 text-right font-bold text-[#1C1B18] tabular-nums text-sm">
-                        {formatINR(b.total)}
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <span className="bg-[#FAF6EF] px-2 py-0.5 rounded border border-[#EEE6DA] text-[11px] font-semibold text-[#1C1B18]">
-                          {b.paymentMethod}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <Badge
-                          variant={
-                            b.status === 'Paid'
-                              ? 'success'
-                              : b.status === 'Credit'
-                                ? 'warning'
-                                : 'danger'
-                          }
-                        >
-                          {b.status}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-3 text-[#6B665E]">{b.createdBy}</td>
-                      <td
-                        className="py-3 px-4 text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBillDetail(b)}
-                          className="px-2.5 py-1 rounded-lg bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white"
-                        >
-                          View
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Bills Table or Empty State */}
+          {displayBills.length === 0 ? (
+            <div className="bg-white rounded-[16px] border border-[#EAE9F2] py-14 px-6 flex flex-col items-center justify-center text-center">
+              <div className="w-11 h-11 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mb-3">
+                <Receipt size={20} className="stroke-[1.75]" />
+              </div>
+              <h3 className="text-[15.5px] font-semibold text-[#11131E]">No Bills Found</h3>
+              <p className="text-[13px] text-[#666B7F] mt-1 max-w-md">
+                {userFilteredBills.length === 0
+                  ? 'No POS bills recorded yet. Create a bill from the New Bill tab.'
+                  : 'No bills match your current search or payment filter.'}
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className="bg-white border border-[#EAE9F2] rounded-[16px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[700px]">
+                  <thead>
+                    <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                      <th className="py-3 px-4">Invoice # &amp; Time</th>
+                      <th className="py-3 px-4">Customer</th>
+                      <th className="py-3 px-4">Payment</th>
+                      <th className="py-3 px-4">Billed By</th>
+                      <th className="py-3 px-4 text-right">Total</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
+                    {displayBills.map((b) => (
+                      <tr
+                        key={b.id}
+                        onClick={() => setSelectedBillDetail(b)}
+                        className="hover:bg-[#FAF9FE] transition-colors cursor-pointer"
+                      >
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-[#5329D6] tabular-nums">{b.billNumber}</div>
+                          <div className="text-[12px] text-[#666B7F] tabular-nums">{b.date}</div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="font-semibold text-[#11131E]">{b.customerName}</div>
+                          {b.customerPhone && b.customerPhone !== '—' && (
+                            <div className="text-[12px] text-[#666B7F] tabular-nums">{b.customerPhone}</div>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-[#4E5266]">{b.paymentMethod}</td>
+                        <td className="py-3 px-4 text-[#4E5266]">{b.createdBy}</td>
+                        <td className="py-3 px-4 text-right font-bold tabular-nums text-[#11131E]">
+                          {formatINR(b.total)}
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge
+                            variant={
+                              b.status === 'Paid'
+                                ? 'success'
+                                : b.status === 'Credit'
+                                  ? 'warning'
+                                  : 'danger'
+                            }
+                          >
+                            {b.status}
+                          </Badge>
+                        </td>
+                        <td
+                          className="py-3 px-4 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedBillDetail(b)}
+                            title="View & Print Receipt"
+                            className="p-1.5 rounded-lg text-[#5329D6] hover:bg-[#F3F0FF] transition-colors cursor-pointer inline-flex items-center justify-center"
+                          >
+                            <Receipt size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
       {/* Success Receipt Modal */}
       {receiptBill && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-sm w-full border border-[#EEE6DA] shadow-2xl p-5 animate-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-3xl max-w-sm w-full border border-[#EAE9F2] shadow-2xl p-5 animate-in zoom-in-95 duration-150">
             {/* Printable Receipt Slip */}
-            <div className="text-center border-b border-dashed border-[#DDD3C4] pb-3 mb-3">
+            <div className="text-center border-b border-dashed border-[#EAE9F2] pb-3 mb-3">
               <div className="w-9 h-9 rounded-full bg-[#E8F5EC] text-[#2E8B57] flex items-center justify-center mx-auto mb-1.5">
                 <CheckCircle2 size={20} />
               </div>
-              <h3 className="font-bold text-base text-[#1C1B18]">{businessProfile.name}</h3>
-              <p className="text-[11px] text-[#6B665E]">{businessProfile.address}</p>
-              <p className="text-[10px] text-[#9A948A] mt-0.5">GSTIN: {businessProfile.taxNumber}</p>
+              <h3 className="font-bold text-base text-[#11131E]">{businessProfile.name}</h3>
+              <p className="text-[11px] text-[#666B7F]">{businessProfile.address}</p>
+              <p className="text-[10px] text-[#8A8E9E] mt-0.5">GSTIN: {businessProfile.taxNumber}</p>
               {(businessProfile.drugLicense20B || businessProfile.drugLicenseNumber) && (
                 <p className="text-[10px] text-[#2E8B57] font-mono mt-0.5">
                   DL: {businessProfile.drugLicense20B || businessProfile.drugLicenseNumber}
                 </p>
               )}
               {receiptBill.doctorName && (
-                <div className="mt-1 text-[10.5px] text-[#1C1B18] bg-[#FAF6EF] px-2 py-1 rounded border border-[#EEE6DA]">
+                <div className="mt-1 text-[10.5px] text-[#11131E] bg-[#FAF9FF] px-2 py-1 rounded border border-[#EAE9F2]">
                   <div>Dr. {receiptBill.doctorName} {receiptBill.doctorRegNumber ? `(${receiptBill.doctorRegNumber})` : ''}</div>
                   {receiptBill.prescriptionNumber && (
-                    <div className="text-[9.5px] text-[#6B665E] font-mono">Rx: {receiptBill.prescriptionNumber}</div>
+                    <div className="text-[9.5px] text-[#666B7F] font-mono">Rx: {receiptBill.prescriptionNumber}</div>
                   )}
                 </div>
               )}
-              <div className="mt-2 text-xs font-bold text-[#1C1B18] bg-[#FAF6EF] py-1 rounded-lg">
+              <div className="mt-2 text-xs font-bold text-[#11131E] bg-[#FAF9FF] py-1 rounded-lg">
                 Bill #{(bills.find((b) => b.id === receiptBill.id)?.billNumber) || receiptBill.billNumber} · {receiptBill.date}
               </div>
             </div>
 
             {/* Receipt Items */}
-            <div className="space-y-1.5 text-xs border-b border-dashed border-[#DDD3C4] pb-3 mb-3">
+            <div className="space-y-1.5 text-xs border-b border-dashed border-[#EAE9F2] pb-3 mb-3">
               {receiptBill.items.map((it, idx) => (
                 <div key={idx} className="flex justify-between">
-                  <span className="text-[#1C1B18] truncate pr-2">
+                  <span className="text-[#11131E] truncate pr-2">
                     {it.productName} × {it.quantity}
                   </span>
-                  <span className="font-semibold text-[#1C1B18] tabular-nums shrink-0">
+                  <span className="font-semibold text-[#11131E] tabular-nums shrink-0">
                     {formatINR(it.total)}
                   </span>
                 </div>
@@ -1013,24 +932,24 @@ export const PosSalesPage: React.FC = () => {
             </div>
 
             {/* Receipt Totals */}
-            <div className="space-y-1 text-xs border-b border-dashed border-[#DDD3C4] pb-3 mb-3">
-              <div className="flex justify-between text-[#6B665E]">
+            <div className="space-y-1 text-xs border-b border-dashed border-[#EAE9F2] pb-3 mb-3">
+              <div className="flex justify-between text-[#666B7F]">
                 <span>Taxes & GST</span>
                 <span className="tabular-nums">{formatINR(receiptBill.tax)}</span>
               </div>
-              <div className="flex justify-between font-bold text-sm text-[#1C1B18]">
+              <div className="flex justify-between font-bold text-sm text-[#11131E]">
                 <span>Total Paid ({receiptBill.paymentMethod})</span>
                 <span className="text-base text-[#2E8B57] tabular-nums">{formatINR(receiptBill.total)}</span>
               </div>
               {receiptBill.cashTendered && (
-                <div className="flex justify-between text-[11px] text-[#6B665E]">
+                <div className="flex justify-between text-[11px] text-[#666B7F]">
                   <span>Change Given</span>
                   <span className="tabular-nums">{formatINR(receiptBill.changeDue || 0)}</span>
                 </div>
               )}
             </div>
 
-            <p className="text-center text-[10.5px] text-[#9A948A] italic mb-4">
+            <p className="text-center text-[10.5px] text-[#8A8E9E] italic mb-4">
               {businessProfile.receiptFooterText}
             </p>
 
@@ -1039,7 +958,7 @@ export const PosSalesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="py-2 bg-[#381e12] hover:bg-[#26140c] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                className="py-2 bg-[#5329D6] hover:bg-[#451EB8] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Printer size={14} />
                 <span>Print Slip</span>
@@ -1050,7 +969,7 @@ export const PosSalesPage: React.FC = () => {
                 onClick={() => {
                   alert(`WhatsApp receipt link created for ${receiptBill.customerPhone || 'customer'}!`);
                 }}
-                className="py-2 bg-[#381e12] hover:bg-[#26140c] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                className="py-2 bg-[#5329D6] hover:bg-[#451EB8] text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Share2 size={14} />
                 <span>WhatsApp</span>
@@ -1060,7 +979,7 @@ export const PosSalesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setReceiptBill(null)}
-              className="w-full py-2.5 bg-[#381e12] text-white rounded-xl text-xs font-bold hover:bg-[#26140c] cursor-pointer shadow-xs"
+              className="w-full py-2.5 bg-[#5329D6] text-white rounded-xl text-xs font-bold hover:bg-[#451EB8] cursor-pointer shadow-xs"
             >
               Start Next Bill
             </button>
@@ -1076,36 +995,36 @@ export const PosSalesPage: React.FC = () => {
             onClick={() => setSelectedBillDetail(null)}
           />
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md bg-white border-l border-[#EEE6DA] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200 p-5">
+            <div className="w-screen max-w-md bg-white border-l border-[#EAE9F2] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200 p-5">
               <div>
-                <div className="flex items-center justify-between border-b border-[#EEE6DA] pb-3 mb-4">
+                <div className="flex items-center justify-between border-b border-[#EAE9F2] pb-3 mb-4">
                   <div>
-                    <h3 className="font-bold text-base text-[#1C1B18]">
+                    <h3 className="font-bold text-base text-[#11131E]">
                       Invoice: {selectedBillDetail.billNumber}
                     </h3>
-                    <p className="text-xs text-[#6B665E]">{selectedBillDetail.date}</p>
+                    <p className="text-xs text-[#666B7F]">{selectedBillDetail.date}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedBillDetail(null)}
-                    className="p-1 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF]"
+                    className="p-1 rounded-lg text-[#666B7F] hover:bg-[#FAF9FF]"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#FAF6EF] border border-[#EEE6DA] mb-4 space-y-1 text-xs">
-                  <div className="font-semibold text-[#1C1B18]">
+                <div className="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#EAE9F2] mb-4 space-y-1 text-xs">
+                  <div className="font-semibold text-[#11131E]">
                     Customer: {selectedBillDetail.customerName}
                   </div>
-                  <div className="text-[#6B665E]">
+                  <div className="text-[#666B7F]">
                     Billed By: {selectedBillDetail.createdBy}
                   </div>
                   <div className="flex items-center gap-2 pt-1">
                     <Badge variant={selectedBillDetail.status === 'Paid' ? 'success' : 'warning'}>
                       {selectedBillDetail.status}
                     </Badge>
-                    <span className="text-[#6B665E] font-medium">
+                    <span className="text-[#666B7F] font-medium">
                       via {selectedBillDetail.paymentMethod}
                     </span>
                   </div>
@@ -1113,19 +1032,19 @@ export const PosSalesPage: React.FC = () => {
 
                 {/* Items */}
                 <div className="space-y-2 mb-4">
-                  <div className="text-xs font-semibold text-[#1C1B18]">Purchased Items</div>
+                  <div className="text-xs font-semibold text-[#11131E]">Purchased Items</div>
                   {selectedBillDetail.items.map((it, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-xl border border-[#EEE6DA] flex justify-between text-xs"
+                      className="p-2.5 rounded-xl border border-[#EAE9F2] flex justify-between text-xs"
                     >
                       <div>
-                        <div className="font-semibold text-[#1C1B18]">{it.productName}</div>
-                        <div className="text-[#9A948A]">
+                        <div className="font-semibold text-[#11131E]">{it.productName}</div>
+                        <div className="text-[#8A8E9E]">
                           Qty: {it.quantity} × {formatINR(it.unitPrice)}
                         </div>
                       </div>
-                      <div className="font-bold text-[#1C1B18] tabular-nums">
+                      <div className="font-bold text-[#11131E] tabular-nums">
                         {formatINR(it.total)}
                       </div>
                     </div>
@@ -1133,7 +1052,7 @@ export const PosSalesPage: React.FC = () => {
                 </div>
 
                 {/* Total */}
-                <div className="bg-[#FAF6EF] p-3 rounded-xl border border-[#EEE6DA] flex justify-between font-bold text-sm text-[#1C1B18]">
+                <div className="bg-[#FAF9FF] p-3 rounded-xl border border-[#EAE9F2] flex justify-between font-bold text-sm text-[#11131E]">
                   <span>Total Amount</span>
                   <span className="text-[#2E8B57] tabular-nums">
                     {formatINR(selectedBillDetail.total)}
@@ -1142,7 +1061,7 @@ export const PosSalesPage: React.FC = () => {
               </div>
 
               {/* Actions Footer */}
-              <div className="pt-4 border-t border-[#EEE6DA] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#EAE9F2] flex items-center justify-between">
                 {currentUser.role === 'admin' && selectedBillDetail.status !== 'Cancelled' && (
                   <button
                     type="button"
@@ -1162,7 +1081,7 @@ export const PosSalesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-4 py-1.5 bg-[#381e12] !text-white text-xs font-semibold rounded-xl hover:bg-[#26140c] cursor-pointer ml-auto"
+                  className="px-4 py-1.5 bg-[#5329D6] !text-white text-xs font-semibold rounded-xl hover:bg-[#451EB8] cursor-pointer ml-auto"
                   style={{ color: '#ffffff' }}
                 >
                   Print Invoice

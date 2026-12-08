@@ -37,7 +37,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   padding: 14px;
-  border: 1px solid #EEE6DA;
+  border: 1px solid #EAE9F2;
   border-radius: 16px;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -57,7 +57,7 @@
 }
 
 .ret-step-chip.active {
-  border-color: #381e12;
+  border-color: #5329D6;
   background: #FDFBF7;
   box-shadow: 0 1px 3px rgba(56, 30, 18, 0.08);
 }
@@ -83,8 +83,8 @@
 
 .ret-step-chip.active .ret-step-chip-number {
   color: #fff;
-  border-color: #381e12;
-  background: #381e12;
+  border-color: #5329D6;
+  background: #5329D6;
   box-shadow: 0 1px 2px rgba(56, 30, 18, 0.2);
 }
 
@@ -96,7 +96,7 @@
 
 .ret-step-chip-label small {
   display: block;
-  color: #9A948A;
+  color: #858AA0;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -104,7 +104,7 @@
 }
 
 .ret-step-chip.active .ret-step-chip-label small {
-  color: #381e12;
+  color: #5329D6;
 }
 
 .ret-step-chip.completed .ret-step-chip-label small {
@@ -114,7 +114,7 @@
 .ret-step-chip-label strong {
   display: block;
   margin-top: 2px;
-  color: #1C1B18;
+  color: #11131E;
   font-size: 13px;
   font-weight: 600;
 }
@@ -155,7 +155,7 @@
   height: 28px;
   border-radius: 50%;
   color: #fff;
-  background: #381e12;
+  background: #5329D6;
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 1px 2px rgba(56, 30, 18, 0.2);
@@ -171,7 +171,7 @@
 
 .return-step-header-text h3 {
   margin: 2px 0 0;
-  color: #1C1B18;
+  color: #11131E;
   font-size: 15px;
   font-weight: 600;
 }
@@ -191,7 +191,7 @@
 
 .return-info-pill {
   padding: 10px 12px;
-  border: 1px solid #EEE6DA;
+  border: 1px solid #EAE9F2;
   border-radius: 12px;
   background: #FAF8F5;
   transition: all 0.15s ease;
@@ -209,7 +209,7 @@
 .return-info-pill strong {
   display: block;
   margin-top: 4px;
-  color: #1C1B18;
+  color: #11131E;
   font-size: 13px;
   font-weight: 600;
 }
@@ -225,13 +225,13 @@
 
 .return-selected-product-card {
   padding: 12px 14px;
-  border: 1px solid #EEE6DA;
+  border: 1px solid #EAE9F2;
   border-radius: 12px;
   background: #FAF8F5;
 }
 
 .return-selected-product-card strong {
-  color: #1C1B18;
+  color: #11131E;
   font-size: 14px;
 }
 

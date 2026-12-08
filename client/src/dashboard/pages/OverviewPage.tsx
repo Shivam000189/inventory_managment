@@ -1,14 +1,14 @@
 import React from 'react';
-import {
-  Box,
-  ShoppingCart,
-  AlertTriangle,
-  FileText,
-  Clock,
-  Layers,
-  Activity,
-} from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
+import {
+  Box3DIcon,
+  PaymentCoin3DIcon,
+  Alert3DIcon,
+  PurchaseOrder3DIcon,
+  Clock3DIcon,
+  Layers3DIcon,
+} from '../components/common/Icons3D';
 import { QuickActionsRibbon } from '../components/dashboard/QuickActionsRibbon';
 import { InventoryTrendChart } from '../components/dashboard/InventoryTrendChart';
 import { StockAlertsCard } from '../components/dashboard/StockAlertsCard';
@@ -153,11 +153,17 @@ export const OverviewPage: React.FC = () => {
       )}
 
       {/* Top Header */}
-      <div>
-        <h1 className="text-[24px] sm:text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight flex items-center gap-2">
-          <span>Welcome back</span>
-          <span className="inline-block select-none">👋</span>
-        </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.02em] text-[#11131E] leading-tight">
+            {businessProfile?.name || 'Welcome back'}
+          </h1>
+          <p className="text-[13.5px] text-[#666B7F] mt-1">
+            {isPharmacy
+              ? 'Batch-tracked inventory, FEFO expiry & pharmacy POS'
+              : 'Inventory valuation, sales velocity & stock operations'}
+          </p>
+        </div>
       </div>
 
       {/* 3D Quick Actions Ribbon */}
@@ -168,21 +174,22 @@ export const OverviewPage: React.FC = () => {
         <StatGridSkeleton count={4} />
       ) : isPharmacy ? (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
             <StatCard
-              icon={<ShoppingCart size={19} strokeWidth={2.2} />}
-              iconBgColor="bg-[#4F86F7] text-white shadow-2xs"
+              icon={<PaymentCoin3DIcon size={24} />}
+              tone="lavender"
               label="Today's Sales"
               value={formatINR(metrics.todaySales)}
-              trend="Pharmacy counter"
+              trend="Counter"
+              subtext="Pharmacy billing today"
               isPositive={true}
               onClick={() => navigate('/pos')}
             />
 
             <StatCard
-              icon={<Clock size={19} strokeWidth={2.2} />}
-              iconBgColor="bg-[#EEA43C] text-white shadow-2xs"
-              label="Expiring (30–60 Days)"
+              icon={<Clock3DIcon size={24} />}
+              tone="cream"
+              label="Expiring (30–60d)"
               value={
                 isPharmacySummaryLoading
                   ? '...'
@@ -192,16 +199,17 @@ export const OverviewPage: React.FC = () => {
               }
               trend={
                 pharmacySummaryError
-                  ? 'Check connection'
-                  : `${pharmacyMetrics.expiring60DaysUnits} units • FEFO`
+                  ? 'Offline'
+                  : `${pharmacyMetrics.expiring60DaysUnits} units`
               }
+              subtext="FEFO expiry watch"
               isPositive={false}
               onClick={() => navigate('/expiry')}
             />
 
             <StatCard
-              icon={<AlertTriangle size={19} strokeWidth={2.2} />}
-              iconBgColor="bg-[#E5484D] text-white shadow-2xs"
+              icon={<Alert3DIcon size={24} />}
+              tone="blue"
               label="Expired Stock"
               value={
                 isPharmacySummaryLoading
@@ -212,18 +220,25 @@ export const OverviewPage: React.FC = () => {
               }
               trend={
                 pharmacySummaryError
+                  ? 'Offline'
+                  : pharmacyMetrics.expiredStockUnits > 0
+                  ? `${pharmacyMetrics.expiredStockUnits} units`
+                  : 'Clear'
+              }
+              subtext={
+                pharmacySummaryError
                   ? 'Check connection'
                   : pharmacyMetrics.expiredStockUnits > 0
-                  ? `${pharmacyMetrics.expiredStockUnits} units write-off`
+                  ? 'Requires write-off'
                   : 'No expired units'
               }
-              isPositive={pharmacyMetrics.expiredLots === 0}
+              isPositive={pharmacySummaryError ? false : pharmacyMetrics.expiredLots === 0}
               onClick={() => navigate('/expiry')}
             />
 
             <StatCard
-              icon={<Layers size={19} strokeWidth={2.2} />}
-              iconBgColor="bg-[#639BF8] text-white shadow-2xs"
+              icon={<Layers3DIcon size={24} />}
+              tone="mint"
               label="Batch Alerts"
               value={
                 isPharmacySummaryLoading
@@ -232,50 +247,51 @@ export const OverviewPage: React.FC = () => {
                   ? 'Unavailable'
                   : `${pharmacyMetrics.batchAlerts} lots`
               }
-              trend="Lot ledger review"
-              isPositive={pharmacyMetrics.batchAlerts === 0}
+              trend="Review"
+              subtext="Lot ledger review"
+              isPositive={pharmacySummaryError ? false : pharmacyMetrics.batchAlerts === 0}
               onClick={() => navigate('/batches')}
             />
           </div>
 
           {/* Stock Health Meter Widget */}
-          <div className="bg-white rounded-2xl border border-[#EEE6DA] p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-white rounded-[15px] border border-[#EAE9F2] p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   pharmacySummaryError
-                    ? 'bg-[#FDECEC] text-[#D64545]'
+                    ? 'bg-[#FEF2F2] text-[#DC2626]'
                     : (pharmacyMetrics.healthMeter ?? 100) >= 80
-                    ? 'bg-[#E6F1E6] text-[#2E8B57]'
-                    : 'bg-[#FFF4DC] text-[#D98E0B]'
+                    ? 'bg-[#ECFDF5] text-[#15803D]'
+                    : 'bg-[#FEF3C7] text-[#B45309]'
                 }`}
               >
                 <Activity size={20} />
               </div>
               <div>
-                <div className="text-xs font-bold text-[#1C1B18] flex items-center gap-2">
+                <div className="text-xs font-bold text-[#0B0F1A] flex items-center gap-2">
                   <span>Pharmacy Stock Health Meter</span>
                   {isPharmacySummaryLoading ? (
-                    <span className="text-[11px] font-semibold text-[#6B665E] bg-[#FAF6EF] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-[#4C5564] bg-[#F3F6FB] px-2 py-0.5 rounded-full">
                       Syncing...
                     </span>
                   ) : pharmacySummaryError ? (
-                    <span className="text-[11px] font-semibold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-[#DC2626] bg-[#FEF2F2] px-2 py-0.5 rounded-full">
                       Unavailable
                     </span>
                   ) : (
                     <span
                       className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                         (pharmacyMetrics.healthMeter ?? 100) >= 80
-                          ? 'text-[#2E8B57] bg-[#E6F1E6]'
-                          : 'text-[#D98E0B] bg-[#FFF4DC]'
+                          ? 'text-[#15803D] bg-[#ECFDF5]'
+                          : 'text-[#B45309] bg-[#FEF3C7]'
                       }`}
                     >
                       {pharmacyMetrics.healthMeter}% Optimal
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#6B665E]">
+                <p className="text-[11px] text-[#6B7686]">
                   {pharmacySummaryError
                     ? 'Unable to load real-time batch health metrics from server.'
                     : pharmacyMetrics.statusText}
@@ -288,7 +304,7 @@ export const OverviewPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={fetchPharmacySummary}
-                  className="px-3 py-1.5 rounded-xl bg-[#FAF6EF] hover:bg-[#EEE6DA] text-[#1C1B18] border border-[#EEE6DA] text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+                  className="px-4 min-h-[44px] lg:min-h-[36px] rounded-full bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0B0F1A] border border-[#E5EAF2] text-xs font-semibold transition-all cursor-pointer shadow-2xs"
                 >
                   Retry Batch Sync
                 </button>
@@ -297,14 +313,14 @@ export const OverviewPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/expiry')}
-                    className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
+                    className="px-3.5 py-2 rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-xs font-semibold text-white transition-colors cursor-pointer"
                   >
                     Open Expiry Radar
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/batches')}
-                    className="px-3 py-1.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-xs font-semibold text-white transition-all cursor-pointer shadow-2xs"
+                    className="px-3.5 py-2 rounded-[10px] bg-white border border-[#EAE8F3] hover:border-[#C9BFF2] hover:bg-[#FAF9FF] text-xs font-semibold text-[#181A25] transition-colors cursor-pointer"
                   >
                     Manage Batches
                   </button>
@@ -314,43 +330,47 @@ export const OverviewPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
           <StatCard
-            icon={<Box size={19} strokeWidth={2.2} />}
-            iconBgColor="bg-[#4F86F7] text-white shadow-2xs"
+            icon={<Box3DIcon size={24} />}
+            tone="lavender"
             label="Total Stock Value"
             value={formatINR(metrics.totalStockValue)}
-            trend="12%"
+            trend="+12%"
+            subtext="Cost valuation across all SKUs"
             isPositive={true}
             onClick={() => navigate('/inventory')}
           />
 
           <StatCard
-            icon={<ShoppingCart size={19} strokeWidth={2.2} />}
-            iconBgColor="bg-[#4F86F7] text-white shadow-2xs"
+            icon={<PaymentCoin3DIcon size={24} />}
+            tone="cream"
             label="Today's Sales"
             value={formatINR(metrics.todaySales)}
-            trend="8%"
+            trend="+8%"
+            subtext="vs. previous day billing"
             isPositive={true}
             onClick={() => navigate('/pos')}
           />
 
           <StatCard
-            icon={<AlertTriangle size={19} strokeWidth={2.2} />}
-            iconBgColor="bg-[#EEA43C] text-white shadow-2xs"
+            icon={<Alert3DIcon size={24} />}
+            tone="blue"
             label="Low Stock Items"
             value={metrics.lowStockCount}
-            trend="4%"
+            trend="Reorder"
+            subtext="Below reorder threshold"
             isPositive={false}
             onClick={() => navigate('/inventory')}
           />
 
           <StatCard
-            icon={<FileText size={19} strokeWidth={2.2} />}
-            iconBgColor="bg-[#639BF8] text-white shadow-2xs"
+            icon={<PurchaseOrder3DIcon size={24} />}
+            tone="mint"
             label="Open Purchase Orders"
             value={metrics.openPOCount}
-            trend="25%"
+            trend="+25%"
+            subtext="Awaiting vendor dispatch or GRN"
             isPositive={true}
             onClick={() => navigate('/purchase-orders')}
           />

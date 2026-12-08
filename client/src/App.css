@@ -4,12 +4,12 @@
    Global Root Tokens & Theme Variables
    ========================================================================== */
 :root {
-  --ink: #2a1f16;
-  --muted: #8f8175;
-  --line: #e9ddd0;
+  --ink: #11131E;
+  --muted: #666B7F;
+  --line: #EAE9F2;
   --orange: #5b371f;
-  --cream: #f7f2ec;
-  --sage: #efe3d3;
+  --cream: #FAF9FE;
+  --sage: #F1EFF8;
 }
 
 [data-theme="dark"] {
@@ -18,7 +18,7 @@
   --line: #3d2f25;
   --orange: #dfb482;
   --cream: #1f1710;
-  --sage: #2a1f16;
+  --sage: #11131E;
 }
 
 /* ==========================================================================
@@ -58,15 +58,20 @@ body.mobile-nav-visible {
   min-height: 100vh;
   min-height: 100dvh;
   font: 600 15px/1.4 var(--sr-font);
-  color: var(--text-soft);
-  background: var(--bg);
+  color: #4b5563;
+  background: #ffffff;
+}
+
+.app-loading .ui-spinner {
+  border-color: #e5e7eb;
+  border-top-color: #0057ff;
 }
 
 .loading-spinner {
   width: 24px;
   height: 24px;
-  border: 2.5px solid var(--line);
-  border-top-color: var(--orange);
+  border: 2.5px solid #e5e7eb;
+  border-top-color: #0057ff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   display: inline-block;
@@ -182,7 +187,7 @@ body.mobile-nav-visible {
   right: -5%;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(91, 55, 31, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(83, 41, 214, 0.12) 0%, transparent 70%);
   animation: floatMotion2 28s ease-in-out infinite alternate;
 }
 

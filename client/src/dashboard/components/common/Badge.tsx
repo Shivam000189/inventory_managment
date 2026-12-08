@@ -25,28 +25,28 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const variantStyles: Record<BadgeVariant, { pill: string; dot: string }> = {
     success: {
-      pill: 'bg-[#E8F5EC] text-[#2E8B57] border border-[#CDEBD5]',
-      dot: 'bg-[#2E8B57]',
+      pill: 'bg-[#ECFDF5] text-[#15803D] border border-[#BBF7D0]',
+      dot: 'bg-[#15803D]',
     },
     danger: {
-      pill: 'bg-[#FDECEC] text-[#D64545] border border-[#F9C2C2]',
-      dot: 'bg-[#D64545]',
+      pill: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]',
+      dot: 'bg-[#DC2626]',
     },
     warning: {
-      pill: 'bg-[#FFF4DC] text-[#D98E0B] border border-[#FDE3B2]',
-      dot: 'bg-[#D98E0B]',
+      pill: 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]',
+      dot: 'bg-[#B45309]',
     },
     neutral: {
-      pill: 'bg-[#FAF6EF] text-[#6B665E] border border-[#EEE6DA]',
-      dot: 'bg-[#8C867A]',
+      pill: 'bg-[#F8FAFC] text-[#4C5564] border border-[#E5EAF2]',
+      dot: 'bg-[#64748B]',
     },
     primary: {
-      pill: 'bg-[#E8F0E6] text-[#2D5A27] border border-[#C5DDC2]',
-      dot: 'bg-[#2D5A27]',
+      pill: 'bg-[#EFF6FF] text-[#3B82F6] border border-[#BFDBFE]',
+      dot: 'bg-[#3B82F6]',
     },
     info: {
-      pill: 'bg-[#EBF2FA] text-[#2563EB] border border-[#BFDBFE]',
-      dot: 'bg-[#2563EB]',
+      pill: 'bg-[#EFF6FF] text-[#3B82F6] border border-[#BFDBFE]',
+      dot: 'bg-[#3B82F6]',
     },
   };
 

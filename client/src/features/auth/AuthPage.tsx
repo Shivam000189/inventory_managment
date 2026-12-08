@@ -1,309 +1,262 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import {
-  Car,
-  Check,
-  Cpu,
+  ArrowLeft,
+  BarChart3,
+  Box,
   Eye,
   EyeOff,
+  Layers,
   Loader2,
-  LockKeyhole,
-  Mail,
-  Pill,
-  Shirt,
+  Lock,
   ShoppingCart,
-  Sparkles,
-  Wrench,
-} from 'lucide-react'
-import { authApi } from '../../api/authApi'
-import './AuthPage.css'
+  User,
+} from 'lucide-react';
+import { authApi } from '../../api/authApi';
+import './AuthPage.css';
 
 export interface AuthPageProps {
-  onAuthenticated: (session: any) => void
-  onBackToHome?: () => void
+  onAuthenticated: (session: any) => void;
+  onBackToHome?: () => void;
 }
-
-interface DemoAccount {
-  id: string
-  name: string
-  email: string
-  password: string
-  accent: string
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties; size?: number }>
-}
-
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  {
-    id: 'clothing',
-    name: 'Clothing',
-    email: 'clothing@gmail.com',
-    password: 'Password#123',
-    accent: '#8C6D4F',
-    icon: Shirt,
-  },
-  {
-    id: 'pharmacy',
-    name: 'Pharmacy',
-    email: 'pharmacy@gmail.com',
-    password: 'Password#123',
-    accent: '#059669',
-    icon: Pill,
-  },
-  {
-    id: 'electronics',
-    name: 'Electronics',
-    email: 'electronics@gmail.com',
-    password: 'Password#123',
-    accent: '#2563EB',
-    icon: Cpu,
-  },
-  {
-    id: 'hardware',
-    name: 'Hardware',
-    email: 'hardware@gmail.com',
-    password: 'Password#123',
-    accent: '#D97706',
-    icon: Wrench,
-  },
-  {
-    id: 'automobile',
-    name: 'Automobile',
-    email: 'automobile@gmail.com',
-    password: 'Password#123',
-    accent: '#DC2626',
-    icon: Car,
-  },
-  {
-    id: 'grocery',
-    name: 'Grocery',
-    email: 'grocery@gmail.com',
-    password: 'Password#123',
-    accent: '#10B981',
-    icon: ShoppingCart,
-  },
-]
 
 export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProps) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(true)
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [activeDemoId, setActiveDemoId] = useState<string | null>(null)
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotNotice, setForgotNotice] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (submitting) return
-    const normalizedEmail = email.trim().toLowerCase()
+    event.preventDefault();
+    if (submitting) return;
+    const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) {
-      setError('Please enter your email and password.')
-      return
+      setError('Please enter your email and password.');
+      return;
     }
-    setSubmitting(true)
-    setError('')
+    setSubmitting(true);
+    setError('');
+    setForgotNotice(false);
     try {
-      const session = await authApi.login({ email: normalizedEmail, password })
-      setPassword('')
-      onAuthenticated({ user: session.user, business: session.business })
+      const session = await authApi.login({ email: normalizedEmail, password });
+      setPassword('');
+      onAuthenticated({ user: session.user, business: session.business });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to sign in. Please verify your credentials.')
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'Unable to sign in. Please verify your credentials.'
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
-
-  const handleDemoLogin = async (account: DemoAccount) => {
-    if (submitting) return
-    setEmail(account.email)
-    setPassword(account.password)
-    setError('')
-    setSubmitting(true)
-    setActiveDemoId(account.id)
-    try {
-      const session = await authApi.login({ email: account.email, password: account.password })
-      setPassword('')
-      onAuthenticated({ user: session.user, business: session.business })
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : `Unable to sign in as ${account.name}.`)
-    } finally {
-      setSubmitting(false)
-      setActiveDemoId(null)
-    }
-  }
+  };
 
   return (
-    <main className="auth-modern-stage">
-      <div className="auth-modern-card" role="region" aria-label="Sign in card">
-        {/* Left Side: 3D Supply Chain & Automated Warehouse Illustration */}
-        <div className="auth-card-media" aria-hidden="true">
-          <img
-            src="/images/auth-supply-chain.png"
-            alt="Stockroom Automated Logistics & Supply Chain"
-            className="auth-media-img"
-            loading="eager"
+    <main className="stockroom-auth-page relative min-h-screen w-full flex items-center justify-center px-5 py-14 sm:px-8 lg:px-14 overflow-hidden">
+      {/* Subtle Top-Left Back to Home */}
+      {onBackToHome && (
+        <button
+          type="button"
+          onClick={onBackToHome}
+          className="absolute top-5 left-5 sm:top-7 sm:left-8 z-20 inline-flex items-center gap-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 backdrop-blur-xs px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Home</span>
+        </button>
+      )}
+
+      {/* Sweeping Translucent Blue Waves */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 460"
+          fill="none"
+          preserveAspectRatio="none"
+          className="w-full h-[260px] sm:h-[360px] lg:h-[420px]"
+        >
+          <path
+            d="M0 390C240 280 460 410 760 220C1020 55 1260 25 1440 70V460H0V390Z"
+            fill="rgba(255, 255, 255, 0.08)"
           />
-          <div className="auth-media-blend-overlay" />
-        </div>
+          <path
+            d="M0 430C300 320 540 440 890 280C1140 165 1310 175 1440 220V460H0V430Z"
+            fill="rgba(255, 255, 255, 0.09)"
+          />
+        </svg>
+      </div>
 
-        {/* Right Side: Authentication Form & Quick Demos */}
-        <div className="auth-card-body">
-          {/* Header Bar */}
-          <div className="auth-body-top-bar">
-            <div className="stockroom-brand-mark" aria-label="Stockroom">
-              <span className="stockroom-brand-icon">S</span>
-              <div className="stockroom-brand-labels">
-                <span className="stockroom-brand-title">STOCKROOM</span>
-                <span className="stockroom-brand-sub">SUPPLY CHAIN &amp; POS</span>
-              </div>
-            </div>
-
-            <div className="auth-top-actions">
-              {onBackToHome && (
-                <button
-                  type="button"
-                  onClick={onBackToHome}
-                  className="auth-aux-btn"
-                  title="Return to homepage"
-                >
-                  Home
-                </button>
-              )}
-            </div>
+      <div className="relative z-10 w-full max-w-[1060px] grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+        {/* Left Side: StockRoom Brand, Headline & 3 Feature Highlights */}
+        <div className="lg:col-span-6 text-white space-y-6 text-center lg:text-left">
+          <div className="inline-flex items-center gap-3">
+            <Box className="w-8 h-8 text-white stroke-[2]" aria-hidden="true" />
+            <span className="text-[26px] font-bold tracking-[-0.02em] text-white">
+              StockRoom
+            </span>
           </div>
 
-          {/* Heading */}
-          <div className="auth-hero-heading">
-            <h1 className="auth-title">Sign in</h1>
-            <p className="auth-description">
-              Welcome to logistics supply chain platform.<br />
-              Sign in to access your inventory and sales.
+          <div className="space-y-4">
+            <h1 className="text-[38px] sm:text-[46px] font-bold tracking-[-0.03em] leading-[1.1] text-white">
+              Manage Your Inventory
+              <br />
+              Smarter
+            </h1>
+            <p className="text-[15px] sm:text-[16px] leading-[1.68] text-white/85 max-w-[460px] mx-auto lg:mx-0">
+              A complete inventory management system to track stock, purchases, sales, and returns in real time — all in one place.
             </p>
           </div>
 
-          {/* Error Banner */}
-          {error && (
-            <div className="auth-error-banner" role="alert">
-              <span>{error}</span>
+          {/* 3-Item Feature Row */}
+          <div className="pt-2 flex items-center justify-center lg:justify-start gap-6 sm:gap-8">
+            <div className="flex flex-col items-center gap-2.5">
+              <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs flex items-center justify-center">
+                <Layers className="w-5 h-5 text-white" />
+              </span>
+              <span className="text-[12.5px] font-medium text-white/95 whitespace-nowrap">
+                Track Stock
+              </span>
             </div>
-          )}
 
-          {/* Login Form */}
-          <form onSubmit={submit} className="auth-input-form" noValidate>
-            <div className="auth-input-group">
-              <label htmlFor="auth-email">E-mail</label>
-              <div className="auth-field-wrapper">
-                <Mail className="auth-field-icon" size={17} />
+            <span className="h-11 w-px bg-white/25" aria-hidden="true" />
+
+            <div className="flex flex-col items-center gap-2.5">
+              <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs flex items-center justify-center">
+                <ShoppingCart className="w-5 h-5 text-white" />
+              </span>
+              <span className="text-[12.5px] font-medium text-white/95 whitespace-nowrap">
+                Manage Sales
+              </span>
+            </div>
+
+            <span className="h-11 w-px bg-white/25" aria-hidden="true" />
+
+            <div className="flex flex-col items-center gap-2.5">
+              <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-white" />
+              </span>
+              <span className="text-[12.5px] font-medium text-white/95 whitespace-nowrap">
+                Reports &amp; Insights
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side: Tall Floating White Login Card */}
+        <div className="lg:col-span-6 flex justify-center lg:justify-end">
+          <div
+            role="region"
+            aria-label="Sign in card"
+            className="w-full max-w-[430px] bg-white rounded-[28px] px-7 py-11 sm:px-10 sm:py-14 shadow-[0_30px_75px_rgba(0,26,94,0.26)]"
+          >
+            <div className="text-center mb-8">
+              <h2 className="text-[28px] sm:text-[30px] font-bold tracking-[-0.025em] text-[#0B0F1A]">
+                Welcome Back
+              </h2>
+              <p className="mt-2 text-[14px] text-[#6B7280]">
+                Sign in to your StockRoom account
+              </p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-5 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-[13.5px] text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
+            {forgotNotice && !error && (
+              <div
+                role="status"
+                className="mb-5 rounded-2xl bg-[#EFF4FF] border border-[#BFDBFE] px-4 py-3 text-[13.5px] text-[#1E3A8A]"
+              >
+                Please contact your workspace administrator or email{' '}
+                <a href="mailto:info@aflix.co.in" className="font-semibold underline">
+                  info@aflix.co.in
+                </a>{' '}
+                to reset your password.
+              </div>
+            )}
+
+            <form onSubmit={submit} className="space-y-4" noValidate>
+              {/* Email Pill Field */}
+              <div className="stockroom-auth-field flex items-center gap-3 rounded-full border border-[#E2E8F0] bg-white px-4 h-[50px] transition-colors focus-within:border-[#0057ff] focus-within:ring-2 focus-within:ring-[#0057ff]/15">
+                <User className="w-[18px] h-[18px] text-[#6B7280] shrink-0" />
                 <input
                   id="auth-email"
                   name="email"
                   type="email"
                   value={email}
                   onChange={(e) => {
-                    setEmail(e.target.value)
-                    setError('')
+                    setEmail(e.target.value);
+                    setError('');
                   }}
                   autoComplete="username"
                   required
                   maxLength={254}
-                  placeholder="name@company.com"
+                  placeholder="Username"
+                  aria-label="Username"
                 />
               </div>
-            </div>
 
-            <div className="auth-input-group">
-              <label htmlFor="auth-password">Password</label>
-              <div className="auth-field-wrapper">
-                <LockKeyhole className="auth-field-icon" size={17} />
+              {/* Password Pill Field */}
+              <div className="stockroom-auth-field flex items-center gap-3 rounded-full border border-[#E2E8F0] bg-white px-4 h-[50px] transition-colors focus-within:border-[#0057ff] focus-within:ring-2 focus-within:ring-[#0057ff]/15">
+                <Lock className="w-[18px] h-[18px] text-[#6B7280] shrink-0" />
                 <input
                   id="auth-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => {
-                    setPassword(e.target.value)
-                    setError('')
+                    setPassword(e.target.value);
+                    setError('');
                   }}
                   autoComplete="current-password"
                   required
-                  placeholder="••••••••••••"
+                  placeholder="Password"
+                  aria-label="Password"
                 />
                 <button
                   type="button"
-                  className="auth-password-toggle"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   tabIndex={-1}
+                  className="text-[#6B7280] hover:text-[#0B0F1A] transition-colors cursor-pointer shrink-0"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
                 </button>
               </div>
-            </div>
 
-            {/* Checkbox Row */}
-            <div className="auth-options-row">
-              <label className="auth-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="auth-checkbox"
-                />
-                <span>Remember this terminal session</span>
-              </label>
-            </div>
+              <div className="flex justify-end pt-0.5 pb-2">
+                <button
+                  type="button"
+                  onClick={() => setForgotNotice((prev) => !prev)}
+                  className="text-[13px] font-medium text-[#0057ff] hover:text-[#0046D5] transition-colors cursor-pointer"
+                >
+                  Forgot Password?
+                </button>
+              </div>
 
-            {/* Submit Button */}
-            <button
-              className="auth-primary-submit-btn"
-              type="submit"
-              disabled={submitting}
-            >
-              {submitting && !activeDemoId ? (
-                <span className="auth-btn-spinner-wrap">
-                  <Loader2 className="auth-spin" size={18} />
-                  <span>Signing in…</span>
-                </span>
-              ) : (
-                <span>Sign In</span>
-              )}
-            </button>
-          </form>
-
-          {/* Compact 1-Click Demo Section */}
-          <div className="auth-demo-wrapper" aria-labelledby="demo-heading">
-            <div className="auth-demo-header">
-              <span className="auth-demo-rule" />
-              <span className="auth-demo-badge" id="demo-heading">
-                <Sparkles size={12} className="auth-sparkle" /> Quick 1-Click Demo
-              </span>
-              <span className="auth-demo-rule" />
-            </div>
-
-            <div className="auth-demo-pill-grid">
-              {DEMO_ACCOUNTS.map((account) => {
-                const Icon = account.icon
-                const isLoggingIn = activeDemoId === account.id && submitting
-                return (
-                  <button
-                    key={account.id}
-                    type="button"
-                    className={`auth-demo-pill ${activeDemoId === account.id ? 'active' : ''}`}
-                    onClick={() => handleDemoLogin(account)}
-                    disabled={submitting}
-                    title={`Instant login as ${account.name} (${account.email})`}
-                    style={{ '--demo-accent': account.accent } as React.CSSProperties}
-                  >
-                    <span className="auth-demo-pill-icon" style={{ color: account.accent }}>
-                      {isLoggingIn ? <Loader2 className="auth-spin" size={14} /> : <Icon size={14} />}
-                    </span>
-                    <span className="auth-demo-pill-label">{account.name}</span>
-                  </button>
-                )
-              })}
-            </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full h-[48px] rounded-full bg-[#0057ff] hover:bg-[#0046D5] active:bg-[#003CB8] disabled:opacity-70 text-white text-[15px] font-semibold shadow-[0_12px_26px_rgba(0,87,255,0.28)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-[18px] h-[18px] animate-spin" />
+                    <span>Signing in…</span>
+                  </>
+                ) : (
+                  <span>Login</span>
+                )}
+              </button>
+            </form>
           </div>
         </div>
       </div>
     </main>
-  )
+  );
 }

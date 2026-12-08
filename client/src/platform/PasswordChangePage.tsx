@@ -3,6 +3,7 @@ import { LockKeyhole, ShieldCheck } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { authApi } from '../api/authApi'
 import { useAuth } from '../hooks/useAuth'
+import { PlatformPasswordInput } from './components'
 import type { UserSession } from '../types'
 import './platform.css'
 
@@ -12,7 +13,18 @@ export function PasswordChangePage({ onComplete }: { onComplete: (session: UserS
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{ newPassword?: string; confirmPassword?: string }>({})
   const [submitting, setSubmitting] = useState(false)
+
+  const validateNewPassword = (value: string) => {
+    if (value && value.length < 8) return 'Password needs at least 8 characters.'
+    return ''
+  }
+
+  const validateConfirmPassword = (value: string, target: string) => {
+    if (value && value !== target) return 'Passwords do not match.'
+    return ''
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -46,17 +58,18 @@ export function PasswordChangePage({ onComplete }: { onComplete: (session: UserS
   return (
     <main className="platform-password-stage">
       <section className="platform-dialog" style={{ width: 'min(460px, 100%)' }} aria-labelledby="password-change-title">
-        <div className="platform-brand-mark" aria-hidden="true"><LockKeyhole size={20} /></div>
-        <h1 id="password-change-title" style={{ marginTop: 16 }}>Choose a new password</h1>
-        <p className="platform-dialog-copy">
-          {account?.name ? `Welcome, ${account.name}. ` : ''}
-          Change your temporary password to continue to Stockroom.
-        </p>
-        <form onSubmit={submit}>
+        <form className="platform-dialog-form" onSubmit={submit}>
+          <div className="platform-dialog-body">
+            <div className="platform-brand-mark" aria-hidden="true"><LockKeyhole size={20} /></div>
+            <h1 id="password-change-title" style={{ marginTop: 16 }}>Choose a new password</h1>
+            <p className="platform-dialog-copy">
+              {account?.name ? `Welcome, ${account.name}. ` : ''}
+              Change your temporary password to continue to Stockroom.
+            </p>
+            <div style={{ marginTop: 18 }}>
           <label className="platform-field">
             Temporary password
-            <input
-              type="password"
+            <PlatformPasswordInput
               autoComplete="current-password"
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
@@ -65,32 +78,64 @@ export function PasswordChangePage({ onComplete }: { onComplete: (session: UserS
           </label>
           <label className="platform-field" style={{ marginTop: 14 }}>
             New password
-            <input
-              type="password"
+            <PlatformPasswordInput
               autoComplete="new-password"
               value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
+              className={fieldErrors.newPassword ? 'platform-input-invalid' : ''}
+              aria-invalid={Boolean(fieldErrors.newPassword)}
+              aria-describedby={fieldErrors.newPassword ? 'pw-change-new-err' : undefined}
+              onChange={(event) => {
+                const val = event.target.value
+                setNewPassword(val)
+                if (fieldErrors.newPassword) {
+                  setFieldErrors((prev) => ({ ...prev, newPassword: validateNewPassword(val) }))
+                }
+              }}
+              onBlur={(event) => setFieldErrors((prev) => ({ ...prev, newPassword: validateNewPassword(event.target.value) }))}
               minLength={8}
               maxLength={72}
               required
             />
+            {fieldErrors.newPassword && (
+              <p id="pw-change-new-err" className="platform-field-error" role="alert">
+                {fieldErrors.newPassword}
+              </p>
+            )}
           </label>
           <label className="platform-field" style={{ marginTop: 14 }}>
             Confirm new password
-            <input
-              type="password"
+            <PlatformPasswordInput
               autoComplete="new-password"
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              className={fieldErrors.confirmPassword ? 'platform-input-invalid' : ''}
+              aria-invalid={Boolean(fieldErrors.confirmPassword)}
+              aria-describedby={fieldErrors.confirmPassword ? 'pw-change-confirm-err' : undefined}
+              onChange={(event) => {
+                const val = event.target.value
+                setConfirmPassword(val)
+                if (fieldErrors.confirmPassword) {
+                  setFieldErrors((prev) => ({ ...prev, confirmPassword: validateConfirmPassword(val, newPassword) }))
+                }
+              }}
+              onBlur={(event) =>
+                setFieldErrors((prev) => ({ ...prev, confirmPassword: validateConfirmPassword(event.target.value, newPassword) }))
+              }
               minLength={8}
               maxLength={72}
               required
             />
+            {fieldErrors.confirmPassword && (
+              <p id="pw-change-confirm-err" className="platform-field-error" role="alert">
+                {fieldErrors.confirmPassword}
+              </p>
+            )}
           </label>
           <p className="platform-dialog-copy" style={{ margin: '10px 0 0' }}>
             Use at least 8 characters. Avoid common or predictable passwords.
           </p>
-          {error && <p className="platform-table-error" role="alert">{error}</p>}
+            {error && <p className="platform-table-error" style={{ marginTop: 14 }} role="alert">{error}</p>}
+            </div>
+          </div>
           <div className="platform-dialog-actions">
             <button
               className="platform-button"

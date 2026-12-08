@@ -11,6 +11,12 @@ import {
   Check,
 } from 'lucide-react'
 import { StatCard } from '../../dashboard/components/common/StatCard.tsx'
+import {
+  Returns3DIcon,
+  Box3DIcon,
+  PaymentCoin3DIcon,
+  Check3DIcon,
+} from '../../dashboard/components/common/Icons3D.tsx'
 import { Badge } from '../../dashboard/components/common/Badge.tsx'
 import { TableSkeleton } from '../../components/ui/Feedback.tsx'
 import { returnApi } from '../../api/returnApi.js'
@@ -439,18 +445,18 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-            Sales Returns
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            Sales Returns & Refunds
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Process customer returns, QA inspection, inventory restocking, and refund payouts.
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
+            Process guided customer returns, quality inspection checks, restocking, and refunds.
           </p>
         </div>
 
         {canCreate && (
-          <div className="flex items-center gap-2.5 py-0.5">
+          <div className="w-full sm:w-auto flex items-center gap-2.5 py-0.5">
             <button
               type="button"
               onClick={() => {
@@ -460,10 +466,10 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                   el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#7FAE82] hover:bg-[#6C9C70] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[44px] sm:min-h-[36px]"
             >
               <Plus size={16} />
-              <span> Create Return</span>
+              <span>Create Return</span>
             </button>
           </div>
         )}
@@ -471,10 +477,10 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
 
       {message && (
         <div
-          className={`p-3.5 rounded-xl text-xs font-medium border ${
+          className={`p-3.5 rounded-[12px] text-xs font-medium border ${
             message.type === 'error'
-              ? 'bg-[#FDECEC] text-[#D64545] border-[#F9C2C2]'
-              : 'bg-[#E8F5EC] text-[#2E8B57] border-[#CDEBD5]'
+              ? 'bg-[#FDECEC] text-[#C53030] border-[#F9C2C2]'
+              : 'bg-[#E8F8EE] text-[#15803D] border-[#C6EED3]'
           }`}
           role={message.type === 'error' ? 'alert' : 'status'}
         >
@@ -483,47 +489,43 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
       )}
 
       {/* 4 Dashboard-style StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<RotateCcw size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#EBF2FA] text-[#2563EB]"
+          icon={<Returns3DIcon size={24} />}
+          tone="lavender"
           label="Total Returns"
           value={returnsToday.length}
-          trend={`${returns.length} all time`}
-          isPositive={true}
+          subtext="Customer return vouchers"
           onClick={() => updateFilter('status', 'all')}
-          className={filters.status === 'all' ? 'ring-2 ring-[#7FAE82]' : ''}
+          className={filters.status === 'all' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<PackageCheck size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Box3DIcon size={24} />}
+          tone="mint"
           label="Restocked Units"
           value={`${restockedItems} units`}
-          trend="Restocked to ledger"
-          isPositive={true}
+          subtext="Sealed items returned to shelf"
         />
         <StatCard
-          icon={<DollarSign size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E8F5EC] text-[#2E8B57]"
+          icon={<PaymentCoin3DIcon size={24} />}
+          tone="blue"
           label="Refund Settlement"
-          value={money(business.currency, returnsToday.reduce((sum, r) => sum + Number(r.returnValue || r.refundAmount || 0), 0))}
-          trend={`${upiShare}% refunded`}
-          isPositive={true}
+          value={`₹${returnsToday.reduce((sum, r) => sum + Number(r.returnValue || r.refundAmount || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtext="Cash, UPI & credit adjustments"
         />
         <StatCard
-          icon={<Clock size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FFF4DC] text-[#D98E0B]"
+          icon={<Check3DIcon size={24} />}
+          tone="cream"
           label="Pending Inspection"
           value={`${pendingInspection} items`}
-          trend="Awaiting QA"
-          isPositive={false}
+          subtext="Opened packs awaiting QA check"
           onClick={() => updateFilter('status', 'Pending')}
-          className={filters.status === 'Pending' ? 'ring-2 ring-[#7FAE82]' : ''}
+          className={filters.status === 'Pending' ? 'ring-2 ring-[#5329D6]' : ''}
         />
       </div>
 
       {/* 3-Step Progress Stepper */}
-      <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#EEE6DA] shadow-2xs">
+      <div className="bg-white rounded-[16px] p-4 sm:p-5 border border-[#EAE9F2]">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {STEPS.map(([label, state], idx) => {
             const isCompleted = state === 'completed'
@@ -531,22 +533,22 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
             return (
               <div
                 key={label}
-                className={`relative flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all duration-200 overflow-hidden ${
+                className={`relative flex items-center gap-3.5 p-3.5 rounded-[12px] border transition-all duration-200 overflow-hidden ${
                   isActive
-                    ? 'bg-[#FDFBF7] border-[#381e12] ring-2 ring-[#381e12]/10 shadow-xs'
+                    ? 'bg-[#F3F0FF] border-[#5329D6]'
                     : isCompleted
-                    ? 'bg-[#F4FAF4] border-[#7FAE82]/60'
-                    : 'bg-[#FAF8F5]/60 border-[#EBE4DC]'
+                    ? 'bg-[#F2FBF5] border-[#DDF2E4]'
+                    : 'bg-[#FAF9FE] border-[#EFEFF6]'
                 }`}
               >
                 {/* Step number / check badge */}
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
                     isActive
-                      ? 'bg-[#381e12] text-white shadow-xs ring-2 ring-[#381e12]/15'
+                      ? 'bg-[#5329D6] text-white'
                       : isCompleted
-                      ? 'bg-[#2E7D32] text-white shadow-xs'
-                      : 'bg-[#EDE8E1] text-[#8C7E74] border border-[#DDD5CC]'
+                      ? 'bg-[#15803D] text-white'
+                      : 'bg-white text-[#666B7F] border border-[#E2E1EC]'
                   }`}
                 >
                   {isCompleted ? <Check size={14} strokeWidth={2.8} /> : idx + 1}
@@ -555,40 +557,29 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                 {/* Step text labels */}
                 <div className="min-w-0 flex-1">
                   <div
-                    className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                    className={`text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
                       isActive
-                        ? 'text-[#381e12]'
+                        ? 'text-[#5329D6]'
                         : isCompleted
-                        ? 'text-[#2E7D32]'
-                        : 'text-[#9A948A]'
+                        ? 'text-[#15803D]'
+                        : 'text-[#666B7F]'
                     }`}
                   >
                     <span>
                       Step {idx + 1} · {isCompleted ? 'Completed' : isActive ? 'In Progress' : 'Next'}
                     </span>
                     {isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#381e12] animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#5329D6] animate-pulse" />
                     )}
                   </div>
                   <div
-                    className={`text-xs sm:text-sm font-semibold truncate mt-0.5 ${
-                      isActive || isCompleted ? 'text-[#1C1B18]' : 'text-[#7C746B]'
+                    className={`text-xs sm:text-[13.5px] font-semibold truncate mt-0.5 ${
+                      isActive || isCompleted ? 'text-[#11131E]' : 'text-[#666B7F]'
                     }`}
                   >
                     {label}
                   </div>
                 </div>
-
-                {/* Visual bottom accent indicator */}
-                <div
-                  className={`absolute bottom-0 left-3 right-3 h-[2.5px] rounded-full transition-all ${
-                    isActive
-                      ? 'bg-[#381e12]'
-                      : isCompleted
-                      ? 'bg-[#2E7D32]/60'
-                      : 'bg-transparent'
-                  }`}
-                />
               </div>
             )
           })}
@@ -928,26 +919,26 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
       {/* Audit History */}
       <div className="space-y-3">
         {/* Toolbar */}
-        <div className="bg-white rounded-2xl p-3 border border-[#EEE6DA] flex flex-col md:flex-row items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-white rounded-[15px] p-3 border border-[#EAE9F2] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search - expanded and flexible */}
-          <div className="relative flex-1 w-full md:w-auto min-w-[260px]">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A948A]" />
+          <div className="relative flex-1 w-full lg:w-auto min-w-0">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A8E9E]" />
             <input
               type="text"
               value={filters.search}
               onChange={(e) => updateFilter('search', e.target.value)}
               placeholder="Search return ID, order, customer, product..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] placeholder-[#9A948A] focus:border-[#381e12] outline-none transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] placeholder-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors bg-white"
             />
           </div>
 
           {/* Dropdown Filters */}
-          <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-2.5 w-full lg:w-auto shrink-0 flex-wrap">
             {/* Refund Status Dropdown */}
             <select
               value={filters.refundStatus}
               onChange={(e) => updateFilter('refundStatus', e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white cursor-pointer outline-none focus:border-[#381e12] transition-colors"
+              className="px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] hover:border-[#C7C2DC] text-[13.5px] text-[#11131E] bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
             >
               <option value="all">All Refund Statuses</option>
               <option value="Not Required">Not Required</option>
@@ -961,7 +952,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
             <select
               value={filters.reason}
               onChange={(e) => updateFilter('reason', e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white cursor-pointer outline-none focus:border-[#381e12] transition-colors"
+              className="px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] hover:border-[#C7C2DC] text-[13.5px] text-[#11131E] bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
             >
               <option value="all">All Reasons</option>
               {reasons.map((r) => (
@@ -973,7 +964,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
             <select
               value={filters.status}
               onChange={(e) => updateFilter('status', e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white cursor-pointer outline-none focus:border-[#381e12] transition-colors font-medium"
+              className="px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] hover:border-[#C7C2DC] text-[13.5px] text-[#11131E] bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors font-medium"
             >
               <option value="all">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -997,32 +988,32 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
             rows={6}
           />
         ) : filteredReturns.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#EEE6DA] p-12 flex flex-col items-center justify-center text-center shadow-2xs">
-            <div className="w-12 h-12 rounded-2xl bg-[#FAF6EF] border border-[#EEE6DA] flex items-center justify-center text-[#9A948A] mb-3">
-              <Package size={22} className="stroke-[1.75]" />
+          <div className="bg-white rounded-[16px] border border-[#EAE9F2] p-12 flex flex-col items-center justify-center text-center">
+            <div className="w-11 h-11 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mb-3">
+              <Package size={20} className="stroke-[1.75]" />
             </div>
-            <h3 className="text-sm font-semibold text-[#1C1B18] text-center">No returns found</h3>
-            <p className="text-xs text-[#6B665E] mt-1 max-w-md text-center">
+            <h3 className="text-[15.5px] font-semibold text-[#11131E] text-center">No Returns Found</h3>
+            <p className="text-[13px] text-[#666B7F] mt-1 max-w-md text-center">
               {returns.length ? 'No returns match your filter criteria.' : 'No customer returns recorded yet.'}
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+          <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs min-w-[800px]">
-                <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 font-medium">Return ID</th>
-                    <th className="py-3 px-3 font-medium">Customer & Order</th>
-                    <th className="py-3 px-3 font-medium">Product & Units</th>
-                    <th className="py-3 px-3 font-medium text-right">Return Value</th>
-                    <th className="py-3 px-3 font-medium text-center">Refund Status</th>
-                    <th className="py-3 px-3 font-medium text-center">Status</th>
-                    <th className="py-3 px-3 font-medium text-center">Date</th>
-                    <th className="py-3 px-4 text-right font-medium">Action</th>
+              <table className="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                  <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                    <th className="py-3 px-4">Return ID</th>
+                    <th className="py-3 px-4">Customer & Order</th>
+                    <th className="py-3 px-4">Product & Units</th>
+                    <th className="py-3 px-4 text-right">Return Value</th>
+                    <th className="py-3 px-4 text-center">Refund Status</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-center">Date</th>
+                    <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEE6DA]/80">
+                <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
                   {paginatedReturns.map((record) => {
                     let refundVariant = 'neutral';
                     if (record.refundStatus === 'Refunded') refundVariant = 'success';
@@ -1045,39 +1036,39 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                     return (
                       <tr
                         key={record.returnId}
-                        className="hover:bg-[#FAF6EF]/60 transition-colors group cursor-pointer"
+                        className="hover:bg-[#FAF9FF]/60 transition-colors group cursor-pointer"
                         onClick={() => setSelectedReturn(record)}
                       >
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-[#1C1B18] text-[13px] group-hover:text-[#6C9C70] transition-colors">
+                          <div className="font-semibold text-[#11131E] text-[13px] group-hover:text-[#6C9C70] transition-colors">
                             #{record.returnId || 'RET'}
                           </div>
                         </td>
 
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-[#1C1B18] text-[13px]">
+                          <div className="font-semibold text-[#11131E] text-[13px]">
                             {record.customerName || 'Walk-in Customer'}
                           </div>
-                          <div className="text-[11px] text-[#9A948A]">
+                          <div className="text-[11px] text-[#8A8E9E]">
                             Order: {record.orderNumber || '—'}
                           </div>
                         </td>
 
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-[#1C1B18] text-[13px]">
+                          <div className="font-semibold text-[#11131E] text-[13px]">
                             {record.productName}
                           </div>
-                          <div className="text-[11px] text-[#9A948A]">
+                          <div className="text-[11px] text-[#8A8E9E]">
                             {record.productSku || 'No SKU'} ·{' '}
-                            <span className="text-[#1C1B18] font-medium">{record.quantity} units</span>
+                            <span className="text-[#11131E] font-medium">{record.quantity} units</span>
                           </div>
                         </td>
 
                         <td className="py-3 px-3 text-right">
-                          <div className="font-bold text-[#1C1B18] text-sm tabular-nums">
+                          <div className="font-bold text-[#11131E] text-sm tabular-nums">
                             {money(business.currency, record.returnValue || record.refundAmount)}
                           </div>
-                          <div className="text-[11px] text-[#6B665E]">
+                          <div className="text-[11px] text-[#666B7F]">
                             {record.reason} · {record.condition || 'Sellable'}
                           </div>
                         </td>
@@ -1090,7 +1081,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                           <Badge variant={statusVariant}>{record.status || 'Pending'}</Badge>
                         </td>
 
-                        <td className="py-3 px-3 text-center text-[#6B665E] whitespace-nowrap">
+                        <td className="py-3 px-3 text-center text-[#666B7F] whitespace-nowrap">
                           {new Date(record.createdAt).toLocaleDateString()}
                         </td>
 
@@ -1102,7 +1093,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                             <button
                               type="button"
                               onClick={() => setSelectedReturn(record)}
-                              className="p-1.5 rounded-lg text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#666B7F] hover:text-[#11131E] hover:bg-[#FAF9FF] transition-colors cursor-pointer"
                               title="View Details"
                               aria-label="View Details"
                             >
@@ -1119,7 +1110,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
 
             {/* Pagination Footer */}
             {totalPages > 1 && (
-              <div className="p-3 border-t border-[#EEE6DA] flex items-center justify-between text-xs text-[#6B665E]">
+              <div className="p-3 border-t border-[#EAE9F2] flex items-center justify-between text-xs text-[#666B7F]">
                 <span>
                   Showing {Math.min((currentPage - 1) * pageSize + 1, filteredReturns.length)} to{' '}
                   {Math.min(currentPage * pageSize, filteredReturns.length)} of {filteredReturns.length} returns
@@ -1129,18 +1120,18 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
                     type="button"
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="px-2.5 py-1 rounded-lg border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                    className="px-2.5 py-1 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     Previous
                   </button>
-                  <span className="px-2 font-medium text-[#1C1B18]">
+                  <span className="px-2 font-medium text-[#11131E]">
                     {currentPage} / {totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-2.5 py-1 rounded-lg border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                    className="px-2.5 py-1 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     Next
                   </button>

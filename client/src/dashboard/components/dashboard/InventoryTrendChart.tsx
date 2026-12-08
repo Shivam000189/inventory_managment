@@ -119,11 +119,11 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
 
   return (
     <div
-      className={`bg-white rounded-[20px] p-5 sm:p-6 border border-[#EEE6DA] h-full flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all ${className}`.trim()}
+      className={`bg-white rounded-[16px] p-5 sm:p-6 border border-[#EAE9F2] h-full flex flex-col justify-between hover:border-[#CFC4F6] transition-colors ${className}`.trim()}
     >
       {/* Top Header Row */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[15px] font-semibold text-[#1C1B18] tracking-tight">
+        <h3 className="text-[16.5px] font-bold text-[#11131E] tracking-tight">
           Inventory Trend
         </h3>
 
@@ -132,17 +132,17 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
           <button
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EEE6DA] bg-white text-xs font-medium text-[#6B665E] hover:border-[#DDD3C4] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] lg:min-h-[36px] rounded-[10px] border border-[#E2E1EC] bg-white text-[13px] font-medium text-[#181A25] hover:border-[#C7C2DC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]/20"
             aria-expanded={isDropdownOpen}
             aria-haspopup="listbox"
           >
             <span>{timeRange}</span>
-            <ChevronDown size={13} className="text-[#6B665E]" />
+            <ChevronDown size={13} className="text-[#666B7F]" />
           </button>
 
           {isDropdownOpen && (
             <div
-              className="absolute right-0 mt-1.5 w-36 bg-white border border-[#EEE6DA] rounded-xl shadow-lg p-1 z-30 animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 mt-1.5 w-36 bg-white border border-[#EAE9F2] rounded-xl shadow-[0_16px_38px_rgba(17,19,30,0.12)] p-1 z-30 animate-in fade-in zoom-in-95 duration-100"
               role="listbox"
             >
               {(['Last 6 months', 'Last 10 months', 'Last 12 months'] as const).map((r) => (
@@ -155,8 +155,8 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
                   }}
                   className={`w-full text-left px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition-colors ${
                     timeRange === r
-                      ? 'bg-[#FAF6EF] text-[#1C1B18] font-semibold'
-                      : 'text-[#6B665E] hover:bg-[#FAF6EF]'
+                      ? 'bg-[#EAE4FC] text-[#5329D6] font-semibold'
+                      : 'text-[#4E5266] hover:bg-[#FAF9FF]'
                   }`}
                   role="option"
                   aria-selected={timeRange === r}
@@ -170,14 +170,14 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
       </div>
 
       {/* Hero Highlight Card: Total Inventory Value */}
-      <div className="bg-[#F0F5EE] border border-[#DEEAD9] rounded-2xl p-4 sm:p-5 mb-5 transition-all">
-        <div className="text-[11px] font-bold text-[#4B794E] tracking-wider uppercase mb-1.5">
+      <div className="bg-[#F6F4FF] border border-[#EAE4FA] rounded-[14px] p-4 sm:p-5 mb-5 transition-all">
+        <div className="text-xs font-bold text-[#5329D6] tracking-wider uppercase mb-1.5">
           TOTAL INVENTORY VALUE
         </div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#1C1B18] tracking-tight mb-1 tabular-nums">
+        <div className="text-2xl sm:text-3xl font-bold text-[#0F111A] tracking-tight mb-1 tabular-nums">
           {formatINR(activeItem.value)}
         </div>
-        <div className="text-xs text-[#6B665E] font-medium">
+        <div className="text-xs text-[#666B7F] font-medium">
           {activeItem.isCurrentMonth
             ? `Current inventory valuation · ${activeItem.fullMonth}`
             : `Inventory valuation · ${activeItem.fullMonth} ${activeItem.year}`}
@@ -186,7 +186,7 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
 
       {/* Monthly Breakdown Subheader */}
       <div className="mb-3">
-        <h4 className="text-sm font-semibold text-[#1C1B18]">Monthly breakdown</h4>
+        <h4 className="text-[13.5px] font-semibold text-[#11131E]">Monthly breakdown</h4>
       </div>
 
       {/* Monthly Breakdown Cards Grid */}
@@ -205,32 +205,32 @@ export const InventoryTrendChart: React.FC<{ className?: string }> = ({ classNam
                   setSelectedMonth(item.month);
                 }
               }}
-              className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between text-left select-none ${
+              className={`p-3.5 rounded-[12px] border transition-all cursor-pointer flex flex-col justify-between text-left select-none ${
                 item.isCurrentMonth
                   ? isSelected
-                    ? 'bg-[#EAF3E9] border-[#2E8B57] ring-1.5 ring-[#2E8B57] shadow-2xs'
-                    : 'bg-[#EDF5EC]/70 border-[#C4DFC1] hover:border-[#2E8B57]'
+                    ? 'bg-[#F6F4FF] border-[#5329D6] ring-1 ring-[#5329D6]'
+                    : 'bg-[#F6F4FF]/70 border-[#EAE4FA] hover:border-[#CFC4F6]'
                   : isSelected
-                  ? 'bg-white border-[#2E8B57] ring-1.5 ring-[#2E8B57] shadow-2xs'
-                  : 'bg-[#F7F9F6] border-[#E8ECE6] hover:border-[#CAD8C8] hover:bg-[#F2F5F0]'
+                  ? 'bg-white border-[#5329D6] ring-1 ring-[#5329D6]'
+                  : 'bg-[#FAF9FF] border-[#EAE9F2] hover:border-[#CFC4F6] hover:bg-[#F6F4FF]/50'
               }`}
             >
               <div>
-                <span className="text-xs font-semibold text-[#6B665E] block mb-1">
+                <span className="text-xs font-semibold text-[#666B7F] block mb-1">
                   {item.month}
                 </span>
-                <span className="text-[15px] sm:text-base font-bold text-[#1C1B18] tracking-tight block tabular-nums">
+                <span className="text-[15px] sm:text-base font-bold text-[#0F111A] tracking-tight block tabular-nums">
                   {formatINR(item.value)}
                 </span>
               </div>
 
               <div className="mt-2.5">
                 {item.isCurrentMonth ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D3EBD2] text-[#246A28]">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EAE4FC] text-[#5329D6]">
                     Current
                   </span>
                 ) : (
-                  <span className="text-[11px] text-[#9A948A] block">
+                  <span className="text-xs text-[#666B7F] block">
                     Monthly value
                   </span>
                 )}

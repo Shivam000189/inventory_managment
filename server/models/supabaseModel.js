@@ -605,8 +605,16 @@ export class SupabaseQuery {
       query = query.limit(this._limit)
     }
 
+    const executeWithRetry = async (buildQuery) => {
+      let attempt = await buildQuery()
+      if (attempt.error && /fetch failed|ECONNRESET|ETIMEDOUT/i.test(String(attempt.error.message || ''))) {
+        attempt = await buildQuery()
+      }
+      return attempt
+    }
+
     if (this._single && inMemoryFilters.length === 0) {
-      const { data, error } = await query.limit(1).maybeSingle()
+      const { data, error } = await executeWithRetry(() => query.limit(1).maybeSingle())
       if (error) {
         throw new Error(`Failed query on ${this._model._tableName}: ${error.message}`)
       }
@@ -615,7 +623,7 @@ export class SupabaseQuery {
       return this._lean ? docData : new SupabaseDocument(docData, this._model)
     }
 
-    const { data, error } = await query
+    const { data, error } = await executeWithRetry(() => query)
     if (error) {
       throw new Error(`Failed query on ${this._model._tableName}: ${error.message}`)
     }

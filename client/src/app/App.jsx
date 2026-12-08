@@ -17,13 +17,19 @@ import { PlatformLayout } from "../platform/PlatformLayout.tsx";
 import { PlatformRouteGuard } from "../platform/PlatformRouteGuard.tsx";
 import { getAuthenticatedPath, isSuperAdmin } from "../platform/platformPaths.ts";
 
+import LandingPage from "../features/landing/LandingPage";
+
 // Auth & Setup (Lazy)
 const AuthPage = lazy(() => import("../features/auth/AuthPage"));
-const LandingPage = lazy(() => import("../features/landing/LandingPage"));
+const PrivacyPolicyPage = lazy(() => import("../features/landing/PrivacyPolicyPage"));
+const TermsConditionsPage = lazy(() => import("../features/landing/TermsConditionsPage"));
 const PasswordChangePage = lazy(() => import("../platform/PasswordChangePage").then((module) => ({ default: module.PasswordChangePage })));
 const PlatformDashboardPage = lazy(() => import("../platform/PlatformDashboardPage").then((module) => ({ default: module.PlatformDashboardPage })));
 const PlatformBusinessesPage = lazy(() => import("../platform/PlatformBusinessesPage").then((module) => ({ default: module.PlatformBusinessesPage })));
 const PlatformBusinessAdminsPage = lazy(() => import("../platform/PlatformBusinessAdminsPage").then((module) => ({ default: module.PlatformBusinessAdminsPage })));
+const PlatformSubscriptionsPage = lazy(() => import("../platform/PlatformSubscriptionsPage").then((module) => ({ default: module.PlatformSubscriptionsPage })));
+const PlatformFeatureControlPage = lazy(() => import("../platform/PlatformFeatureControlPage").then((module) => ({ default: module.PlatformFeatureControlPage })));
+const PlatformSettingsPage = lazy(() => import("../platform/PlatformSettingsPage").then((module) => ({ default: module.PlatformSettingsPage })));
 const DashboardView = lazy(() => import("../dashboard/DashboardView.tsx"));
 
 function BusinessProvisioningRequired() {
@@ -74,19 +80,12 @@ function MainApp() {
   // 1. While auth is unresolved, display an accessible, lightweight loading state.
   // Protected dashboard content is never rendered until the session check settles.
   if (loading) {
-    if (location.pathname === "/landing" || location.pathname === "/") {
+    if (location.pathname === "/") {
       return (
-        <Suspense fallback={
-          <div className="min-h-screen bg-[#F6EDE1] flex items-center justify-center p-6" role="status" aria-busy="true">
-            <span className="sr-only">Loading landing page…</span>
-            <Spinner size={32} />
-          </div>
-        }>
-          <LandingPage
-            onSignIn={() => navigate("/login")}
-            onSignUp={() => navigate("/login")}
-          />
-        </Suspense>
+        <LandingPage
+          onSignIn={() => navigate("/login")}
+          onSignUp={() => navigate("/login")}
+        />
       );
     }
     return (
@@ -121,15 +120,7 @@ function MainApp() {
     }>
       <Routes>
         {/* Public Landing & Marketing */}
-        <Route
-          path="/landing"
-          element={
-            <LandingPage
-              onSignIn={() => navigate("/login")}
-              onSignUp={() => navigate("/login")}
-            />
-          }
-        />
+        <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route
           path="/pricing"
           element={
@@ -139,6 +130,26 @@ function MainApp() {
             />
           }
         />
+        <Route
+          path="/privacy-policy"
+          element={
+            <PrivacyPolicyPage
+              onSignIn={() => navigate("/login")}
+              onSignUp={() => navigate("/login")}
+            />
+          }
+        />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route
+          path="/terms-and-conditions"
+          element={
+            <TermsConditionsPage
+              onSignIn={() => navigate("/login")}
+              onSignUp={() => navigate("/login")}
+            />
+          }
+        />
+        <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
 
         {/* Public Auth Routes: redirect authenticated visitors to their dashboard */}
         <Route
@@ -256,6 +267,10 @@ function MainApp() {
           <Route path="dashboard" element={<PlatformDashboardPage />} />
           <Route path="businesses" element={<PlatformBusinessesPage />} />
           <Route path="business-admins" element={<PlatformBusinessAdminsPage />} />
+          <Route path="subscriptions" element={<PlatformSubscriptionsPage />} />
+          <Route path="plans" element={<PlatformSubscriptionsPage initialTab="plans" />} />
+          <Route path="feature-control" element={<PlatformFeatureControlPage />} />
+          <Route path="settings" element={<PlatformSettingsPage />} />
           <Route path="*" element={<Navigate to="/super-admin/dashboard" replace />} />
         </Route>
 

@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import {
-  Package,
-  Layers,
-  AlertTriangle,
-  ExternalLink,
-  Search,
-  ChevronDown,
-} from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
+import {
+  Box3DIcon,
+  PaymentCoin3DIcon,
+  Alert3DIcon,
+  Layers3DIcon,
+} from '../components/common/Icons3D';
 import { Badge } from '../components/common/Badge';
 import { ProductIcon } from '../components/common/ProductIcon';
+import { FilterSelect } from '../components/common/FilterSelect';
+import { SearchInput } from '../components/common/SearchInput';
 import { TableSkeleton } from '../../components/ui/Feedback';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../lib/formatters';
@@ -50,101 +50,116 @@ export const InventoryPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
             Stock Ledger
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
             Monitor on-hand units, stock movements, and ledger audit history.
           </p>
         </div>
       </div>
 
-      {/* 4 StatCards in 2x2 Grid on Mobile, 4 columns on Desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
+      {/* 4 StatCards */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<Package size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Layers3DIcon size={24} />}
+          tone="lavender"
           label="Total Units on Hand"
           value={totalUnits.toLocaleString('en-IN')}
-          trend="8% vs last month"
-          isPositive={true}
+          subtext="Across all active SKUs"
         />
         <StatCard
-          icon={<Layers size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Box3DIcon size={24} />}
+          tone="cream"
           label="Total Stock Value"
           value={formatINR(totalValue)}
-          trend="12% growth"
-          isPositive={true}
+          subtext="Cost valuation on hand"
         />
         <StatCard
-          icon={<AlertTriangle size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FDEEE3] text-[#E8772E]"
+          icon={<Alert3DIcon size={24} />}
+          tone="blue"
           label="Low Stock Items"
           value={lowStockItems.length}
-          trend={`${lowStockItems.length} need reorder`}
-          isPositive={false}
+          subtext={`${lowStockItems.length} below threshold`}
           onClick={() => setActiveTab('low_stock')}
         />
         <StatCard
-          icon={<AlertTriangle size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FDECEC] text-[#D64545]"
+          icon={<PaymentCoin3DIcon size={24} />}
+          tone="mint"
           label="Out of Stock"
           value={outOfStockItems.length}
-          trend={outOfStockItems.length === 0 ? 'Optimal' : 'Action needed'}
-          isPositive={outOfStockItems.length === 0}
+          subtext={outOfStockItems.length === 0 ? 'All SKUs available' : 'Immediate restock needed'}
         />
       </div>
 
-      {/* Tabs Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:border-b sm:border-[#EEE6DA]">
-        <div className="grid grid-cols-3 sm:flex sm:items-center sm:gap-6 border-b border-[#EEE6DA] sm:border-b-0 w-full sm:w-auto -mb-px">
+      {/* Segmented Pill Tabs + Right Search Bar (matching port 3000 Stock Ledger) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-0.5 sm:gap-1 bg-[#F6F5FB] p-1 rounded-[11px] border border-[#EAE8F4] overflow-x-auto overflow-y-hidden no-scrollbar w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('levels')}
-            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-0.5 min-[380px]:gap-1 sm:gap-1.5 px-0.5 min-[380px]:px-1.5 sm:px-3.5 py-1.5 rounded-[8px] text-[10px] min-[380px]:text-[11px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
               activeTab === 'levels'
-                ? 'border-[#7FAE82] text-[#1C1B18]'
-                : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
             }`}
           >
-            <span className="hidden min-[480px]:inline">Stock </span>Levels ({products.length})
+            <span>Stock Levels</span>
+            <span className={`text-[10px] min-[380px]:text-[11px] sm:text-[12px] font-semibold ${activeTab === 'levels' ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+              {products.length}
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('movements')}
-            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-0.5 min-[380px]:gap-1 sm:gap-1.5 px-0.5 min-[380px]:px-1.5 sm:px-3.5 py-1.5 rounded-[8px] text-[10px] min-[380px]:text-[11px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
               activeTab === 'movements'
-                ? 'border-[#7FAE82] text-[#1C1B18]'
-                : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
             }`}
           >
-            <span className="hidden min-[480px]:inline">Movements </span>Ledger ({stockMovements.length})
+            <span>Movements</span>
+            <span className={`text-[10px] min-[380px]:text-[11px] sm:text-[12px] font-semibold ${activeTab === 'movements' ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+              {stockMovements.length}
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('low_stock')}
-            className={`pb-2.5 sm:pb-3 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer border-b-2 -mb-px text-center sm:text-left whitespace-nowrap ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-0.5 min-[380px]:gap-1 sm:gap-1.5 px-0.5 min-[380px]:px-1.5 sm:px-3.5 py-1.5 rounded-[8px] text-[10px] min-[380px]:text-[11px] sm:text-[13px] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
               activeTab === 'low_stock'
-                ? 'border-[#E8772E] text-[#E8772E]'
-                : 'border-transparent text-[#6B665E] hover:text-[#1C1B18]'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
             }`}
           >
-            <span className="hidden min-[480px]:inline">Low Stock </span>Alerts ({lowStockItems.length + outOfStockItems.length})
+            <span>Low Stock</span>
+            <span className={`text-[10px] min-[380px]:text-[11px] sm:text-[12px] font-semibold ${activeTab === 'low_stock' ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+              {lowStockItems.length + outOfStockItems.length}
+            </span>
           </button>
         </div>
 
-        {/* Tab Search */}
-        <div className="relative w-full sm:w-56 md:w-64 mb-1 sm:mb-2 shrink-0">
-          <Search size={14} className="absolute left-3 top-2.5 text-[#9A948A]" />
-          <input
-            type="text"
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+          {activeTab === 'movements' && (
+            <FilterSelect
+              value={movementTypeFilter}
+              onChange={setMovementTypeFilter}
+              options={(['All', 'Sale', 'Purchase', 'Stock In', 'Stock Out', 'Adjustment', 'Return'] as const).map((type) => ({
+                value: type,
+                label: type === 'All' ? 'All Movement Types' : `${type} Movements`,
+              }))}
+              ariaLabel="Filter by movement type"
+              className="w-full sm:w-48"
+            />
+          )}
+          <SearchInput
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter list..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs bg-white outline-none focus:border-[#7FAE82]"
+            onChange={setSearchQuery}
+            placeholder="Search SKU, product..."
+            ariaLabel="Filter stock ledger"
+            className="w-full md:w-[240px]"
           />
         </div>
       </div>
@@ -165,61 +180,61 @@ export const InventoryPage: React.FC = () => {
             rows={7}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+          <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs min-w-[760px]">
-                <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 font-medium">Product</th>
-                    <th className="py-3 px-3 font-medium">Category</th>
-                    <th className="py-3 px-3 font-medium text-center">On Hand</th>
-                    <th className="py-3 px-3 font-medium text-center">Reorder Level</th>
-                    <th className="py-3 px-3 font-medium text-center">Stock Level</th>
-                    <th className="py-3 px-3 font-medium text-right">Stock Value</th>
-                    <th className="py-3 px-4 font-medium text-center">Status</th>
+              <table className="w-full text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr className="border-b border-[#EFEFF6] bg-[#FAF9FE] text-[12px] font-semibold text-[#666B7F]">
+                    <th className="py-3 px-4">Product</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4 text-center">On Hand</th>
+                    <th className="py-3 px-4 text-center">Reorder Level</th>
+                    <th className="py-3 px-4 text-center">Stock Level</th>
+                    <th className="py-3 px-4 text-right">Stock Value</th>
+                    <th className="py-3 px-4 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEE6DA]/80">
+                <tbody className="divide-y divide-[#F2F1F8] text-[13.5px] text-[#11131E]">
                   {filteredProducts.map((p) => {
                     const isOut = p.stock === 0;
                     const isLow = p.stock > 0 && p.stock <= p.reorderLevel;
 
                     return (
-                      <tr key={p.id} className="hover:bg-[#FAF6EF]/60 transition-colors">
+                      <tr key={p.id} className="hover:bg-[#FAF9FF] transition-colors">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
-                            <ProductIcon name={p.name} type={p.iconType} />
+                            <ProductIcon category={p.category || 'General'} size="md" />
                             <div>
-                              <div className="font-semibold text-[#1C1B18] text-[13px]">{p.name}</div>
-                              <div className="text-[11px] text-[#9A948A]">SKU: {p.sku}</div>
+                              <div className="font-semibold text-[#11131E] text-[13.5px]">{p.name}</div>
+                              <div className="text-[11.5px] text-[#666B7F]">SKU: {p.sku}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3 text-[#6B665E]">{p.category}</td>
-                        <td className="py-3 px-3 text-center font-bold text-sm text-[#1C1B18] tabular-nums">
-                          {p.stock} <span className="text-xs font-normal text-[#6B665E]">{p.unit}</span>
+                        <td className="py-3 px-4 text-[#4E5266]">{p.category}</td>
+                        <td className="py-3 px-4 text-center font-bold text-[#11131E] tabular-nums">
+                          {p.stock} <span className="text-xs font-normal text-[#666B7F]">{p.unit}</span>
                         </td>
-                        <td className="py-3 px-3 text-center text-[#6B665E] tabular-nums">
+                        <td className="py-3 px-4 text-center text-[#666B7F] tabular-nums">
                           {p.reorderLevel} {p.unit}
                         </td>
-                        <td className="py-3 px-3 text-center">
+                        <td className="py-3 px-4 text-center">
                           <div className="flex flex-col items-center justify-center">
                             <span
-                              className={`font-bold text-sm tabular-nums ${isOut
-                                  ? 'text-[#D64545]'
+                              className={`font-bold tabular-nums ${isOut
+                                  ? 'text-[#C53030]'
                                   : isLow
-                                    ? 'text-[#E8772E]'
-                                    : 'text-[#7FAE82]'
+                                    ? 'text-[#B45309]'
+                                    : 'text-[#15803D]'
                                 }`}
                             >
                               {p.stock} <span className="text-xs font-normal opacity-80">{p.unit}</span>
                             </span>
-                            <span className="text-[10.5px] text-[#9A948A] tabular-nums">
+                            <span className="text-[11px] text-[#666B7F] tabular-nums">
                               Min {p.reorderLevel}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                        <td className="py-3 px-4 text-right font-bold text-[#11131E] tabular-nums">
                           {formatINR(p.stock * p.purchasePrice)}
                         </td>
                         <td className="py-3 px-4 text-center">
@@ -240,42 +255,6 @@ export const InventoryPage: React.FC = () => {
       {/* Tab 2: Movements Immutable Ledger */}
       {activeTab === 'movements' && (
         <div className="space-y-3">
-          {/* Movement Type Filter: Dropdown on Mobile, Pills on Desktop */}
-          {/* Mobile View: Dropdown */}
-          <div className="sm:hidden relative w-full">
-            <select
-              value={movementTypeFilter}
-              onChange={(e) => setMovementTypeFilter(e.target.value)}
-              className="w-full pl-3.5 pr-8 py-2 bg-white text-xs font-semibold border border-[#EEE6DA] rounded-xl text-[#1C1B18] appearance-none outline-none focus:border-[#7FAE82] shadow-2xs cursor-pointer"
-            >
-              {(['All', 'Sale', 'Purchase', 'Stock In', 'Stock Out', 'Adjustment', 'Return'] as const).map((type) => (
-                <option key={type} value={type}>
-                  {type === 'All' ? 'All Movement Types' : `${type} Movements`}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9A948A] pointer-events-none" />
-          </div>
-
-          {/* Desktop View: Pills */}
-          <div className="hidden sm:flex items-center gap-1 bg-white p-1 rounded-xl border border-[#EEE6DA] w-fit">
-            {(['All', 'Sale', 'Purchase', 'Stock In', 'Stock Out', 'Adjustment', 'Return'] as const).map(
-              (type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setMovementTypeFilter(type)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${movementTypeFilter === type
-                      ? 'bg-[#FAF6EF] text-[#1C1B18] border border-[#DDD3C4]'
-                      : 'text-[#6B665E] hover:text-[#1C1B18]'
-                    }`}
-                >
-                  {type}
-                </button>
-              )
-            )}
-          </div>
-
           {isLoadingBackend && stockMovements.length === 0 ? (
             <TableSkeleton
               columns={[
@@ -290,25 +269,25 @@ export const InventoryPage: React.FC = () => {
               rows={6}
             />
           ) : (
-            <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+            <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs min-w-[760px]">
-                  <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4 font-medium">Date & Time</th>
-                      <th className="py-3 px-3 font-medium">Type</th>
-                      <th className="py-3 px-3 font-medium">Product</th>
-                      <th className="py-3 px-3 font-medium text-right">Quantity Delta</th>
-                      <th className="py-3 px-3 font-medium text-right">Balance After</th>
-                      <th className="py-3 px-3 font-medium">Reference</th>
-                      <th className="py-3 px-4 font-medium text-right">Recorded By</th>
+                <table className="w-full text-left border-collapse min-w-[760px]">
+                  <thead>
+                    <tr className="border-b border-[#EAE9F2] bg-[#FAF9FF] text-[11.5px] font-semibold tracking-wide text-[#666B7F]">
+                      <th className="py-3 px-4">Date & Time</th>
+                      <th className="py-3 px-4">Type</th>
+                      <th className="py-3 px-4">Product</th>
+                      <th className="py-3 px-4 text-right">Quantity Delta</th>
+                      <th className="py-3 px-4 text-right">Balance After</th>
+                      <th className="py-3 px-4">Reference</th>
+                      <th className="py-3 px-4 text-right">Recorded By</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEE6DA]/80">
+                  <tbody className="divide-y divide-[#F2F1F8] text-[13.5px] text-[#11131E]">
                     {filteredMovements.map((m) => (
-                      <tr key={m.id} className="hover:bg-[#FAF6EF]/60 transition-colors">
-                        <td className="py-3 px-4 text-[#6B665E] whitespace-nowrap">{m.date}</td>
-                        <td className="py-3 px-3">
+                      <tr key={m.id} className="hover:bg-[#FAF9FF] transition-colors">
+                        <td className="py-3 px-4 text-[#666B7F] whitespace-nowrap">{m.date}</td>
+                        <td className="py-3 px-4">
                           <Badge
                             variant={
                               m.type === 'Sale'
@@ -325,22 +304,22 @@ export const InventoryPage: React.FC = () => {
                             {m.type}
                           </Badge>
                         </td>
-                        <td className="py-3 px-3 font-semibold text-[#1C1B18]">{m.productName}</td>
+                        <td className="py-3 px-3 font-semibold text-[#0B0F1A]">{m.productName}</td>
                         <td
-                          className={`py-3 px-3 text-right font-bold tabular-nums text-sm ${m.qtyDelta > 0 ? 'text-[#2E8B57]' : 'text-[#D64545]'
+                          className={`py-3 px-3 text-right font-bold tabular-nums text-sm ${m.qtyDelta > 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
                             }`}
                         >
                           {m.qtyDelta > 0 ? `+${m.qtyDelta}` : m.qtyDelta}
                         </td>
-                        <td className="py-3 px-3 text-right text-[#1C1B18] font-semibold tabular-nums">
+                        <td className="py-3 px-3 text-right text-[#0B0F1A] font-semibold tabular-nums">
                           {m.balanceAfter}
                         </td>
                         <td className="py-3 px-3">
-                          <span className="font-mono bg-[#FAF6EF] px-2 py-0.5 rounded border border-[#EEE6DA] text-[11px] text-[#1C1B18]">
+                          <span className="font-mono bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E5EAF2] text-[11px] text-[#0B0F1A]">
                             {m.reference}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right text-[#6B665E] font-medium">{m.user}</td>
+                        <td className="py-3 px-4 text-right text-[#4C5564] font-medium">{m.user}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -353,20 +332,20 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 3: Low Stock Alerts */}
       {activeTab === 'low_stock' && (
-        <div className="bg-white rounded-2xl border border-[#EEE6DA] p-5 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white rounded-[16px] border border-[#EAE9F2] p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#1C1B18]">
+              <h3 className="text-[16.5px] font-bold text-[#11131E]">
                 Critical Reorder Requirements
               </h3>
-              <p className="text-xs text-[#6B665E]">
+              <p className="text-[12.5px] text-[#666B7F]">
                 Items currently at or below their designated threshold.
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/purchase-orders')}
-              className="px-4 py-2 rounded-xl bg-[#381e12] text-white text-xs font-semibold hover:bg-[#26140c] transition-colors"
+              className="w-full sm:w-auto px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
             >
               Create Master Purchase Order
             </button>
@@ -376,7 +355,7 @@ export const InventoryPage: React.FC = () => {
             {[...lowStockItems, ...outOfStockItems].map((p) => (
               <div
                 key={p.id}
-                className="p-4 rounded-2xl border border-[#EEE6DA] bg-[#FAF6EF]/50 flex flex-col justify-between"
+                className="p-4 rounded-[15px] border border-[#EAE9F2] bg-[#FAF9FF] flex flex-col justify-between hover:border-[#CFC4F6] transition-colors"
               >
                 <div>
                   <div className="flex items-start justify-between">
@@ -385,23 +364,23 @@ export const InventoryPage: React.FC = () => {
                       {p.stock === 0 ? 'Out of Stock' : `Only ${p.stock} Left`}
                     </Badge>
                   </div>
-                  <h4 className="font-semibold text-sm text-[#1C1B18] mt-2">{p.name}</h4>
-                  <div className="text-xs text-[#6B665E] mt-0.5">
+                  <h4 className="font-semibold text-sm text-[#0B0F1A] mt-2">{p.name}</h4>
+                  <div className="text-xs text-[#4C5564] mt-0.5">
                     SKU: {p.sku} · Reorder Level: {p.reorderLevel} {p.unit}
                   </div>
-                  <div className="text-xs text-[#9A948A] mt-1">
+                  <div className="text-xs text-[#64748B] mt-1">
                     Supplier: {p.supplierName || 'Primary Supplier'}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#EEE6DA] flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#1C1B18] tabular-nums">
+                <div className="mt-4 pt-3 border-t border-[#EAE9F2] flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#11131E] tabular-nums">
                     Cost: {formatINR(p.purchasePrice)}
                   </span>
                   <button
                     type="button"
                     onClick={() => navigate('/purchase-orders')}
-                    className="px-3 py-1 bg-white border border-[#DDD3C4] rounded-lg text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF]"
+                    className="px-3.5 py-1.5 bg-white border border-[#EAE8F3] hover:border-[#C9BFF2] hover:bg-[#FAF9FF] hover:text-[#5329D6] rounded-[10px] text-xs font-semibold text-[#181A25] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
                   >
                     Create PO
                   </button>

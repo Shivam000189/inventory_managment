@@ -97,7 +97,7 @@ export async function updateOrder(businessId, id, payload) {
 }
 
 export async function setStatus(businessId, id, status) {
-  const allowed = ['Draft', 'Pending', 'Approved', 'Ordered', 'Cancelled']
+  const allowed = ['Draft', 'Pending', 'Approved', 'Ordered', 'Partially received', 'Received', 'Cancelled']
   assert(allowed.includes(status), 'Invalid status change.')
   const doc = await PurchaseOrder.findOne(scoped(businessId, { _id: toObjectId(id, 'order id') }))
   if (!doc) throw ApiError.notFound('Purchase order not found.')

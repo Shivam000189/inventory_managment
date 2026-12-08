@@ -1,4 +1,17 @@
 import React from 'react';
+import {
+  Pos3DIcon,
+  Box3DIcon,
+  StockIn3DIcon,
+  PurchaseOrder3DIcon,
+  Customers3DIcon,
+  Suppliers3DIcon,
+  PaymentCoin3DIcon,
+  Returns3DIcon,
+  Layers3DIcon,
+  Clock3DIcon,
+  Prescription3DIcon,
+} from '../common/Icons3D';
 
 export interface QuickActionsRibbonProps {
   isPharmacy?: boolean;
@@ -9,7 +22,7 @@ interface ActionItem {
   id: string;
   label: string;
   path: string;
-  iconSrc: string;
+  icon: React.ReactNode;
 }
 
 export const QuickActionsRibbon: React.FC<QuickActionsRibbonProps> = ({
@@ -18,136 +31,42 @@ export const QuickActionsRibbon: React.FC<QuickActionsRibbonProps> = ({
 }) => {
   const actions: ActionItem[] = isPharmacy
     ? [
-        {
-          id: 'pos',
-          label: 'POS Billing',
-          path: '/pos',
-          iconSrc: '/icons/3d/pos-sale.svg',
-        },
-        {
-          id: 'medicine',
-          label: 'Add Medicine',
-          path: '/products',
-          iconSrc: '/icons/3d/add-product.svg',
-        },
-        {
-          id: 'batches',
-          label: 'Batch Lots',
-          path: '/batches',
-          iconSrc: '/icons/3d/batches.svg',
-        },
-        {
-          id: 'expiry',
-          label: 'Expiry Radar',
-          path: '/expiry',
-          iconSrc: '/icons/3d/expiry.svg',
-        },
-        {
-          id: 'prescriptions',
-          label: 'Doctor Rx',
-          path: '/prescriptions',
-          iconSrc: '/icons/3d/prescription.svg',
-        },
-        {
-          id: 'patients',
-          label: 'Patients',
-          path: '/customers',
-          iconSrc: '/icons/3d/customers.svg',
-        },
-        {
-          id: 'suppliers',
-          label: 'Distributors',
-          path: '/suppliers',
-          iconSrc: '/icons/3d/suppliers.svg',
-        },
-        {
-          id: 'returns',
-          label: 'Returns',
-          path: '/returns',
-          iconSrc: '/icons/3d/returns.svg',
-        },
+        { id: 'pos', label: 'POS Billing', path: '/pos', icon: <Pos3DIcon size={20} /> },
+        { id: 'medicine', label: 'Add Medicine', path: '/products', icon: <Box3DIcon size={20} /> },
+        { id: 'batches', label: 'Batch Lots', path: '/batches', icon: <Layers3DIcon size={20} /> },
+        { id: 'expiry', label: 'Expiry Radar', path: '/expiry', icon: <Clock3DIcon size={20} /> },
+        { id: 'prescriptions', label: 'Doctor Rx', path: '/prescriptions', icon: <Prescription3DIcon size={20} /> },
+        { id: 'patients', label: 'Patients', path: '/customers', icon: <Customers3DIcon size={20} /> },
+        { id: 'suppliers', label: 'Distributors', path: '/suppliers', icon: <Suppliers3DIcon size={20} /> },
+        { id: 'returns', label: 'Returns', path: '/returns', icon: <Returns3DIcon size={20} /> },
       ]
     : [
-        {
-          id: 'pos',
-          label: 'POS Sale',
-          path: '/pos',
-          iconSrc: '/icons/3d/pos-sale.svg',
-        },
-        {
-          id: 'product',
-          label: 'Add Product',
-          path: '/products',
-          iconSrc: '/icons/3d/add-product.svg',
-        },
-        {
-          id: 'stock-in',
-          label: 'Stock In',
-          path: '/stock-in',
-          iconSrc: '/icons/3d/stock-in.svg',
-        },
-        {
-          id: 'purchase-order',
-          label: 'Purchases',
-          path: '/purchase-orders',
-          iconSrc: '/icons/3d/purchase-order.svg',
-        },
-        {
-          id: 'customers',
-          label: 'Customers',
-          path: '/customers',
-          iconSrc: '/icons/3d/customers.svg',
-        },
-        {
-          id: 'suppliers',
-          label: 'Suppliers',
-          path: '/suppliers',
-          iconSrc: '/icons/3d/suppliers.svg',
-        },
-        {
-          id: 'payments',
-          label: 'Payments',
-          path: '/payments',
-          iconSrc: '/icons/3d/payments.svg',
-        },
-        {
-          id: 'returns',
-          label: 'Returns',
-          path: '/returns',
-          iconSrc: '/icons/3d/returns.svg',
-        },
+        { id: 'pos', label: 'POS Sale', path: '/pos', icon: <Pos3DIcon size={20} /> },
+        { id: 'product', label: 'Add Product', path: '/products', icon: <Box3DIcon size={20} /> },
+        { id: 'stock-in', label: 'Stock In', path: '/stock-in', icon: <StockIn3DIcon size={20} /> },
+        { id: 'purchase-order', label: 'Purchases', path: '/purchase-orders', icon: <PurchaseOrder3DIcon size={20} /> },
+        { id: 'customers', label: 'Customers', path: '/customers', icon: <Customers3DIcon size={20} /> },
+        { id: 'suppliers', label: 'Suppliers', path: '/suppliers', icon: <Suppliers3DIcon size={20} /> },
+        { id: 'payments', label: 'Payments', path: '/payments', icon: <PaymentCoin3DIcon size={20} /> },
+        { id: 'returns', label: 'Returns', path: '/returns', icon: <Returns3DIcon size={20} /> },
       ];
 
   return (
-    <div className="w-full bg-[#FAF6EF]/60 p-2 sm:p-2.5 rounded-2xl border border-[#EEE6DA] shadow-2xs">
-      {/* 4 columns in mobile view (4x2 grid for 8 actions), 8 columns on desktop */}
-      <div className="grid grid-cols-4 md:grid-cols-8 gap-2 sm:gap-2.5 w-full">
-        {actions.map((action) => (
-          <button
-            key={action.id}
-            type="button"
-            onClick={() => navigate(action.path)}
-            className="group w-full flex flex-col items-center justify-between py-2 sm:py-2.5 px-1 sm:px-1.5 rounded-xl sm:rounded-2xl bg-white border border-[#EEE6DA] shadow-2xs hover:shadow-md hover:border-[#DDD3C4] transition-all duration-150 cursor-pointer text-center active:scale-95 hover:-translate-y-0.5 focus:outline-none"
-          >
-            {/* Compact 3D Rendered Illustration */}
-            <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 my-0.5">
-              <img
-                src={action.iconSrc}
-                alt={action.label}
-                loading="eager"
-                className="w-full h-full object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.06)] group-hover:scale-110 group-hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] transition-transform duration-150 select-none pointer-events-none"
-              />
-            </div>
-
-            {/* Centered label matching reference styling */}
-            <span className="w-full mt-1 text-[10.5px] sm:text-xs font-semibold text-[#1C1B18] group-hover:text-[#381e12] tracking-tight truncate transition-colors">
-              {action.label}
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <section
+      aria-label="Quick actions"
+      className="flex items-center gap-2 md:flex-wrap overflow-x-auto overflow-y-hidden no-scrollbar pb-1"
+    >
+      {actions.map((action) => (
+        <button
+          key={action.id}
+          type="button"
+          onClick={() => navigate(action.path)}
+          className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-[#EAE8F3] hover:border-[#C9BFF2] hover:bg-[#FAF9FF] rounded-[11px] text-[13px] font-medium text-[#181A25] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
+        >
+          {action.icon}
+          <span>{action.label}</span>
+        </button>
+      ))}
+    </section>
   );
 };
-
-export default QuickActionsRibbon;

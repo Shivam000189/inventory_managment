@@ -328,11 +328,11 @@
   align-items: center;
   gap: var(--space-3);
   padding: 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #EAE9F2;
 }
 
 .ui-skeleton-pulse {
-  background: linear-gradient(90deg, var(--surface-soft) 25%, var(--surface-muted) 50%, var(--surface-soft) 75%);
+  background: linear-gradient(90deg, #F1F0FA 25%, #E4E2F3 50%, #F1F0FA 75%);
   background-size: 200% 100%;
   animation: ui-skeleton-shimmer 1.5s infinite;
   border-radius: var(--radius-xs);

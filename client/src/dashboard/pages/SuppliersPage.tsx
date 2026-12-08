@@ -1,21 +1,26 @@
 import React, { useState } from 'react';
 import {
-  Users,
   Plus,
-  Search,
   Phone,
   Mail,
   Building,
   CreditCard,
   Calendar,
-  MoreVertical,
   X,
   ArrowRight,
   Receipt,
   Package,
+  Eye,
+  Pencil,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
 import { Badge } from '../components/common/Badge';
+import { SearchInput } from '../components/common/SearchInput';
+import {
+  Suppliers3DIcon,
+  PaymentCoin3DIcon,
+  PurchaseOrder3DIcon,
+} from '../components/common/Icons3D';
 import { useApp } from '../context/AppContext';
 import { Supplier } from '../types';
 import { formatINR } from '../lib/formatters';
@@ -24,6 +29,7 @@ export const SuppliersPage: React.FC = () => {
   const { suppliers, addSupplier, updateSupplier, purchaseOrders, products, navigate } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [supplierTab, setSupplierTab] = useState<'all' | 'active' | 'payables' | 'inactive'>('all');
   const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
   const [viewingSupplier, setViewingSupplier] = useState<Supplier | null>(null);
@@ -43,6 +49,8 @@ export const SuppliersPage: React.FC = () => {
   });
 
   const activeCount = suppliers.filter((s) => s.status === 'active').length;
+  const withPayablesCount = suppliers.filter((s) => Number(s.outstandingBalance || 0) > 0).length;
+  const inactiveCount = suppliers.filter((s) => s.status !== 'active').length;
   const totalPayable = suppliers.reduce((acc, s) => acc + s.outstandingBalance, 0);
   const openPOCount = purchaseOrders.filter(
     (p) => p.status === 'Ordered' || p.status === 'Partially received'
@@ -50,11 +58,15 @@ export const SuppliersPage: React.FC = () => {
 
   const filteredSuppliers = suppliers.filter((s) => {
     const q = searchQuery.toLowerCase();
-    return (
+    const matchesSearch =
       s.name.toLowerCase().includes(q) ||
       s.contactPerson.toLowerCase().includes(q) ||
-      s.phone.includes(q)
-    );
+      s.phone.includes(q);
+    if (!matchesSearch) return false;
+    if (supplierTab === 'active') return s.status === 'active';
+    if (supplierTab === 'payables') return Number(s.outstandingBalance || 0) > 0;
+    if (supplierTab === 'inactive') return s.status !== 'active';
+    return true;
   });
 
   const handleOpenAdd = () => {
@@ -107,145 +119,195 @@ export const SuppliersPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
             Suppliers
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Manage vendor relationships, purchase agreements, and payables.
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
+            Manage distributor contacts, GSTIN records, credit terms, and outstanding payables.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 self-start"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-semibold text-white bg-[#5329D6] hover:bg-[#451EB8] rounded-[10px] transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] focus-visible:ring-offset-2"
         >
-          <Plus size={16} />
-          <span>Add supplier</span>
+          <Plus size={16} aria-hidden="true" />
+          <span>Add Supplier</span>
         </button>
       </div>
 
-      {/* StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      {/* 3 StatCards (matching port 3000) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
-          icon={<Users size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Suppliers3DIcon size={24} />}
+          tone="lavender"
           label="Active Suppliers"
           value={activeCount}
-          trend={`${suppliers.length} total vendors`}
-          isPositive={true}
+          subtext={`${suppliers.length} total registered vendors`}
         />
         <StatCard
-          icon={<CreditCard size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FDECEC] text-[#D64545]"
+          icon={<PaymentCoin3DIcon size={24} />}
+          tone="cream"
           label="Outstanding Payable"
           value={formatINR(totalPayable)}
-          trend="Due in Net 30 terms"
-          isPositive={false}
+          subtext="Pending vendor invoice settlements"
         />
         <StatCard
-          icon={<Receipt size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FFF4DC] text-[#D98E0B]"
+          icon={<PurchaseOrder3DIcon size={24} />}
+          tone="blue"
           label="Open Purchase Orders"
           value={openPOCount}
-          trend="Pending delivery"
-          isPositive={true}
+          subtext="Draft, sent & partial shipments"
           onClick={() => navigate('/purchase-orders')}
         />
       </div>
 
-      {/* Search Toolbar */}
-      <div className="bg-white rounded-2xl p-3 border border-[#EEE6DA] flex items-center justify-between shadow-2xs">
-        <div className="relative max-w-md w-full">
-          <Search size={15} className="absolute left-3 top-2.5 text-[#9A948A]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search suppliers by business name, contact person, or phone..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] text-xs focus:border-[#7FAE82] outline-none"
-          />
+      {/* Segmented Pill Tabs + Right Search Bar (matching port 3000) */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="grid grid-cols-2 sm:inline-flex sm:items-center gap-1 p-1 bg-[#F6F5FB] border border-[#EAE8F4] rounded-[11px] w-full xl:w-auto">
+          {(
+            [
+              { id: 'all', label: 'All Suppliers', count: suppliers.length },
+              { id: 'active', label: 'Active', count: activeCount },
+              { id: 'payables', label: 'With Payables', count: withPayablesCount },
+              { id: 'inactive', label: 'On Hold', count: inactiveCount },
+            ] as const
+          ).map((t) => {
+            const isActive = supplierTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSupplierTab(t.id)}
+                className={`px-2.5 sm:px-3.5 py-1.5 text-[12px] sm:text-[13px] rounded-[8px] transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
+                  isActive
+                    ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                    : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
+                }`}
+              >
+                <span>{t.label}</span>
+                <span className={`text-[11px] sm:text-[11.5px] tabular-nums ${isActive ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+                  {t.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
+
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search supplier, contact..."
+          ariaLabel="Search suppliers"
+          className="w-full xl:w-[260px]"
+        />
       </div>
 
       {/* Suppliers Table */}
-      <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+      <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
+        {filteredSuppliers.length === 0 ? (
+          <div className="py-14 px-4 text-center flex flex-col items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mb-3">
+              <Building size={20} aria-hidden="true" />
+            </div>
+            <h3 className="text-[15.5px] font-semibold text-[#11131E]">
+              No Suppliers Found
+            </h3>
+            <p className="text-[13px] text-[#666B7F] mt-1 max-w-md leading-relaxed">
+              {searchQuery || supplierTab !== 'all'
+                ? 'Try adjusting your search query or selected tab.'
+                : 'No suppliers added yet. Click "Add Supplier" to register your first vendor.'}
+            </p>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[760px]">
-            <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-              <tr>
-                <th className="py-3 px-4 font-medium">Supplier</th>
-                <th className="py-3 px-3 font-medium">Contact Person</th>
-                <th className="py-3 px-3 font-medium">Phone & Email</th>
-                <th className="py-3 px-3 font-medium">Terms</th>
-                <th className="py-3 px-3 font-medium text-right">Outstanding Balance</th>
-                <th className="py-3 px-3 font-medium">Last Order</th>
-                <th className="py-3 px-3 font-medium text-center">Status</th>
-                <th className="py-3 px-4 font-medium text-right">Actions</th>
+          <table className="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                <th className="py-3 px-4">Supplier Business</th>
+                <th className="py-3 px-4">Contact & Phone</th>
+                <th className="py-3 px-4">Terms</th>
+                <th className="py-3 px-4 text-right">Payable</th>
+                <th className="py-3 px-4">Last Order</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEE6DA]/80">
+            <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
               {filteredSuppliers.map((s) => (
                 <tr
                   key={s.id}
                   onClick={() => setViewingSupplier(s)}
-                  className="hover:bg-[#FAF6EF]/60 transition-colors cursor-pointer group"
+                  className="hover:bg-[#FAF9FF] transition-colors cursor-pointer"
                 >
-                  <td className="py-3 px-4 whitespace-nowrap">
-                    <div className="flex items-center gap-3 min-w-[160px]">
-                      <div className="w-8 h-8 rounded-xl bg-[#FAF6EF] text-[#6B665E] border border-[#EEE6DA] flex items-center justify-center font-bold text-xs uppercase shrink-0 aspect-square shadow-2xs">
-                        {s.name.slice(0, 2)}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-[#1C1B18] text-[13px] group-hover:text-[#6C9C70]">
-                          {s.name}
-                        </div>
-                        <div className="text-[11px] text-[#9A948A]">GST: {s.gstin || 'N/A'}</div>
-                      </div>
-                    </div>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-semibold text-[#11131E]">{s.name}</p>
+                    <p className="text-[12px] text-[#666B7F] tabular-nums">
+                      {s.address ? `${s.address} · ` : ''}GSTIN: {s.gstin || 'N/A'}
+                    </p>
                   </td>
-                  <td className="py-3 px-3 font-medium text-[#1C1B18]">{s.contactPerson}</td>
-                  <td className="py-3 px-3 text-[#6B665E]">
-                    <div>{s.phone}</div>
-                    <div className="text-[11px] text-[#9A948A]">{s.email}</div>
+                  <td className="py-3.5 px-4">
+                    <p className="font-medium text-[#11131E]">{s.contactPerson}</p>
+                    <p className="text-[12px] text-[#666B7F] tabular-nums">
+                      {s.phone}{s.email ? ` · ${s.email}` : ''}
+                    </p>
                   </td>
-                  <td className="py-3 px-3">
-                    <span className="bg-[#FAF6EF] px-2 py-0.5 rounded border border-[#EEE6DA] text-[11px] font-medium text-[#1C1B18]">
-                      {s.paymentTerms}
-                    </span>
+                  <td className="py-3.5 px-4 text-[#4E5266] whitespace-nowrap">
+                    {s.paymentTerms}
                   </td>
-                  <td className="py-3 px-3 text-right font-bold text-[#1C1B18] tabular-nums">
+                  <td className="py-3.5 px-4 text-right font-bold tabular-nums">
                     {s.outstandingBalance > 0 ? (
-                      <span className="text-[#D64545]">{formatINR(s.outstandingBalance)}</span>
+                      <span className="text-[#11131E]">{formatINR(s.outstandingBalance)}</span>
                     ) : (
-                      <span className="text-[#2E8B57]">₹ 0</span>
+                      <span className="text-[#15803D]">₹ 0</span>
                     )}
                   </td>
-                  <td className="py-3 px-3 text-[#6B665E]">{s.lastOrderDate}</td>
-                  <td className="py-3 px-3 text-center">
-                    <Badge variant={s.status === 'active' ? 'success' : 'neutral'}>
-                      {s.status === 'active' ? 'Active' : 'Inactive'}
-                    </Badge>
+                  <td className="py-3.5 px-4 text-[#666B7F] tabular-nums whitespace-nowrap">{s.lastOrderDate}</td>
+                  <td className="py-3.5 px-4">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-[7px] text-[12px] font-semibold whitespace-nowrap ${
+                        s.status === 'active'
+                          ? 'text-[#15803D] bg-[#E8F8EE]'
+                          : 'text-[#666B7F] bg-[#F3F2F8]'
+                      }`}
+                    >
+                      {s.status === 'active' ? 'Active' : 'On Hold'}
+                    </span>
                   </td>
                   <td
-                    className="py-3 px-4 text-right"
+                    className="py-3.5 px-4 text-right"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(s)}
-                      className="px-2.5 py-1 rounded-lg border border-[#EEE6DA] text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] cursor-pointer"
-                    >
-                      Edit
-                    </button>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setViewingSupplier(s)}
+                        title="View Supplier Details"
+                        aria-label={`View ${s.name}`}
+                        className="p-1.5 rounded-lg text-[#5329D6] hover:bg-[#F3F0FF] transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(s)}
+                        title="Edit Supplier"
+                        aria-label={`Edit ${s.name}`}
+                        className="p-1.5 rounded-lg text-[#4E5266] hover:bg-[#F3F2F8] transition-colors cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       {/* Add / Edit Drawer */}
@@ -256,20 +318,20 @@ export const SuppliersPage: React.FC = () => {
             onClick={() => setIsAddDrawerOpen(false)}
           />
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-lg bg-white border-l border-[#EEE6DA] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200">
-              <div className="p-5 border-b border-[#EEE6DA] flex items-center justify-between">
+            <div className="w-screen max-w-lg bg-white border-l border-[#EAE9F2] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200">
+              <div className="p-5 border-b border-[#EAE9F2] flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-semibold text-[#1C1B18]">
+                  <h3 className="text-base font-semibold text-[#11131E]">
                     {editingSupplier ? 'Edit Supplier' : 'Add New Supplier'}
                   </h3>
-                  <p className="text-xs text-[#6B665E]">
+                  <p className="text-xs text-[#666B7F]">
                     Save vendor profile and credit terms.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddDrawerOpen(false)}
-                  className="p-1.5 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF]"
+                  className="p-1.5 rounded-lg text-[#666B7F] hover:bg-[#FAF9FF]"
                 >
                   <X size={18} />
                 </button>
@@ -277,7 +339,7 @@ export const SuppliersPage: React.FC = () => {
 
               <form id="supplier-form" onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Company / Vendor Name *
                   </label>
                   <input
@@ -286,13 +348,13 @@ export const SuppliersPage: React.FC = () => {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Apex Garments Pvt Ltd"
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs focus:border-[#7FAE82] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs focus:border-[#5329D6] outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Contact Person *
                     </label>
                     <input
@@ -301,11 +363,11 @@ export const SuppliersPage: React.FC = () => {
                       value={formData.contactPerson}
                       onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                       placeholder="e.g. Harish Mehta"
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs outline-none focus:border-[#5329D6]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Phone Number *
                     </label>
                     <input
@@ -314,14 +376,14 @@ export const SuppliersPage: React.FC = () => {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98201 54321"
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs outline-none focus:border-[#5329D6]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Email Address
                     </label>
                     <input
@@ -329,11 +391,11 @@ export const SuppliersPage: React.FC = () => {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="orders@vendor.com"
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       GSTIN / Tax ID
                     </label>
                     <input
@@ -341,20 +403,20 @@ export const SuppliersPage: React.FC = () => {
                       value={formData.gstin}
                       onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
                       placeholder="27AAACA1234A1Z1"
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Payment Terms
                     </label>
                     <select
                       value={formData.paymentTerms}
                       onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs bg-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs bg-white outline-none"
                     >
                       <option value="COD">Cash On Delivery (COD)</option>
                       <option value="Net 15">Net 15 Days</option>
@@ -363,13 +425,13 @@ export const SuppliersPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                    <label className="block text-xs font-semibold text-[#11131E] mb-1">
                       Status
                     </label>
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs bg-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs bg-white outline-none"
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -378,7 +440,7 @@ export const SuppliersPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label className="block text-xs font-semibold text-[#11131E] mb-1">
                     Warehouse / Office Address
                   </label>
                   <textarea
@@ -386,23 +448,23 @@ export const SuppliersPage: React.FC = () => {
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="Plot / Street / City / State"
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none resize-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#EAE9F2] text-xs outline-none resize-none"
                   />
                 </div>
               </form>
 
-              <div className="p-4 bg-[#FAF6EF] border-t border-[#EEE6DA] flex items-center justify-end gap-3">
+              <div className="p-4 bg-[#FAF9FF] border-t border-[#EAE9F2] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsAddDrawerOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6B665E]"
+                  className="px-4 py-2 text-xs font-semibold text-[#666B7F]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   form="supplier-form"
-                  className="px-5 py-2 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#5329D6] hover:bg-[#451EB8] text-white text-xs font-semibold cursor-pointer"
                 >
                   {editingSupplier ? 'Update Supplier' : 'Save Supplier'}
                 </button>
@@ -420,16 +482,16 @@ export const SuppliersPage: React.FC = () => {
             onClick={() => setViewingSupplier(null)}
           />
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-xl bg-white border-l border-[#EEE6DA] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200">
-              <div className="p-5 border-b border-[#EEE6DA]">
+            <div className="w-screen max-w-xl bg-white border-l border-[#EAE9F2] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-200">
+              <div className="p-5 border-b border-[#EAE9F2]">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-[#FAF6EF] text-[#6B665E] border border-[#EEE6DA] flex items-center justify-center font-bold text-sm">
+                    <div className="w-10 h-10 rounded-2xl bg-[#FAF9FF] text-[#666B7F] border border-[#EAE9F2] flex items-center justify-center font-bold text-sm">
                       {viewingSupplier.name.slice(0, 2)}
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-[#1C1B18]">{viewingSupplier.name}</h3>
-                      <div className="text-xs text-[#6B665E]">
+                      <h3 className="text-base font-bold text-[#11131E]">{viewingSupplier.name}</h3>
+                      <div className="text-xs text-[#666B7F]">
                         Contact: {viewingSupplier.contactPerson} · {viewingSupplier.phone}
                       </div>
                     </div>
@@ -437,36 +499,36 @@ export const SuppliersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setViewingSupplier(null)}
-                    className="p-1 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF]"
+                    className="p-1 rounded-lg text-[#666B7F] hover:bg-[#FAF9FF]"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 mt-4">
-                  <div className="p-3 rounded-xl bg-[#FAF6EF] border border-[#EEE6DA]">
-                    <div className="text-[11px] text-[#6B665E]">Outstanding Payable</div>
+                  <div className="p-3 rounded-xl bg-[#FAF9FF] border border-[#EAE9F2]">
+                    <div className="text-[11px] text-[#666B7F]">Outstanding Payable</div>
                     <div className="text-lg font-bold text-[#D64545] tabular-nums mt-0.5">
                       {formatINR(viewingSupplier.outstandingBalance)}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#FAF6EF] border border-[#EEE6DA]">
-                    <div className="text-[11px] text-[#6B665E]">Payment Terms</div>
-                    <div className="text-base font-bold text-[#1C1B18] mt-0.5">
+                  <div className="p-3 rounded-xl bg-[#FAF9FF] border border-[#EAE9F2]">
+                    <div className="text-[11px] text-[#666B7F]">Payment Terms</div>
+                    <div className="text-base font-bold text-[#11131E] mt-0.5">
                       {viewingSupplier.paymentTerms}
                     </div>
                   </div>
                 </div>
 
                 {/* Sub-tabs */}
-                <div className="flex gap-4 border-b border-[#EEE6DA] mt-4 pt-1">
+                <div className="flex gap-4 border-b border-[#EAE9F2] mt-4 pt-1">
                   <button
                     type="button"
                     onClick={() => setDetailTab('pos')}
                     className={`pb-2 text-xs font-semibold border-b-2 -mb-px ${
                       detailTab === 'pos'
-                        ? 'border-[#7FAE82] text-[#1C1B18]'
-                        : 'border-transparent text-[#6B665E]'
+                        ? 'border-[#5329D6] text-[#11131E]'
+                        : 'border-transparent text-[#666B7F]'
                     }`}
                   >
                     Purchase Orders
@@ -476,8 +538,8 @@ export const SuppliersPage: React.FC = () => {
                     onClick={() => setDetailTab('products')}
                     className={`pb-2 text-xs font-semibold border-b-2 -mb-px ${
                       detailTab === 'products'
-                        ? 'border-[#7FAE82] text-[#1C1B18]'
-                        : 'border-transparent text-[#6B665E]'
+                        ? 'border-[#5329D6] text-[#11131E]'
+                        : 'border-transparent text-[#666B7F]'
                     }`}
                   >
                     Catalog Products
@@ -493,16 +555,16 @@ export const SuppliersPage: React.FC = () => {
                       .map((po) => (
                         <div
                           key={po.id}
-                          className="p-3.5 rounded-xl border border-[#EEE6DA] bg-[#FAF6EF]/40 flex items-center justify-between"
+                          className="p-3.5 rounded-xl border border-[#EAE9F2] bg-[#FAF9FF]/40 flex items-center justify-between"
                         >
                           <div>
-                            <div className="font-semibold text-xs text-[#1C1B18]">{po.poNumber}</div>
-                            <div className="text-[11px] text-[#6B665E]">
+                            <div className="font-semibold text-xs text-[#11131E]">{po.poNumber}</div>
+                            <div className="text-[11px] text-[#666B7F]">
                               Order Date: {po.orderDate} · {po.items.length} items
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-xs text-[#1C1B18] tabular-nums">
+                            <div className="font-bold text-xs text-[#11131E] tabular-nums">
                               {formatINR(po.total)}
                             </div>
                             <Badge variant={po.status === 'Received' ? 'success' : 'warning'}>
@@ -519,17 +581,17 @@ export const SuppliersPage: React.FC = () => {
                       .map((prod) => (
                         <div
                           key={prod.id}
-                          className="p-3 rounded-xl border border-[#EEE6DA] flex items-center justify-between text-xs"
+                          className="p-3 rounded-xl border border-[#EAE9F2] flex items-center justify-between text-xs"
                         >
                           <div>
-                            <div className="font-semibold text-[#1C1B18]">{prod.name}</div>
+                            <div className="font-semibold text-[#11131E]">{prod.name}</div>
                             <div className="text-[#9A948A]">SKU: {prod.sku}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-[#1C1B18] tabular-nums">
+                            <div className="font-bold text-[#11131E] tabular-nums">
                               Cost: {formatINR(prod.purchasePrice)}
                             </div>
-                            <span className="text-[#6B665E]">Stock: {prod.stock}</span>
+                            <span className="text-[#666B7F]">Stock: {prod.stock}</span>
                           </div>
                         </div>
                       ))}
@@ -537,21 +599,21 @@ export const SuppliersPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="p-4 bg-[#FAF6EF] border-t border-[#EEE6DA] flex items-center justify-between">
+              <div className="p-4 bg-[#FAF9FF] border-t border-[#EAE9F2] flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => {
                     setViewingSupplier(null);
                     navigate('/purchase-orders');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#381e12] text-white text-xs font-semibold hover:bg-[#26140c]"
+                  className="px-4 py-2 rounded-xl bg-[#5329D6] text-white text-xs font-semibold hover:bg-[#451EB8]"
                 >
                   Create Purchase Order
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewingSupplier(null)}
-                  className="text-xs text-[#6B665E] hover:text-[#1C1B18]"
+                  className="text-xs text-[#666B7F] hover:text-[#11131E]"
                 >
                   Close
                 </button>

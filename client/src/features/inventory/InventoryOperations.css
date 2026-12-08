@@ -843,7 +843,7 @@
 }
 
 .ledger-kpi-card.is-active {
-  border-color: var(--ink, #2a1f16);
+  border-color: var(--ink, #11131E);
   box-shadow: 0 4px 16px -2px rgba(91, 55, 31, 0.12);
 }
 
@@ -949,7 +949,7 @@
   font-family: 'Manrope', var(--font-sans), sans-serif;
   font-size: 24px;
   font-weight: 800;
-  color: #2a1f16;
+  color: #11131E;
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
@@ -958,7 +958,7 @@
 }
 
 [data-theme="dark"] .ledger-kpi-val {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 /* Micro trend pills */
@@ -1017,7 +1017,7 @@
 
 [data-theme="dark"] .ledger-sku-pill {
   background: rgba(246, 237, 225, 0.08);
-  color: #f6ede1;
+  color: #F7F7FC;
   border-color: rgba(246, 237, 225, 0.15);
 }
 
@@ -1366,13 +1366,13 @@
 
 .product-name {
   font-weight: 700;
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
   font-size: 13.5px;
   letter-spacing: -0.1px;
 }
 
 [data-theme="dark"] .product-name {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 .product-meta {
@@ -1434,12 +1434,12 @@
 
 .product-price-cell strong {
   font-weight: 800;
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
   font-size: 13.5px;
 }
 
 [data-theme="dark"] .product-price-cell strong {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 /* Quick Operations Button Group in Ledger */
@@ -1549,12 +1549,12 @@
 
 .live-context-name {
   font-size: 14px;
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
   font-weight: 700;
 }
 
 [data-theme="dark"] .live-context-name {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 .live-context-meta {
@@ -1567,11 +1567,11 @@
 }
 
 .live-context-meta strong {
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
 }
 
 [data-theme="dark"] .live-context-meta strong {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 .live-context-stock {
@@ -1667,11 +1667,11 @@
   margin: 0;
   font-size: 14.5px;
   font-weight: 700;
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
 }
 
 [data-theme="dark"] .recent-log-title {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 .recent-log-badge {
@@ -1725,14 +1725,14 @@
 .recent-log-prod {
   font-size: 13px;
   font-weight: 700;
-  color: var(--ink, #2a1f16);
+  color: var(--ink, #11131E);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .recent-log-prod {
-  color: #f6ede1;
+  color: #F7F7FC;
 }
 
 .recent-log-sub {

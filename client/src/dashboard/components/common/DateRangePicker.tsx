@@ -48,32 +48,39 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#381e12] hover:bg-[#26140c] text-[13px] font-medium text-white transition-colors cursor-pointer shadow-2xs"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] lg:min-h-[38px] rounded-[10px] bg-white border border-[#E2E1EC] hover:border-[#C7C2DC] hover:bg-[#F8F7FC] text-[13px] font-medium text-[#181A25] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]/20 focus-visible:border-[#5329D6]"
       >
-        <Calendar size={14} className="text-white" />
+        <Calendar size={14} className="text-[#4B4F63]" aria-hidden="true" />
         <span>{value}</span>
-        <ChevronDown size={14} className="text-white" />
+        <ChevronDown size={14} className="text-[#666B7F]" aria-hidden="true" />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white border border-[#EEE6DA] rounded-2xl shadow-lg p-1.5 z-40">
+        <div
+          role="listbox"
+          className="absolute right-0 mt-2 w-56 bg-white border border-[#EAE9F2] rounded-[14px] shadow-lg p-1.5 z-40"
+        >
           {options.map((opt) => (
             <button
               key={opt}
               type="button"
+              role="option"
+              aria-selected={value === opt}
               onClick={() => {
                 onChange(opt);
                 setIsOpen(false);
               }}
-              className={`w-full text-left px-3 py-2 text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-between ${
+              className={`w-full text-left px-3 py-2 text-xs rounded-[10px] transition-colors cursor-pointer flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]/20 ${
                 value === opt
-                  ? 'bg-[#FAF6EF] text-[#1C1B18] font-semibold'
-                  : 'text-[#6B665E] hover:bg-[#FAF6EF] hover:text-[#1C1B18]'
+                  ? 'bg-[#F3F0FF] text-[#5329D6] font-semibold'
+                  : 'text-[#4E5266] hover:bg-[#FAF9FE] hover:text-[#11131E]'
               }`}
             >
               <span>{opt}</span>
               {value === opt && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7FAE82]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5329D6]" aria-hidden="true" />
               )}
             </button>
           ))}

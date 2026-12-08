@@ -328,7 +328,9 @@ export async function checkout(businessId, payload, actor, permissions = []) {
       idempotencyKey, requestFingerprint: fingerprint,
     }], { session })
 
-    for (const item of items) {
+    // Lock products in ascending productId order to prevent deadlocks
+    const sortedItems = [...items].sort((a, b) => String(a.productId).localeCompare(String(b.productId)))
+    for (const item of sortedItems) {
       await applyStockChange(
         {
           businessId,

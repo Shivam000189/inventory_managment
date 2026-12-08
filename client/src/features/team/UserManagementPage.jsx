@@ -27,6 +27,12 @@ import {
   Filter,
 } from 'lucide-react'
 import { StatCard } from '../../dashboard/components/common/StatCard.tsx'
+import {
+  Sliders3DIcon,
+  Customers3DIcon,
+  Audit3DIcon,
+  Check3DIcon,
+} from '../../dashboard/components/common/Icons3D.tsx'
 import { Badge } from '../../dashboard/components/common/Badge.tsx'
 import { TableSkeleton } from '../../components/ui/Feedback.tsx'
 import { userApi } from '../../api/userApi.js'
@@ -106,7 +112,7 @@ const PERMISSION_GROUPS = [
     name: 'Point of Sale (POS) & Billing',
     description: 'Checkout billing, price overrides, registers, and cashier shifts',
     icon: ShoppingBag,
-    iconTone: 'bg-[#FAF6EF] text-[#E8772E]',
+    iconTone: 'bg-[#FAF9FE] text-[#E8772E]',
     permissions: ['process_pos_sale', 'override_pos_price', 'manage_cashier_shift'],
   },
   {
@@ -347,18 +353,18 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-12" aria-labelledby="roles-title">
-      {/* Page Header matching Products / Dashboard */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Page Header (matching Port 3000 Roles & Permissions) */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 id="roles-title" className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-            Roles & Permissions
+          <h1 id="roles-title" className="text-[24px] sm:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            Roles &amp; Permissions
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Configure employee roles, define module privileges, and enforce operational security policies.
+          <p className="text-[13.5px] text-[#666B7F] mt-1">
+            Configure role-based access control (RBAC) across inventory, purchasing, POS billing, and finance
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 py-0.5">
+        <div className="flex items-center gap-2.5 py-0.5 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -366,10 +372,10 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
               setCurrentTab('roles')
               setMessage(null)
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#7FAE82] hover:bg-[#6C9C70] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus size={16} strokeWidth={2.5} />
-            <span>Create New Role</span>
+            <span>Create Role</span>
           </button>
         </div>
       </div>
@@ -377,10 +383,10 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
       {/* Alert banner if any */}
       {message && (
         <div
-          className={`p-3.5 rounded-xl text-xs font-medium border flex items-center justify-between gap-3 ${
+          className={`p-3.5 rounded-[12px] text-xs font-medium border flex items-center justify-between gap-3 ${
             message.type === 'error'
-              ? 'bg-[#FDECEC] text-[#D64545] border-[#F9C2C2]'
-              : 'bg-[#E8F5EC] text-[#2E8B57] border-[#CDEBD5]'
+              ? 'bg-[#FDECEC] text-[#C53030] border-[#F9C2C2]'
+              : 'bg-[#E8F8EE] text-[#15803D] border-[#C6EED3]'
           }`}
           role={message.type === 'error' ? 'alert' : 'status'}
         >
@@ -396,81 +402,77 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
       )}
 
       {/* 4 Dashboard-grade StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<Shield size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Sliders3DIcon size={24} />}
+          tone="lavender"
           label="Configured Roles"
           value={roles.length}
-          trend={`${rolesInUse} roles in active use`}
-          isPositive={true}
+          subtext={`${rolesInUse} roles in active use`}
           onClick={() => setCurrentTab('roles')}
-          className={currentTab === 'roles' ? 'ring-2 ring-[#7FAE82]' : ''}
+          className={currentTab === 'roles' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<Users size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#EBF2FA] text-[#2563EB]"
+          icon={<Customers3DIcon size={24} />}
+          tone="blue"
           label="Team Directory"
           value={users.length}
-          trend={`${activeUsers} active members`}
-          isPositive={true}
+          subtext={`${activeUsers} active members`}
           onClick={() => setCurrentTab('roles')}
         />
         <StatCard
-          icon={<KeyRound size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FFF4DC] text-[#D98E0B]"
+          icon={<Audit3DIcon size={24} />}
+          tone="cream"
           label="Security Privileges"
           value={PERMISSION_CATALOG.length}
-          trend="7 module groups"
-          isPositive={true}
+          subtext="7 module groups"
           onClick={() => setCurrentTab('matrix')}
-          className={currentTab === 'matrix' ? 'ring-2 ring-[#7FAE82]' : ''}
+          className={currentTab === 'matrix' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<Lock size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FAF6EF] text-[#6B665E]"
+          icon={<Check3DIcon size={24} />}
+          tone="mint"
           label="Active Selection"
           value={selectedRoleId === '__new__' ? 'New Role' : activeRole?.name || 'Staff'}
-          trend={
+          subtext={
             selectedRoleId === '__new__'
               ? 'Drafting new role'
               : `${rolePermissions.length} / ${PERMISSION_CATALOG.length} permissions`
           }
-          isPositive={rolePermissions.length > 0}
         />
       </div>
 
       {/* View Switcher Bar */}
-      <div className="bg-white rounded-2xl p-2.5 border border-[#EEE6DA] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-1.5 bg-[#FAF6EF] p-1 rounded-xl border border-[#EEE6DA] w-full sm:w-auto">
+      <div className="bg-white rounded-[16px] p-2.5 border border-[#EAE9F2] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-2 lg:inline-flex items-center gap-1 bg-[#F6F5FB] p-1 rounded-[11px] border border-[#EAE8F4] w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setCurrentTab('roles')}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`px-2 sm:px-4 py-1.5 text-[11.5px] sm:text-[13px] rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
               currentTab === 'roles'
-                ? 'bg-white text-[#1C1B18] shadow-2xs border border-[#EEE6DA]'
-                : 'text-[#6B665E] hover:text-[#1C1B18]'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
             }`}
           >
-            <Shield size={14} />
-            <span>Role Configuration & Editor</span>
+            <Shield size={13} className="shrink-0" />
+            <span>Role Editor</span>
           </button>
           <button
             type="button"
             onClick={() => setCurrentTab('matrix')}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`px-2 sm:px-4 py-1.5 text-[11.5px] sm:text-[13px] rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
               currentTab === 'matrix'
-                ? 'bg-white text-[#1C1B18] shadow-2xs border border-[#EEE6DA]'
-                : 'text-[#6B665E] hover:text-[#1C1B18]'
+                ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
             }`}
           >
-            <Sliders size={14} />
+            <Sliders size={13} className="shrink-0" />
             <span>Permissions Matrix</span>
           </button>
         </div>
 
-        <div className="text-xs text-[#6B665E] px-2 flex items-center gap-2">
-          <Info size={14} className="text-[#7FAE82] shrink-0" />
+        <div className="text-xs text-[#666B7F] px-2 flex items-center gap-2">
+          <Info size={14} className="text-[#5329D6] shrink-0" />
           <span>Privilege updates propagate immediately across all active staff sessions.</span>
         </div>
       </div>
@@ -481,23 +483,24 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: ROLES SELECTOR LIST (4 COLS) */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white rounded-2xl border border-[#EEE6DA] p-4 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl border border-[#EAE9F2] p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#1C1B18]">Available Roles</h3>
-                <span className="text-xs font-bold text-[#6B665E] bg-[#FAF6EF] px-2 py-0.5 rounded-lg border border-[#EEE6DA]">
+                <h3 className="text-sm font-semibold text-[#11131E]">Available Roles</h3>
+                <span className="text-xs font-bold text-[#666B7F] bg-[#FAF9FE] px-2 py-0.5 rounded-lg border border-[#EAE9F2]">
                   {roles.length}
                 </span>
               </div>
 
               {/* Role Search */}
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-2.5 text-[#9A948A]" />
+                <Search size={14} className="absolute left-3 top-2.5 text-[#858AA0]" />
                 <input
                   type="text"
                   value={roleSearch}
                   onChange={(e) => setRoleSearch(e.target.value)}
                   placeholder="Filter roles…"
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#EEE6DA] bg-white outline-none focus:border-[#7FAE82] text-[#1C1B18] placeholder:text-[#A39E93]"
+                  aria-label="Filter roles"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-[#EAE9F2] bg-white outline-none focus:border-[#5329D6] text-[#11131E] placeholder:text-[#A39E93]"
                 />
               </div>
 
@@ -527,15 +530,15 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                       }}
                       className={`p-3.5 rounded-xl border transition-all cursor-pointer text-left relative ${
                         isActive
-                          ? 'border-[#7FAE82] bg-[#FAF6EF]/60 shadow-xs ring-1 ring-[#7FAE82]'
-                          : 'border-[#EEE6DA] bg-white hover:border-[#DDD3C4] hover:bg-[#FAF6EF]/30'
+                          ? 'border-[#5329D6] bg-[#FAF9FE]/60 shadow-xs ring-1 ring-[#5329D6]'
+                          : 'border-[#EAE9F2] bg-white hover:border-[#E2E1EC] hover:bg-[#FAF9FE]/30'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="font-semibold text-xs text-[#1C1B18] flex items-center gap-1.5">
+                        <div className="font-semibold text-xs text-[#11131E] flex items-center gap-1.5">
                           <span>{role.name}</span>
                           {isActive && (
-                            <span className="w-2 h-2 rounded-full bg-[#7FAE82] shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[#5329D6] shrink-0" />
                           )}
                         </div>
                         <Badge variant={scope.variant} size="sm">
@@ -543,12 +546,12 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                         </Badge>
                       </div>
 
-                      <p className="text-[11px] text-[#6B665E] mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-[#666B7F] mt-1 line-clamp-2 leading-relaxed">
                         {role.description || 'No operational description set for this role.'}
                       </p>
 
-                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-[#EEE6DA]/60 text-[11px] text-[#6B665E]">
-                        <span className="font-medium text-[#1C1B18] bg-white px-2 py-0.5 rounded-md border border-[#EEE6DA]">
+                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-[#EAE9F2]/60 text-[11px] text-[#666B7F]">
+                        <span className="font-medium text-[#11131E] bg-white px-2 py-0.5 rounded-md border border-[#EAE9F2]">
                           {count} / {PERMISSION_CATALOG.length} perms
                         </span>
                         <span>•</span>
@@ -559,7 +562,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                 })}
 
                 {filteredRoles.length === 0 && (
-                  <div className="p-6 text-center text-xs text-[#6B665E]">
+                  <div className="p-6 text-center text-xs text-[#666B7F]">
                     No roles matched "{roleSearch}".
                   </div>
                 )}
@@ -574,8 +577,8 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                 }}
                 className={`w-full py-2.5 px-3 rounded-xl border border-dashed text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   selectedRoleId === '__new__'
-                    ? 'border-[#7FAE82] bg-[#FAF6EF] text-[#2E8B57]'
-                    : 'border-[#EEE6DA] text-[#6B665E] hover:border-[#7FAE82] hover:text-[#1C1B18]'
+                    ? 'border-[#5329D6] bg-[#FAF9FE] text-[#2E8B57]'
+                    : 'border-[#EAE9F2] text-[#666B7F] hover:border-[#5329D6] hover:text-[#11131E]'
                 }`}
               >
                 <Plus size={15} />
@@ -586,18 +589,18 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
 
           {/* RIGHT: COMPREHENSIVE ROLE EDITOR & PERMISSIONS SELECTOR (8 COLS) */}
           <div className="lg:col-span-8">
-            <form onSubmit={handleSaveRole} className="bg-white rounded-2xl border border-[#EEE6DA] p-5 sm:p-6 shadow-2xs space-y-6">
+            <form onSubmit={handleSaveRole} className="bg-white rounded-2xl border border-[#EAE9F2] p-5 sm:p-6 shadow-2xs space-y-6">
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EEE6DA]/70">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EAE9F2]/70">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#E6F1E6] text-[#2E8B57] flex items-center justify-center shrink-0">
                     <Shield size={20} strokeWidth={2} />
                   </div>
                   <div>
-                    <h2 className="text-base font-semibold text-[#1C1B18]">
+                    <h2 className="text-base font-semibold text-[#11131E]">
                       {selectedRoleId === '__new__' ? 'Create New Role' : `Edit Role: ${roleName || 'Unnamed'}`}
                     </h2>
-                    <p className="text-xs text-[#6B665E] mt-0.5">
+                    <p className="text-xs text-[#666B7F] mt-0.5">
                       Configure title, purpose, and granular module access rights.
                     </p>
                   </div>
@@ -613,7 +616,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
               {/* Role Title and Description Fields */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="role-name-input" className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
+                  <label htmlFor="role-name-input" className="block text-xs font-semibold text-[#11131E] mb-1.5">
                     Role Title <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -623,12 +626,12 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                     onChange={(e) => setRoleName(e.target.value)}
                     placeholder="e.g. Inventory Supervisor, POS Cashier"
                     required
-                    className="w-full h-10 px-3.5 rounded-xl border border-[#EEE6DA] text-xs font-semibold text-[#1C1B18] bg-white outline-none focus:border-[#7FAE82] transition-colors"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#EAE9F2] text-xs font-semibold text-[#11131E] bg-white outline-none focus:border-[#5329D6] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="role-desc-input" className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
+                  <label htmlFor="role-desc-input" className="block text-xs font-semibold text-[#11131E] mb-1.5">
                     Operational Purpose / Description
                   </label>
                   <input
@@ -637,22 +640,22 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                     value={roleDescription}
                     onChange={(e) => setRoleDescription(e.target.value)}
                     placeholder="Briefly state duties handled by this role…"
-                    className="w-full h-10 px-3.5 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white outline-none focus:border-[#7FAE82] transition-colors"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#EAE9F2] text-xs text-[#11131E] bg-white outline-none focus:border-[#5329D6] transition-colors"
                   />
                 </div>
               </div>
 
               {/* Permissions Header & Bulk Actions */}
-              <div className="pt-2 border-t border-[#EEE6DA]/70">
+              <div className="pt-2 border-t border-[#EAE9F2]/70">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#1C1B18] flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-[#11131E] flex items-center gap-2">
                       <span>Module Permissions</span>
-                      <span className="text-xs font-bold text-[#7FAE82] bg-[#E8F5EC] px-2 py-0.5 rounded-md border border-[#CDEBD5]">
+                      <span className="text-xs font-bold text-[#5329D6] bg-[#E8F5EC] px-2 py-0.5 rounded-md border border-[#CDEBD5]">
                         {rolePermissions.length} / {PERMISSION_CATALOG.length} granted
                       </span>
                     </h3>
-                    <p className="text-xs text-[#6B665E] mt-0.5">
+                    <p className="text-xs text-[#666B7F] mt-0.5">
                       Toggle granular capabilities granted to users holding this role.
                     </p>
                   </div>
@@ -661,14 +664,14 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                     <button
                       type="button"
                       onClick={handleGrantAll}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#EEE6DA] bg-[#FAF6EF] hover:bg-[#F2ECE1] text-[#1C1B18] transition-all cursor-pointer"
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#EAE9F2] bg-[#FAF9FE] hover:bg-[#F2ECE1] text-[#11131E] transition-all cursor-pointer"
                     >
                       Grant All (32)
                     </button>
                     <button
                       type="button"
                       onClick={handleClearAll}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#EEE6DA] bg-[#FAF6EF] hover:bg-[#F2ECE1] text-[#6B665E] hover:text-[#D64545] transition-all cursor-pointer"
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#EAE9F2] bg-[#FAF9FE] hover:bg-[#F2ECE1] text-[#666B7F] hover:text-[#D64545] transition-all cursor-pointer"
                     >
                       Clear All
                     </button>
@@ -686,7 +689,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                     return (
                       <div
                         key={group.id}
-                        className="rounded-xl border border-[#EEE6DA] bg-[#FAF6EF]/30 p-4 space-y-3"
+                        className="rounded-xl border border-[#EAE9F2] bg-[#FAF9FE]/30 p-4 space-y-3"
                       >
                         {/* Group Header */}
                         <div className="flex items-center justify-between gap-2">
@@ -695,19 +698,19 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                               <GroupIcon size={15} />
                             </div>
                             <div>
-                              <h4 className="text-xs font-bold text-[#1C1B18]">{group.name}</h4>
-                              <p className="text-[11px] text-[#6B665E] hidden sm:block">{group.description}</p>
+                              <h4 className="text-xs font-bold text-[#11131E]">{group.name}</h4>
+                              <p className="text-[11px] text-[#666B7F] hidden sm:block">{group.description}</p>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[11px] font-semibold text-[#6B665E]">
+                            <span className="text-[11px] font-semibold text-[#666B7F]">
                               {grantedInGroup} / {allInGroup}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleToggleGroup(group.permissions)}
-                              className="text-[11px] font-semibold text-[#7FAE82] hover:underline cursor-pointer"
+                              className="text-[11px] font-semibold text-[#5329D6] hover:underline cursor-pointer"
                             >
                               {isAllGranted ? 'Clear' : 'Select all'}
                             </button>
@@ -734,13 +737,13 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                                 }}
                                 className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 select-none ${
                                   isChecked
-                                    ? 'border-[#7FAE82] bg-white shadow-2xs ring-1 ring-[#7FAE82]/30'
-                                    : 'border-[#EEE6DA] bg-white/70 hover:border-[#DDD3C4] hover:bg-white'
+                                    ? 'border-[#5329D6] bg-white shadow-2xs ring-1 ring-[#5329D6]/30'
+                                    : 'border-[#EAE9F2] bg-white/70 hover:border-[#E2E1EC] hover:bg-white'
                                 }`}
                               >
                                 <div className="pt-0.5 shrink-0">
                                   {isChecked ? (
-                                    <div className="w-4 h-4 rounded bg-[#7FAE82] text-white flex items-center justify-center">
+                                    <div className="w-4 h-4 rounded bg-[#5329D6] text-white flex items-center justify-center">
                                       <Check size={12} strokeWidth={3} />
                                     </div>
                                   ) : (
@@ -748,10 +751,10 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <div className="font-semibold text-xs text-[#1C1B18] leading-tight">
+                                  <div className="font-semibold text-xs text-[#11131E] leading-tight">
                                     {label}
                                   </div>
-                                  <div className="text-[11px] text-[#6B665E] mt-0.5 leading-snug">
+                                  <div className="text-[11px] text-[#666B7F] mt-0.5 leading-snug">
                                     {desc}
                                   </div>
                                 </div>
@@ -766,8 +769,8 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
               </div>
 
               {/* Bottom Sticky Action Bar */}
-              <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#EEE6DA]">
-                <div className="text-xs text-[#6B665E]">
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#EAE9F2]">
+                <div className="text-xs text-[#666B7F]">
                   {rolePermissions.length} permissions ready to commit
                 </div>
 
@@ -786,7 +789,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                       }
                       setMessage(null)
                     }}
-                    className="px-4 py-2 rounded-xl border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FE] transition-all cursor-pointer"
                   >
                     Reset Form
                   </button>
@@ -794,7 +797,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center justify-center gap-1.5 px-6 py-2 rounded-xl bg-[#7FAE82] hover:bg-[#6C9C70] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 px-6 py-2 rounded-xl bg-[#5329D6] hover:bg-[#451EB8] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 disabled:opacity-50"
                   >
                     <Check size={15} strokeWidth={2.5} />
                     <span>{saving ? 'Saving…' : 'Save Role & Permissions'}</span>
@@ -806,11 +809,11 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
         </div>
       ) : (
         /* FULL PERMISSIONS COMPARISON MATRIX VIEW */
-        <div className="bg-white rounded-2xl border border-[#EEE6DA] p-5 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EEE6DA]/70">
+        <div className="bg-white rounded-2xl border border-[#EAE9F2] p-5 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EAE9F2]/70">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B18]">Comprehensive Permissions Matrix</h2>
-              <p className="text-xs text-[#6B665E] mt-0.5">
+              <h2 className="text-base font-semibold text-[#11131E]">Comprehensive Permissions Matrix</h2>
+              <p className="text-xs text-[#666B7F] mt-0.5">
                 Side-by-side privilege mapping. Click any badge to toggle that permission for a specific role in real time.
               </p>
             </div>
@@ -819,26 +822,26 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
-                <tr className="border-b border-[#EEE6DA] bg-[#FAF6EF]/50">
-                  <th className="py-3 px-4 text-xs font-bold text-[#1C1B18]">Module & Capability</th>
+                <tr className="border-b border-[#EAE9F2] bg-[#FAF9FE]/50">
+                  <th className="py-3 px-4 text-xs font-bold text-[#11131E]">Module & Capability</th>
                   {roles.map((role, idx) => (
-                    <th key={getRoleId(role) || idx} className="py-3 px-3 text-xs font-bold text-[#1C1B18] text-center">
+                    <th key={getRoleId(role) || idx} className="py-3 px-3 text-xs font-bold text-[#11131E] text-center">
                       <div>{role.name}</div>
-                      <div className="text-[10px] font-normal text-[#6B665E] mt-0.5">
+                      <div className="text-[10px] font-normal text-[#666B7F] mt-0.5">
                         {role.permissions?.length || 0} granted
                       </div>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEE6DA]/70 text-xs">
+              <tbody className="divide-y divide-[#EAE9F2]/70 text-xs">
                 {PERMISSION_GROUPS.map((group) => (
                   <React.Fragment key={group.id}>
                     {/* Category Divider Header Row */}
-                    <tr className="bg-[#FAF6EF]/80 font-bold text-[#1C1B18]">
-                      <td colSpan={roles.length + 1} className="py-2.5 px-4 text-xs text-[#1C1B18]">
+                    <tr className="bg-[#FAF9FE]/80 font-bold text-[#11131E]">
+                      <td colSpan={roles.length + 1} className="py-2.5 px-4 text-xs text-[#11131E]">
                         <span className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#7FAE82]" />
+                          <span className="w-2 h-2 rounded-full bg-[#5329D6]" />
                           {group.name}
                         </span>
                       </td>
@@ -848,10 +851,10 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                     {group.permissions.map((permKey) => {
                       const [label, desc] = PERMISSION_META[permKey] || [permKey, '']
                       return (
-                        <tr key={permKey} className="hover:bg-[#FAF6EF]/30 transition-colors">
+                        <tr key={permKey} className="hover:bg-[#FAF9FE]/30 transition-colors">
                           <td className="py-3 px-4">
-                            <div className="font-semibold text-[#1C1B18]">{label}</div>
-                            <div className="text-[11px] text-[#6B665E]">{desc}</div>
+                            <div className="font-semibold text-[#11131E]">{label}</div>
+                            <div className="text-[11px] text-[#666B7F]">{desc}</div>
                           </td>
 
                           {roles.map((role, idx) => {
@@ -866,7 +869,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
                                     isGranted
                                       ? 'bg-[#E8F5EC] text-[#2E8B57] hover:bg-[#D7EFE0] border border-[#CDEBD5]'
-                                      : 'bg-[#FAF6EF] text-[#A39E93] hover:text-[#1C1B18] hover:bg-[#F2ECE1] border border-[#EEE6DA]'
+                                      : 'bg-[#FAF9FE] text-[#A39E93] hover:text-[#11131E] hover:bg-[#F2ECE1] border border-[#EAE9F2]'
                                   }`}
                                   title={`Toggle ${label} for ${role.name}`}
                                 >

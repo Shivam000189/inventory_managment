@@ -17,6 +17,15 @@ import {
   createBusinessController,
   businessStatusController,
   businessAdminStatusController,
+  plansListController,
+  planCreateController,
+  planUpdateController,
+  planDeleteController,
+  planFeaturesUpdateController,
+  subscriptionsListController,
+  subscriptionAssignController,
+  platformSettingsGetController,
+  platformSettingsUpdateController,
 } from '../controllers/platformController.js'
 
 export const platformRoutes = Router()
@@ -55,3 +64,17 @@ platformRoutes.patch('/businesses/:businessId/status', businessStatusController)
  */
 platformRoutes.get('/business-admins', businessAdminsController)
 platformRoutes.patch('/business-admins/:userId/status', businessAdminStatusController)
+
+// Subscriptions, Plans & Feature Control
+platformRoutes.get('/plans', plansListController)
+platformRoutes.post('/plans', planCreateController)
+platformRoutes.put('/plans/:planId', planUpdateController)
+platformRoutes.delete('/plans/:planId', planDeleteController)
+platformRoutes.put('/plans/:planId/features', planFeaturesUpdateController)
+
+platformRoutes.get('/subscriptions', subscriptionsListController)
+platformRoutes.put('/subscriptions/:businessId', subscriptionAssignController)
+
+// Super Admin Profile & Platform Settings
+platformRoutes.get('/settings', platformSettingsGetController)
+platformRoutes.patch('/settings', platformSettingsUpdateController)

@@ -58,6 +58,7 @@ export interface RequestOptions {
   method?: string;
   body?: unknown;
   params?: Record<string, unknown>;
+  headers?: Record<string, string>;
 }
 
 /**
@@ -67,7 +68,7 @@ export interface RequestOptions {
  */
 export async function request<T = any>(
   path: string,
-  { method = "GET", body, params }: RequestOptions = {},
+  { method = "GET", body, params, headers: extraHeaders }: RequestOptions = {},
 ): Promise<T> {
   const url = new URL(
     `${API_BASE_URL}${path}`,
@@ -82,7 +83,9 @@ export async function request<T = any>(
 
   const isFormData =
     typeof FormData !== "undefined" && body instanceof FormData;
-  const headers: Record<string, string> = isFormData ? {} : { "Content-Type": "application/json" };
+  const headers: Record<string, string> = isFormData
+    ? { ...(extraHeaders || {}) }
+    : { "Content-Type": "application/json", ...(extraHeaders || {}) };
   if (method !== "GET" && method !== "HEAD") {
     const csrf = getCsrfToken();
     if (csrf) headers["X-CSRF-Token"] = csrf;

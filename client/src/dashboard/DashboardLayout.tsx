@@ -27,7 +27,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = () => {
   }, [location.pathname]);
 
   return (
-    <div className="h-screen w-full flex flex-row overflow-hidden bg-[#FAF8F5] antialiased selection:bg-[#E6F1E6]">
+    <div
+      className="stockroom-landing-theme h-screen w-full flex flex-row overflow-hidden bg-white text-[#11131E] antialiased selection:bg-[#EAE4FC] selection:text-[#5329D6]"
+      style={{ fontFamily: 'acumin-pro, "Acumin Pro", "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif' }}
+    >
       {/* Left Sidebar */}
       <Sidebar
         isOpenMobile={isMobileMenuOpen}
@@ -35,17 +38,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = () => {
       />
 
       {/* Right Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#FAF8F5]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-white">
         <Header onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
 
         <main
           id="main-scroll-container"
-          className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 bg-[#FAF8F5] smooth-scroll"
+          className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-8 bg-white smooth-scroll"
         >
           {hasSyncWarning && (
             <div
               role="alert"
-              className="mb-4 max-w-[1600px] mx-auto bg-[#FFF8E6] border border-[#FDE68A] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#92400E] shadow-2xs animate-in fade-in"
+              className="mb-4 max-w-[1440px] mx-auto bg-[#FFF8E6] border border-[#FDE68A] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#92400E] shadow-2xs animate-in fade-in"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
@@ -77,7 +80,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = () => {
                 duration: 0.18,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="w-full max-w-[1600px] mx-auto"
+              className="w-full max-w-[1440px] mx-auto"
             >
               <Outlet />
             </motion.div>

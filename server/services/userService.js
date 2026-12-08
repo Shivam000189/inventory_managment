@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { withTransaction } from '../config/db.js'
 import { insertPlatformAuditEvent } from './platformAuditService.js'
+import { audit } from '../utils/audit.js'
 import { ApiError } from '../utils/ApiError.js'
 import { toObjectId, requireFields, assert, isEmail } from '../validators/assert.js'
 
@@ -212,6 +213,13 @@ export async function setSalespersonStatus(businessId, userId, payload = {}, act
         metadata: { previousStatus: user.status, status: payload.status },
         request,
       })
+      await audit(client, { businessId: businessUuid, auth: { userId: actorId }, ip: request?.ip, id: request?.id }, {
+        action: 'user.status_change',
+        entity: 'user',
+        entityId: accountId,
+        before: { status: user.status },
+        after: { status: payload.status },
+      })
     }
     return { id: accountId, name: user.name, email: user.email, status: payload.status }
   })
@@ -295,6 +303,12 @@ export async function setRolePermissions(businessId, roleId, permissions) {
   assert(Array.isArray(permissions), 'permissions must be an array.')
   const doc = await Role.findOneAndUpdate(scoped(businessId, { roleId }), { $set: { permissions } }, { returnDocument: 'after' })
   if (!doc) throw ApiError.notFound('Role not found.')
+  await audit(null, { businessId }, {
+    action: 'role.permissions_change',
+    entity: 'role',
+    entityId: roleId,
+    after: { permissions },
+  }).catch(() => {})
   return doc.toJSON()
 }
 

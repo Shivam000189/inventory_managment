@@ -1,4 +1,4 @@
-import { User, Member, Role, Business } from '../models/index.js'
+import { User, Member, Role, Business, DEFAULT_PERMISSIONS } from '../models/index.js'
 import { env } from '../config/env.js'
 import { ApiError } from '../utils/ApiError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -64,7 +64,10 @@ export const authenticate = asyncHandler(async (req, res, next) => {
       throw ApiError.forbidden('Your team access is unavailable.')
     }
     if (!role) throw ApiError.forbidden('Your business role is unavailable.')
-    permissions = role.permissions || []
+    permissions =
+      member.roleId === 'ROLE-ADMIN'
+        ? Array.from(new Set([...(role.permissions || []), ...DEFAULT_PERMISSIONS]))
+        : role.permissions || []
   }
 
   if (user.mustChangePassword) {
@@ -94,6 +97,7 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   req.capabilities = req.business ? resolveBusinessCapabilities(req.business.toJSON()) : null
   next()
 })
+authenticate.displayName = 'authenticate'
 
 /** Ensures the authenticated user has completed business setup. */
 export function requireBusiness(req, _res, next) {
@@ -103,24 +107,30 @@ export function requireBusiness(req, _res, next) {
 }
 
 export function requireModule(module) {
-  return (req, _res, next) => {
+  const middleware = function requireModuleCheck(req, _res, next) {
     if (!req.business || !hasModule(req.business.toJSON(), module)) throw ApiError.forbidden(`The ${module} module is not enabled for this business.`)
     next()
   }
+  middleware.displayName = `requireModule(${module})`
+  return middleware
 }
 
 export function requirePermission(permission) {
-  return (req, _res, next) => {
+  const middleware = function requirePermissionCheck(req, _res, next) {
     if (!req.permissions?.includes(permission)) throw ApiError.forbidden(`Missing required permission: ${permission}.`)
     next()
   }
+  middleware.displayName = `requirePermission(${permission})`
+  return middleware
 }
 
 export function requireAnyPermission(...permissions) {
-  return (req, _res, next) => {
+  const middleware = function requireAnyPermissionCheck(req, _res, next) {
     if (!permissions.some((permission) => req.permissions?.includes(permission))) throw ApiError.forbidden(`Missing required permission: ${permissions.join(' or ')}.`)
     next()
   }
+  middleware.displayName = `requireAnyPermission(${permissions.join(',')})`
+  return middleware
 }
 
 
@@ -138,7 +148,7 @@ export function requireAnyPermission(...permissions) {
  * @param {'super_admin'|'user'} role The required platform_role value.
  */
 export function requirePlatformRole(role) {
-  return (req, _res, next) => {
+  const middleware = function requirePlatformRoleCheck(req, _res, next) {
     // req.user is the full DB document populated by authenticate().
     // platformRole is the camelCase mapping of the platform_role column.
     const userPlatformRole = req.user?.platformRole ?? req.user?.platform_role ?? 'user'
@@ -147,4 +157,6 @@ export function requirePlatformRole(role) {
     }
     next()
   }
+  middleware.displayName = `requirePlatformRole(${role})`
+  return middleware
 }

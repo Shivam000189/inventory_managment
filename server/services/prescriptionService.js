@@ -29,7 +29,7 @@ export async function listPrescriptions(businessId, { search, status, limit = 10
       so.order_number AS "salesOrderNumber",
       so.total_amount AS "orderTotal"
     FROM prescriptions rx
-    LEFT JOIN sales_orders so ON so.id = rx.sales_order_id
+    LEFT JOIN sales_orders so ON so.id = rx.sales_order_id AND so.business_id = rx.business_id
     WHERE rx.business_id = $1
   `
   const params = [bId]
@@ -59,14 +59,24 @@ export async function listPrescriptions(businessId, { search, status, limit = 10
   return res.rows
 }
 
-export async function createPrescription(businessId, payload) {
+export async function createPrescription(businessId, rawPayload) {
+  const { business, businessId: _bid, business_id, ...payload } = rawPayload || {}
   const pool = getPgPool()
   const bId = toObjectId(businessId, 'businessId')
 
   const doctorName = String(payload.doctorName || '').trim()
-  assert(doctorName, 400, 'Doctor name is required.')
+  assert(doctorName, 'Doctor name is required.', 400)
   const patientName = String(payload.patientName || '').trim()
-  assert(patientName, 400, 'Patient name is required.')
+  assert(patientName, 'Patient name is required.', 400)
+
+  const salesOrderId = payload.salesOrderId ? toObjectId(payload.salesOrderId, 'salesOrderId') : null
+  if (salesOrderId) {
+    const soCheck = await pool.query(
+      'SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2',
+      [bId, salesOrderId],
+    )
+    if (soCheck.rows.length === 0) throw ApiError.badRequest('Sales order not found in this business.')
+  }
 
   const rxCountRes = await pool.query(
     'SELECT COUNT(*) FROM prescriptions WHERE business_id = $1',
@@ -96,7 +106,7 @@ export async function createPrescription(businessId, payload) {
     payload.prescriptionDate || new Date().toISOString().slice(0, 10),
     payload.diagnosis || '',
     payload.notes || '',
-    payload.salesOrderId || null,
+    salesOrderId,
     JSON.stringify(payload.items || []),
     payload.status || 'Active',
   ])
@@ -112,7 +122,7 @@ export async function getPrescription(businessId, id) {
   const res = await pool.query(
     `SELECT rx.*, so.order_number, so.total_amount 
      FROM prescriptions rx 
-     LEFT JOIN sales_orders so ON so.id = rx.sales_order_id 
+     LEFT JOIN sales_orders so ON so.id = rx.sales_order_id AND so.business_id = rx.business_id
      WHERE rx.business_id = $1 AND rx.id = $2`,
     [bId, rxId],
   )

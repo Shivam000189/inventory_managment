@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, RefreshCw, Search } from 'lucide-react'
-import { platformApi, type BusinessStatus, type PlatformBusiness, type PlatformPage } from './platformApi'
-import { PageHeading, Pagination, StatusBadge, TableState } from './components'
+import { useSearchParams } from 'react-router-dom'
+import { AlertTriangle, Building2, CheckCircle2, PauseCircle, Plus, RefreshCw, Search } from 'lucide-react'
+import { platformApi, type BusinessStatus, type PlatformBusiness, type PlatformOverview, type PlatformPage } from './platformApi'
+import { PageHeading, Pagination, PlatformConfirmDialog, PlatformSelect, StatusBadge, TableState } from './components'
 import { assertPlatformPage, displayIndustry, formatDate } from './platformUtils'
 import { CreateBusinessDialog } from './CreateBusinessDialog'
 import { OneTimeCredentialDialog } from './OneTimeCredentialDialog'
 import type { CreatedBusinessCredentials } from './platformApi'
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || 'B'
+}
 
 const INDUSTRIES = [
   'grocery', 'pharmacy', 'electronics', 'clothing', 'hardware',
@@ -15,21 +26,30 @@ const STATUSES: BusinessStatus[] = ['active', 'suspended', 'deactivated']
 const PAGE_SIZE = 20
 
 export function PlatformBusinessesPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialQuery = searchParams.get('q') || ''
   const [businesses, setBusinesses] = useState<PlatformPage<PlatformBusiness> | null>(null)
+  const [overview, setOverview] = useState<PlatformOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
-  const [search, setSearch] = useState('')
-  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState(initialQuery)
+  const [query, setQuery] = useState(initialQuery)
   const [status, setStatus] = useState('')
   const [industry, setIndustry] = useState('')
-  const [createdFrom, setCreatedFrom] = useState('')
-  const [createdTo, setCreatedTo] = useState('')
   const [page, setPage] = useState(1)
   const [pendingStatus, setPendingStatus] = useState<Record<string, BusinessStatus>>({})
   const [savingId, setSavingId] = useState('')
+  const [confirmAction, setConfirmAction] = useState<{ business: PlatformBusiness; nextStatus: BusinessStatus } | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [credentials, setCredentials] = useState<CreatedBusinessCredentials | null>(null)
+
+  useEffect(() => {
+    const paramQuery = searchParams.get('q') || ''
+    setSearch(paramQuery)
+    setQuery(paramQuery.trim())
+    setPage(1)
+  }, [searchParams])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -43,22 +63,24 @@ export function PlatformBusinessesPage() {
     setLoading(true)
     setError('')
     try {
-      const result = await platformApi.businesses({
-        page,
-        limit: PAGE_SIZE,
-        q: query,
-        status,
-        industry,
-        createdFrom,
-        createdTo,
-      })
+      const [result, overviewResult] = await Promise.all([
+        platformApi.businesses({
+          page,
+          limit: PAGE_SIZE,
+          q: query,
+          status,
+          industry,
+        }),
+        platformApi.overview().catch(() => null),
+      ])
       setBusinesses(assertPlatformPage(result))
+      if (overviewResult) setOverview(overviewResult)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to load businesses.')
     } finally {
       setLoading(false)
     }
-  }, [page, query, status, industry, createdFrom, createdTo])
+  }, [page, query, status, industry])
 
   useEffect(() => {
     void loadBusinesses()
@@ -69,18 +91,7 @@ export function PlatformBusinessesPage() {
     return () => window.removeEventListener('stockroom:data-changed', loadBusinesses)
   }, [loadBusinesses])
 
-  const updateStatus = async (business: PlatformBusiness) => {
-    const nextStatus = pendingStatus[business.id] || business.status
-    if (nextStatus === business.status) return
-    if (
-      nextStatus !== 'active' &&
-      !window.confirm(
-        nextStatus === 'deactivated'
-          ? `Deactivate ${business.name}? Its users will be signed out and cannot access this business until reactivated. Business data will be retained.`
-          : `Suspend ${business.name}? Its users will be signed out and cannot access this business until reactivated.`,
-      )
-    ) return
-
+  const commitStatusUpdate = async (business: PlatformBusiness, nextStatus: BusinessStatus) => {
     setSavingId(business.id)
     setActionError('')
     try {
@@ -94,7 +105,18 @@ export function PlatformBusinessesPage() {
       setActionError(caught instanceof Error ? caught.message : 'Unable to update business status.')
     } finally {
       setSavingId('')
+      setConfirmAction(null)
     }
+  }
+
+  const updateStatus = (business: PlatformBusiness) => {
+    const nextStatus = pendingStatus[business.id] || business.status
+    if (nextStatus === business.status) return
+    if (nextStatus !== 'active') {
+      setConfirmAction({ business, nextStatus })
+      return
+    }
+    void commitStatusUpdate(business, nextStatus)
   }
 
   const applyFilter = (setFilter: (value: string) => void, value: string) => {
@@ -102,54 +124,141 @@ export function PlatformBusinessesPage() {
     setPage(1)
   }
 
+  const hasActiveFilters = Boolean(search || status || industry)
+
+  const clearFilters = () => {
+    setSearch('')
+    setQuery('')
+    setStatus('')
+    setIndustry('')
+    setPage(1)
+    if (searchParams.has('q')) {
+      setSearchParams({}, { replace: true })
+    }
+  }
+
   return (
     <>
       <PageHeading
+        eyebrow={<>Platform <span>/</span> <strong>Businesses</strong></>}
         title="Businesses"
-        description="Provision businesses, review account status, and manage platform access."
+        description="Manage every business workspace running on StockRoom."
         action={
-          <button className="platform-button platform-button-primary" type="button" onClick={() => setShowCreate(true)}>
-            <Plus size={16} aria-hidden="true" /> Create business
-          </button>
+          <>
+            <button className="platform-button" type="button" onClick={() => void loadBusinesses()} disabled={loading}>
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>Refresh</span>
+            </button>
+            <button className="platform-button platform-button-primary" type="button" onClick={() => setShowCreate(true)}>
+              <Plus size={16} aria-hidden="true" /> Create business
+            </button>
+          </>
         }
       />
+
+      <section className="platform-kpi-strip" aria-label="Business summary">
+        <button
+          type="button"
+          className={`platform-kpi-card${status === '' ? ' is-selected' : ''}`}
+          onClick={() => applyFilter(setStatus, '')}
+        >
+          <div className="platform-kpi-copy">
+            <span className="platform-kpi-label">Total Businesses</span>
+            <strong className="platform-kpi-value">
+              {overview ? overview.businesses.total.toLocaleString() : (businesses?.meta.total.toLocaleString() ?? '—')}
+            </strong>
+          </div>
+          <span className="platform-kpi-icon platform-kpi-icon-blue" aria-hidden="true">
+            <Building2 size={18} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`platform-kpi-card${status === 'active' ? ' is-selected' : ''}`}
+          onClick={() => applyFilter(setStatus, status === 'active' ? '' : 'active')}
+        >
+          <div className="platform-kpi-copy">
+            <span className="platform-kpi-label">Active</span>
+            <strong className="platform-kpi-value">
+              {overview ? overview.businesses.active.toLocaleString() : '—'}
+            </strong>
+          </div>
+          <span className="platform-kpi-icon platform-kpi-icon-green" aria-hidden="true">
+            <CheckCircle2 size={18} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`platform-kpi-card${status === 'suspended' ? ' is-selected' : ''}`}
+          onClick={() => applyFilter(setStatus, status === 'suspended' ? '' : 'suspended')}
+        >
+          <div className="platform-kpi-copy">
+            <span className="platform-kpi-label">Suspended</span>
+            <strong className="platform-kpi-value">
+              {overview ? overview.businesses.suspended.toLocaleString() : '—'}
+            </strong>
+          </div>
+          <span className="platform-kpi-icon platform-kpi-icon-amber" aria-hidden="true">
+            <PauseCircle size={18} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`platform-kpi-card${status === 'deactivated' ? ' is-selected' : ''}`}
+          onClick={() => applyFilter(setStatus, status === 'deactivated' ? '' : 'deactivated')}
+        >
+          <div className="platform-kpi-copy">
+            <span className="platform-kpi-label">Deactivated</span>
+            <strong className="platform-kpi-value">
+              {overview ? overview.businesses.deactivated.toLocaleString() : '—'}
+            </strong>
+          </div>
+          <span className="platform-kpi-icon platform-kpi-icon-rose" aria-hidden="true">
+            <AlertTriangle size={18} />
+          </span>
+        </button>
+      </section>
       <section className="platform-panel" aria-label="Business list">
-        <div className="platform-filters">
-          <label className="platform-field platform-search">
-            Search businesses
-            <Search size={16} aria-hidden="true" />
+        <div className="platform-toolbar">
+          <div className="platform-search-wrap">
+            <Search size={16} className="platform-search-icon" aria-hidden="true" />
             <input
               type="search"
+              aria-label="Search businesses"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Name, email, or admin"
+              placeholder="Search business, email, or admin…"
               maxLength={120}
             />
-          </label>
-          <label className="platform-field">
-            Status
-            <select value={status} onChange={(event) => applyFilter(setStatus, event.target.value)}>
-              <option value="">All statuses</option>
-              {STATUSES.map((value) => <option key={value} value={value}>{displayIndustry(value)}</option>)}
-            </select>
-          </label>
-          <label className="platform-field">
-            Industry
-            <select value={industry} onChange={(event) => applyFilter(setIndustry, event.target.value)}>
-              <option value="">All industries</option>
-              {INDUSTRIES.map((value) => <option key={value} value={value}>{displayIndustry(value)}</option>)}
-            </select>
-          </label>
-          <label className="platform-field">
-            Created from
-            <input type="date" value={createdFrom} onChange={(event) => applyFilter(setCreatedFrom, event.target.value)} />
-          </label>
-          <label className="platform-field">
-            Created to
-            <input type="date" value={createdTo} onChange={(event) => applyFilter(setCreatedTo, event.target.value)} />
-          </label>
+          </div>
+          <PlatformSelect
+            ariaLabel="Filter by status"
+            value={status}
+            onChange={(value) => applyFilter(setStatus, value)}
+            options={[
+              { value: '', label: 'All statuses' },
+              ...STATUSES.map((value) => ({ value, label: displayIndustry(value) })),
+            ]}
+          />
+          <PlatformSelect
+            ariaLabel="Filter by industry"
+            value={industry}
+            onChange={(value) => applyFilter(setIndustry, value)}
+            options={[
+              { value: '', label: 'All industries' },
+              ...INDUSTRIES.map((value) => ({ value, label: displayIndustry(value) })),
+            ]}
+          />
+          {hasActiveFilters && (
+            <button className="platform-button" type="button" onClick={clearFilters}>
+              Clear
+            </button>
+          )}
         </div>
-        {actionError && <p className="platform-table-error" role="alert">{actionError}</p>}
+        {actionError && <div style={{ padding: '12px 20px 0' }}><p className="platform-table-error" role="alert">{actionError}</p></div>}
         <div className="platform-table-wrap">
           <table className="platform-table">
             <thead>
@@ -163,58 +272,76 @@ export function PlatformBusinessesPage() {
               </tr>
             </thead>
             <tbody>
-              {businesses?.items.map((business) => (
-                <tr key={business.id}>
-                  <td>
-                    <span className="platform-primary-cell">
-                      {business.name}
-                      <span className="platform-secondary-cell">{business.email || business.phone || 'No contact details'}</span>
-                      <span className="platform-secondary-cell">
-                        {[business.city, business.state, business.country].filter(Boolean).join(', ') || 'Location not provided'}
-                      </span>
-                    </span>
-                  </td>
-                  <td>{displayIndustry(business.industry)}</td>
-                  <td>
-                    {business.businessAdmin ? (
-                      <span className="platform-primary-cell">
-                        {business.businessAdmin.name}
-                        <span className="platform-secondary-cell">{business.businessAdmin.email}</span>
-                      </span>
-                    ) : 'No Business Admin'}
-                  </td>
-                  <td><StatusBadge status={business.status} /></td>
-                  <td>{formatDate(business.createdAt)}</td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <select
-                        className="platform-table-select"
-                        aria-label={`Set ${business.name} status`}
-                        value={pendingStatus[business.id] || business.status}
-                        onChange={(event) => setPendingStatus((current) => ({
-                          ...current,
-                          [business.id]: event.target.value as BusinessStatus,
-                        }))}
-                      >
-                        {STATUSES.map((value) => <option key={value} value={value}>{displayIndustry(value)}</option>)}
-                      </select>
-                      <button
-                        className="platform-button"
-                        type="button"
-                        disabled={savingId === business.id || (pendingStatus[business.id] || business.status) === business.status}
-                        onClick={() => void updateStatus(business)}
-                      >
-                        {savingId === business.id ? 'Saving…' : 'Apply'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {businesses?.items.map((business) => {
+                const isDirty = (pendingStatus[business.id] || business.status) !== business.status
+                return (
+                  <tr key={business.id}>
+                    <td className="platform-cell-block" data-label="Business">
+                      <div className="platform-row-entity">
+                        <span className="platform-row-avatar" aria-hidden="true">{initials(business.name)}</span>
+                        <span className="platform-cell-primary">
+                          {business.name}
+                          <span className="platform-cell-muted">{business.email || business.phone || 'No contact details'}</span>
+                          <span className="platform-cell-muted">
+                            {[business.city, business.state, business.country].filter(Boolean).join(', ') || 'Location not provided'}
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td data-label="Industry">{displayIndustry(business.industry)}</td>
+                    <td className="platform-cell-block" data-label="Business Admin">
+                      {business.businessAdmin ? (
+                        <span className="platform-cell-primary">
+                          {business.businessAdmin.name}
+                          <span className="platform-cell-muted">{business.businessAdmin.email}</span>
+                        </span>
+                      ) : <span className="platform-cell-muted">No Business Admin</span>}
+                    </td>
+                    <td data-label="Status"><StatusBadge status={business.status} /></td>
+                    <td data-label="Created">{formatDate(business.createdAt)}</td>
+                    <td className="platform-cell-block" data-label="Manage status">
+                      <div className="platform-inline-actions">
+                        <PlatformSelect
+                          variant="pill"
+                          align="right"
+                          ariaLabel={`Set ${business.name} status`}
+                          value={pendingStatus[business.id] || business.status}
+                          onChange={(value) => setPendingStatus((current) => ({
+                            ...current,
+                            [business.id]: value as BusinessStatus,
+                          }))}
+                          options={STATUSES.map((value) => ({ value, label: displayIndustry(value) }))}
+                        />
+                        <button
+                          className={`platform-button${isDirty ? ' platform-button-dark' : ''}`}
+                          type="button"
+                          disabled={savingId === business.id || !isDirty}
+                          onClick={() => void updateStatus(business)}
+                        >
+                          {savingId === business.id ? 'Saving…' : 'Apply'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
               <TableState
                 loading={loading}
                 error={error}
                 empty={!loading && !error && businesses?.items.length === 0}
                 columns={6}
+                emptyTitle={hasActiveFilters ? 'No businesses match your current filters.' : 'No businesses have been provisioned yet.'}
+                emptyAction={
+                  hasActiveFilters ? (
+                    <button type="button" className="platform-button" onClick={clearFilters}>
+                      Clear filters
+                    </button>
+                  ) : (
+                    <button type="button" className="platform-button platform-button-primary" onClick={() => setShowCreate(true)}>
+                      <Plus size={15} aria-hidden="true" /> Create business
+                    </button>
+                  )
+                }
               />
             </tbody>
           </table>
@@ -243,6 +370,21 @@ export function PlatformBusinessesPage() {
       {credentials && (
         <OneTimeCredentialDialog credentials={credentials} onClose={() => setCredentials(null)} />
       )}
+      <PlatformConfirmDialog
+        open={Boolean(confirmAction)}
+        title={confirmAction?.nextStatus === 'deactivated' ? `Deactivate ${confirmAction.business.name}?` : `Suspend ${confirmAction?.business.name ?? ''}?`}
+        message={
+          confirmAction?.nextStatus === 'deactivated'
+            ? `Users of ${confirmAction.business.name} will be signed out immediately and cannot access this business until reactivated. Business data will be retained.`
+            : `Users of ${confirmAction?.business.name ?? ''} will be signed out immediately and cannot access this business until reactivated.`
+        }
+        confirmLabel={confirmAction?.nextStatus === 'deactivated' ? 'Deactivate business' : 'Suspend business'}
+        loading={Boolean(confirmAction && savingId === confirmAction.business.id)}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          if (confirmAction) void commitStatusUpdate(confirmAction.business, confirmAction.nextStatus)
+        }}
+      />
     </>
   )
 }

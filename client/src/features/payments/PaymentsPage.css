@@ -21,9 +21,9 @@
   display: inline-flex;
   gap: 3px;
   padding: 3px;
-  border: 1px solid var(--line, #e9ddd0);
+  border: 1px solid var(--line, #EAE9F2);
   border-radius: var(--sr-radius, 10px);
-  background: var(--surface-soft, #f7f2ec);
+  background: var(--surface-soft, #FAF9FE);
 }
 
 .pay-type-switch button {
@@ -45,7 +45,7 @@
 .pay-type-switch button b {
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--surface-muted, #efe3d3);
+  background: var(--surface-muted, #F1EFF8);
   color: var(--text, #2a221c);
   font-size: 10px;
 }
@@ -62,7 +62,7 @@
 
 /* Payment Entry Form Card */
 .pay-form-card {
-  border: 1px solid var(--line, #e9ddd0);
+  border: 1px solid var(--line, #EAE9F2);
   border-radius: var(--sr-radius, 10px);
   background: var(--surface, #fff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
@@ -76,8 +76,8 @@
   gap: var(--space-2, 8px);
   flex-wrap: wrap;
   padding: var(--space-3, 12px) var(--space-4, 16px);
-  border-bottom: 1px solid var(--line, #e9ddd0);
-  background: var(--surface-soft, #f7f2ec);
+  border-bottom: 1px solid var(--line, #EAE9F2);
+  background: var(--surface-soft, #FAF9FE);
 }
 
 .pay-form-title-wrap {
@@ -145,9 +145,9 @@
 
 .pay-quick-chip {
   padding: 3px 8px;
-  border: 1px solid var(--line, #e9ddd0);
+  border: 1px solid var(--line, #EAE9F2);
   border-radius: var(--sr-radius-xs, 4px);
-  background: var(--surface-soft, #f7f2ec);
+  background: var(--surface-soft, #FAF9FE);
   color: var(--text-soft, #6b5d4f);
   font-size: 11px;
   font-weight: 600;
@@ -155,7 +155,7 @@
 }
 
 .pay-quick-chip:hover {
-  background: var(--surface-muted, #efe3d3);
+  background: var(--surface-muted, #F1EFF8);
   color: var(--text, #2a221c);
 }
 
@@ -189,8 +189,8 @@
   display: inline-block;
   padding: 2px 7px;
   border-radius: 4px;
-  background: var(--surface-soft, #f7f2ec);
-  border: 1px solid var(--line, #e9ddd0);
+  background: var(--surface-soft, #FAF9FE);
+  border: 1px solid var(--line, #EAE9F2);
   font-family: var(--sr-font-mono, monospace);
   font-size: 11px;
   color: var(--text-soft, #6b5d4f);
@@ -231,7 +231,7 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   padding-top: var(--space-3, 12px);
-  border-top: 1px solid var(--line, #e9ddd0);
+  border-top: 1px solid var(--line, #EAE9F2);
   font-size: 10px;
   color: var(--muted, #8f8175);
   text-transform: uppercase;

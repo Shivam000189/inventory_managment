@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, X } from 'lucide-react'
 import type { CreatedBusinessCredentials } from './platformApi'
+import { PlatformDialog } from './components'
 
 export function OneTimeCredentialDialog({
   credentials,
@@ -24,42 +25,62 @@ export function OneTimeCredentialDialog({
   }
 
   return (
-    <div className="platform-dialog-backdrop">
-      <section className="platform-dialog" role="dialog" aria-modal="true" aria-labelledby="one-time-title">
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-          <h2 id="one-time-title">Business Admin created</h2>
+    <PlatformDialog onClose={onClose} ariaLabelledBy="one-time-title">
+        <div className="platform-dialog-header">
+          <div>
+            <h2 id="one-time-title">Business Admin created</h2>
+            <p className="platform-dialog-copy">
+              Share these credentials securely with {credentials.businessAdmin.name}. The temporary password will not be shown again and must be changed on first sign-in.
+            </p>
+          </div>
           <button className="platform-button" type="button" onClick={onClose} aria-label="Dismiss credentials">
             <X size={17} aria-hidden="true" />
           </button>
         </div>
-        <p className="platform-dialog-copy">
-          Share these credentials securely with {credentials.businessAdmin.name}. The temporary password will not be available again, and must be changed at first sign-in.
-        </p>
-        <div className="platform-field">
-          Business
-          <strong>{credentials.business.name}</strong>
-        </div>
-        <div className="platform-field" style={{ marginTop: 14 }}>
-          Business Admin
-          <strong>{credentials.businessAdmin.name} · {credentials.businessAdmin.email}</strong>
-        </div>
-        <div className="platform-field" style={{ marginTop: 14 }}>
-          Temporary password
-          <div className="platform-one-time-password">
-            <code>{credentials.temporaryPassword}</code>
-            <button className="platform-button" type="button" onClick={() => void copyPassword()} aria-label="Copy temporary password">
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            </button>
+
+        <div className="platform-dialog-body">
+          <div className="platform-credential-box" style={{ marginTop: 0 }}>
+          <div className="platform-credential-row">
+            <span className="platform-cell-muted" style={{ marginTop: 0 }}>Business</span>
+            <strong style={{ fontSize: 13.5 }}>{credentials.business.name}</strong>
+          </div>
+          <div className="platform-credential-row">
+            <span className="platform-cell-muted" style={{ marginTop: 0 }}>Business Admin</span>
+            <strong style={{ fontSize: 13.5 }}>{credentials.businessAdmin.name} · {credentials.businessAdmin.email}</strong>
+          </div>
+          <div className="platform-credential-row">
+            <span className="platform-cell-muted" style={{ marginTop: 0 }}>Temporary password</span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <code>{credentials.temporaryPassword}</code>
+              <button
+                className="platform-button"
+                type="button"
+                onClick={() => void copyPassword()}
+                aria-label="Copy temporary password"
+              >
+                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
         </div>
-        {copied && <p className="platform-card-detail" role="status">Temporary password copied.</p>}
-        {copyError && <p className="platform-table-error" role="alert">{copyError}</p>}
+
+        {copied && (
+          <p className="platform-card-detail" style={{ marginTop: 10, color: '#0057ff', fontWeight: 600 }} role="status">
+            Temporary password copied to clipboard.
+          </p>
+        )}
+          {copyError && (
+            <p className="platform-table-error" style={{ marginTop: 10 }} role="alert">
+              {copyError}
+            </p>
+          )}
+        </div>
+
         <div className="platform-dialog-actions">
-          <button className="platform-button platform-button-primary" type="button" onClick={onClose}>
+          <button className="platform-button platform-button-dark" type="button" onClick={onClose}>
             Done and dismiss
           </button>
         </div>
-      </section>
-    </div>
+    </PlatformDialog>
   )
 }

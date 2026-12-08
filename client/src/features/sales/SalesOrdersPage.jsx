@@ -14,6 +14,12 @@ import {
   Package,
 } from 'lucide-react'
 import { StatCard } from '../../dashboard/components/common/StatCard.tsx'
+import {
+  PurchaseOrder3DIcon,
+  Suppliers3DIcon,
+  Check3DIcon,
+  Clock3DIcon,
+} from '../../dashboard/components/common/Icons3D.tsx'
 import { Badge } from '../../dashboard/components/common/Badge.tsx'
 import { TableSkeleton } from '../../components/ui/Feedback.tsx'
 import { salesOrderApi } from '../../api/salesOrderApi.js'
@@ -648,21 +654,21 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10" aria-labelledby="ord-title">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 id="ord-title" className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-            {section || 'Orders'}
+          <h1 id="ord-title" className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            {section && section !== 'Credit Sales' ? section : 'Sales Orders & Bulk Credit Sales'}
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Manage customer sales, dispatch statuses, invoices, and point-of-sale receipts.
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
+            Manage B2B bulk dispatches, wholesale credit orders, and invoice fulfilment tracking.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 py-0.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] bg-white text-[13px] font-medium text-[#1E2030] hover:bg-[#F8F7FC] hover:border-[#CFC9E2] transition-colors cursor-pointer whitespace-nowrap min-h-[40px] sm:min-h-[36px]"
           >
             <Printer size={15} />
             <span>Print</span>
@@ -671,7 +677,7 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
             type="button"
             onClick={exportCsv}
             disabled={loading || !!error || !orders.length}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 disabled:opacity-50"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] bg-white text-[13px] font-medium text-[#1E2030] hover:bg-[#F8F7FC] hover:border-[#CFC9E2] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 min-h-[40px] sm:min-h-[36px]"
           >
             <Download size={15} />
             <span>Export</span>
@@ -679,20 +685,20 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
           <button
             type="button"
             onClick={() => openForm()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs whitespace-nowrap active:scale-95"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[44px] sm:min-h-[36px]"
           >
-            <Plus size={16} className="text-white" />
-            <span className="text-white">Create Order</span>
+            <Plus size={16} />
+            <span>New Sales Order</span>
           </button>
         </div>
       </div>
 
       {message && (
         <div
-          className={`p-3.5 rounded-xl text-xs font-medium border ${
+          className={`p-3.5 rounded-[12px] text-xs font-medium border ${
             message.type === 'error'
-              ? 'bg-[#FDECEC] text-[#D64545] border-[#F9C2C2]'
-              : 'bg-[#E8F5EC] text-[#2E8B57] border-[#CDEBD5]'
+              ? 'bg-[#FDECEC] text-[#C53030] border-[#F9C2C2]'
+              : 'bg-[#E8F8EE] text-[#15803D] border-[#C6EED3]'
           }`}
           role={message.type === 'error' ? 'alert' : 'status'}
         >
@@ -701,71 +707,78 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
       )}
 
       {/* 4 Dashboard-style StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<ShoppingCart size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<PurchaseOrder3DIcon size={24} />}
+          tone="lavender"
           label="Total Orders"
           value={orders.length}
-          trend={`${stats.todayCount} today`}
-          isPositive={true}
+          subtext="Bulk, credit & standard orders"
           onClick={() => setTab('all')}
-          className={tab === 'all' ? 'ring-2 ring-[#381e12]' : ''}
+          className={tab === 'all' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<Truck size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#EBF2FA] text-[#2563EB]"
+          icon={<Suppliers3DIcon size={24} />}
+          tone="blue"
           label="Shipped / In Fulfilment"
           value={stats.inFulfilment}
-          trend={`${stats.fulfilUnits} units`}
-          isPositive={true}
+          subtext="Active packing & transit orders"
           onClick={() => setTab('processing')}
-          className={tab === 'processing' ? 'ring-2 ring-[#381e12]' : ''}
+          className={tab === 'processing' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<CheckCircle2 size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E8F5EC] text-[#2E8B57]"
+          icon={<Check3DIcon size={24} />}
+          tone="mint"
           label="Delivered / Completed"
           value={money(stats.todaySales)}
-          trend={`${stats.fulfilRate}% rate`}
-          isPositive={true}
+          subtext="Signed proof-of-delivery"
           onClick={() => setTab('completed')}
-          className={tab === 'completed' ? 'ring-2 ring-[#381e12]' : ''}
+          className={tab === 'completed' ? 'ring-2 ring-[#5329D6]' : ''}
         />
         <StatCard
-          icon={<Clock size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FFF4DC] text-[#D98E0B]"
+          icon={<Clock3DIcon size={24} />}
+          tone="cream"
           label="Pending Payment"
           value={stats.awaitingCount}
-          trend={stats.awaitingAmount ? money(stats.awaitingAmount) : 'Settled'}
-          isPositive={false}
+          subtext="Open receivables across orders"
           onClick={() => setTab('pending')}
-          className={tab === 'pending' ? 'ring-2 ring-[#381e12]' : ''}
+          className={tab === 'pending' ? 'ring-2 ring-[#5329D6]' : ''}
         />
       </div>
 
-      {/* Toolbar */}
-      <div className="bg-white rounded-2xl p-3 border border-[#EEE6DA] flex flex-col md:flex-row items-center justify-between gap-3 shadow-2xs">
-        {/* Search - expanded and flexible */}
-        <div className="relative flex-1 w-full md:w-auto min-w-[280px]">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A948A]" />
-          <input
-            ref={searchRef}
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by order #, invoice, customer, or product..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] placeholder-[#9A948A] focus:border-[#381e12] outline-none transition-colors"
-          />
+      {/* Segmented Pill Tabs + Right Search & Channel Filter (matching port 3000) */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="grid grid-cols-2 sm:inline-flex sm:items-center gap-1 p-1 bg-[#F6F5FB] border border-[#EAE8F4] rounded-[11px] w-full xl:w-auto">
+          {TABS.map((t) => {
+            const isActive = tab === t.id;
+            const count = orders.filter(t.match).length;
+            const shortLabel =
+              t.id === 'pending' ? 'Pending' : t.id === 'cancelled' ? 'Cancelled' : t.label;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`px-2.5 sm:px-3.5 py-1.5 text-[12px] sm:text-[13px] rounded-[8px] transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                    : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
+                }`}
+              >
+                <span>{shortLabel}</span>
+                <span className={`text-[11px] tabular-nums ${isActive ? 'text-[#5329D6]' : 'text-[#878CA1]'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Dropdowns */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0 flex-wrap sm:flex-nowrap">
-          {/* Channel Dropdown */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full xl:w-auto">
           <select
             value={channelFilter}
             onChange={(e) => setChannelFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white cursor-pointer outline-none focus:border-[#381e12] transition-colors"
+            className="w-full sm:w-auto shrink-0 whitespace-nowrap px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] hover:border-[#C7C2DC] text-[13px] text-[#181A25] bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors"
           >
             {channels.map((ch) => (
               <option key={ch.id} value={ch.id}>
@@ -774,22 +787,21 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
             ))}
           </select>
 
-          {/* Orders / Status Dropdown */}
-          <select
-            value={tab}
-            onChange={(e) => setTab(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-[#EEE6DA] text-xs text-[#1C1B18] bg-white cursor-pointer outline-none focus:border-[#381e12] transition-colors font-medium"
-          >
-            {TABS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full sm:flex-1 xl:flex-none xl:w-[275px]">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#969BB0]" />
+            <input
+              ref={searchRef}
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search order #, customer..."
+              className="w-full pl-10 pr-3.5 py-2 rounded-[10px] border border-[#E2E1EC] text-[13.5px] text-[#11131E] placeholder:text-[#969BB0] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors bg-white"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Table matching Product Page */}
+      {/* Table */}
       {loading && orders.length === 0 ? (
         <TableSkeleton
           columns={[
@@ -804,32 +816,32 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
           rows={6}
         />
       ) : visibleOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#EEE6DA] p-12 flex flex-col items-center justify-center text-center shadow-2xs">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF6EF] border border-[#EEE6DA] flex items-center justify-center text-[#9A948A] mb-3">
-            <Package size={22} className="stroke-[1.75]" />
+        <div className="bg-white rounded-[16px] border border-[#EAE9F2] p-12 flex flex-col items-center justify-center text-center">
+          <div className="w-11 h-11 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mb-3">
+            <Package size={20} className="stroke-[1.75]" />
           </div>
-          <h3 className="text-sm font-semibold text-[#1C1B18] text-center">No orders found</h3>
-          <p className="text-xs text-[#6B665E] mt-1 max-w-md text-center">
+          <h3 className="text-[15.5px] font-semibold text-[#11131E] text-center">No Orders Found</h3>
+          <p className="text-[13px] text-[#666B7F] mt-1 max-w-md text-center">
             {orders.length ? 'No orders match your filter criteria.' : 'No sales orders recorded yet.'}
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#EEE6DA] overflow-hidden shadow-2xs">
+        <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[800px]">
-              <thead className="sticky top-0 z-10 bg-[#FAF6EF] border-b border-[#EEE6DA] text-[#8C867A] text-[11px] font-semibold uppercase tracking-wider">
-                <tr>
-                  <th className="py-3 px-4 font-medium">Order ID</th>
-                  <th className="py-3 px-3 font-medium">Customer</th>
-                  <th className="py-3 px-3 font-medium">Date & Channel</th>
-                  <th className="py-3 px-3 font-medium text-center">Items</th>
-                  <th className="py-3 px-3 font-medium text-right">Total Amount</th>
-                  <th className="py-3 px-3 font-medium text-center">Payment</th>
-                  <th className="py-3 px-3 font-medium text-center">Status</th>
-                  <th className="py-3 px-4 text-right font-medium">Actions</th>
+            <table className="w-full text-left border-collapse min-w-[800px]">
+              <thead>
+                <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                  <th className="py-3 px-4">Order # & Type</th>
+                  <th className="py-3 px-4">Customer</th>
+                  <th className="py-3 px-4">Date & Channel</th>
+                  <th className="py-3 px-4 text-center">Items</th>
+                  <th className="py-3 px-4 text-right">Order Total</th>
+                  <th className="py-3 px-4 text-center">Payment</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEE6DA]/80">
+              <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
                 {paginatedOrders.map((order) => {
                   const customer = customerById.get(order.customerId);
                   const channel = channelOf(order);
@@ -840,16 +852,16 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
                     0
                   );
 
-                  let statusVariant = 'warning';
+                  let statusClasses = 'text-[#B45309] bg-[#FEF4E4]';
                   let statusLabel = order.status || 'Pending';
                   if (order.status === 'Completed') {
-                    statusVariant = 'success';
+                    statusClasses = 'text-[#15803D] bg-[#E8F8EE]';
                     statusLabel = 'Delivered';
                   } else if (order.status === 'Cancelled') {
-                    statusVariant = 'danger';
+                    statusClasses = 'text-[#C53030] bg-[#FDECEC]';
                     statusLabel = 'Cancelled';
                   } else if (order.paymentStatus === 'Paid') {
-                    statusVariant = 'info';
+                    statusClasses = 'text-[#5329D6] bg-[#EFEBFD]';
                     statusLabel = 'Shipped';
                   }
 
@@ -863,78 +875,80 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
                   return (
                     <tr
                       key={order.orderId}
-                      className="hover:bg-[#FAF6EF]/60 transition-colors group cursor-pointer"
+                      className="hover:bg-[#FAF9FF] transition-colors cursor-pointer"
                       onClick={() => setViewingOrder(order)}
                     >
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#1C1B18] text-[13px] group-hover:text-[#381e12] transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-[#5329D6] tabular-nums">
                           #{order.invoiceNumber || order.orderNumber}
                         </div>
                         {order.orderNumber && order.invoiceNumber && (
-                          <div className="text-[11px] text-[#9A948A]">{order.orderNumber}</div>
+                          <div className="text-[12px] text-[#666B7F]">{order.orderNumber}</div>
                         )}
                       </td>
 
-                      <td className="py-3 px-3">
-                        <div className="font-semibold text-[#1C1B18] text-[13px] flex items-center gap-1.5">
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-[#11131E] flex items-center gap-1.5">
                           <span>{order.customerName || 'Walk-in customer'}</span>
                           {order.billingType === 'wholesale' && (
-                            <span className="bg-[#EBF2FA] text-[#2563EB] text-[10px] font-semibold px-1.5 py-0.5 rounded border border-[#BFDBFE]">
+                            <span className="bg-[#EFEBFD] text-[#5329D6] text-[10.5px] font-semibold px-1.5 py-0.5 rounded">
                               B2B
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#9A948A]">
+                        <div className="text-[12px] text-[#666B7F]">
                           {customer?.phone || order.customerSnapshot?.phone || 'Direct Sale'}
                         </div>
                       </td>
 
-                      <td className="py-3 px-3">
-                        <div className="text-[#1C1B18] text-xs font-medium">
+                      <td className="py-3.5 px-4">
+                        <div className="text-[#11131E] text-[12.5px] font-medium tabular-nums">
                           {new Date(order.createdAt).toLocaleDateString('en-GB', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric',
                           })}
                         </div>
-                        <div className="text-[11px] font-medium text-[#2563EB]">
+                        <div className="text-[11.5px] font-medium text-[#5329D6]">
                           {channelLabel}
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-center text-[#6B665E]">
-                        <span className="font-semibold text-[#1C1B18]">{totalItemsCount}</span> items{' '}
-                        <span className="text-[11px] text-[#9A948A]">({totalUnitsCount} pcs)</span>
+                      <td className="py-3.5 px-4 text-center text-[#4E5266] tabular-nums">
+                        <span className="font-semibold text-[#11131E]">{totalItemsCount}</span> items{' '}
+                        <span className="text-[12px] text-[#666B7F]">({totalUnitsCount} pcs)</span>
                       </td>
 
-                      <td className="py-3 px-3 text-right">
-                        <div className="font-bold text-[#1C1B18] text-sm tabular-nums">
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="font-bold text-[#11131E] tabular-nums">
                           {money(order.totalAmount)}
                         </div>
                         {order.paymentStatus !== 'Paid' && (
-                          <div className="text-[11px] text-[#D98E0B] tabular-nums">
+                          <div className="text-[11.5px] text-[#B45309] tabular-nums">
                             Due: {money(order.balanceDue || order.totalAmount)}
                           </div>
                         )}
                       </td>
 
-                      <td className="py-3 px-3 text-center">
+                      <td className="py-3.5 px-4 text-center">
                         <Badge variant={paymentVariant}>{order.paymentStatus || 'Pending'}</Badge>
                       </td>
 
-                      <td className="py-3 px-3 text-center">
-                        <Badge variant={statusVariant}>{statusLabel}</Badge>
+                      <td className="py-3.5 px-4">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-[7px] text-[12px] font-semibold whitespace-nowrap ${statusClasses}`}>
+                          {statusLabel}
+                        </span>
                       </td>
 
                       <td
-                        className="py-3 px-4 text-right"
+                        className="py-3.5 px-4 text-right"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => setViewingOrder(order)}
-                            className="p-1.5 rounded-lg text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#5329D6] hover:bg-[#F3F0FF] transition-colors cursor-pointer"
                             title="View Invoice"
                             aria-label="View Invoice"
                           >
@@ -944,7 +958,7 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
                             <button
                               type="button"
                               onClick={() => openForm(order)}
-                              className="p-1.5 rounded-lg text-[#6B665E] hover:text-[#1C1B18] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#4E5266] hover:bg-[#F3F2F8] transition-colors cursor-pointer"
                               title="Edit Order"
                               aria-label="Edit Order"
                             >
@@ -955,7 +969,7 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
                             <button
                               type="button"
                               onClick={() => cancelOrder(order)}
-                              className="p-1.5 rounded-lg text-[#D64545] hover:text-[#B33535] hover:bg-[#FDECEC] transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#C53030] hover:bg-[#FDECEC] transition-colors cursor-pointer"
                               title="Cancel Order"
                               aria-label="Cancel Order"
                             >
@@ -973,7 +987,7 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
 
           {/* Pagination Footer */}
           {totalPages > 1 && (
-            <div className="p-3 border-t border-[#EEE6DA] flex items-center justify-between text-xs text-[#6B665E]">
+            <div className="p-3 border-t border-[#EAE9F2] flex items-center justify-between text-xs text-[#666B7F]">
               <span>
                 Showing {Math.min((currentPage - 1) * pageSize + 1, visibleOrders.length)} to{' '}
                 {Math.min(currentPage * pageSize, visibleOrders.length)} of {visibleOrders.length} orders
@@ -983,18 +997,18 @@ function SalesOrders({ business = {}, creditSales = false, section = 'Credit Sal
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded-lg border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                  className="px-2.5 py-1 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                 >
                   Previous
                 </button>
-                <span className="px-2 font-medium text-[#1C1B18]">
+                <span className="px-2 font-medium text-[#11131E]">
                   {currentPage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-2.5 py-1 rounded-lg border border-[#EEE6DA] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                  className="px-2.5 py-1 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                 >
                   Next
                 </button>

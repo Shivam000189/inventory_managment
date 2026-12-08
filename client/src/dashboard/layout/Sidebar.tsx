@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Box,
   LayoutGrid,
   Layers,
   ShoppingBag,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { isPharmacyBusiness } from '../../shared/industryConfig';
+import { PaylanceLogoMark } from '../../features/landing/components/Icons';
 
 interface SidebarProps {
   isOpenMobile: boolean;
@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
         };
       case 'clothing':
         return {
-          label: 'CLOTHING & APPAREL',
+          label: 'CLOTHING',
           items: [
             {
               label: 'Size Management',
@@ -401,14 +401,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
         icon: CircleDot,
         items: [
           {
-            label: 'Business Profile',
-            path: '/settings',
-            matchPaths: ['/business-profile'],
-          },
-          {
             label: 'Settings',
             path: '/settings',
-            matchPaths: ['/settings', '/settings'],
+            matchPaths: ['/settings'],
           },
         ],
       },
@@ -471,12 +466,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
 
       {/* Sidebar container */}
       <aside
-        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-64 min-w-64 max-w-64 h-screen lg:h-full bg-white border-r border-[#EEE6DA] flex flex-col justify-between transition-transform duration-200 ease-out lg:translate-x-0 ${isOpenMobile ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-64 min-w-64 max-w-64 h-screen lg:h-full bg-white border-r border-[#E5EAF2] flex flex-col justify-between transition-transform duration-200 ease-out lg:translate-x-0 ${isOpenMobile ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
           } shrink-0`}
       >
         <div className="flex-1 min-h-0 flex flex-col">
-          {/* Logo Mark + Wordmark (Original Brand) */}
-          <div className="h-16 shrink-0 flex items-center justify-between px-5 border-b border-[#EEE6DA]">
+          {/* Logo Mark + Wordmark (StockRoom Brand) */}
+          <div className="h-16 shrink-0 flex items-center justify-between px-5 border-b border-[#E5EAF2]">
             <div
               role="button"
               tabIndex={0}
@@ -487,14 +482,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                   handleNavClick(isAdmin ? '/overview' : '/pos');
                 }
               }}
-              className="flex items-center gap-2.5 cursor-pointer hover:opacity-85 transition-opacity min-w-0 focus:outline-none"
-              title={businessProfile?.name || 'Inventory'}
+              className="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity min-w-0 focus:outline-none"
+              title={businessProfile?.name || 'StockRoom'}
             >
-              <div className="w-8 h-8 rounded-xl bg-[#1C1B18] text-white flex items-center justify-center shadow-xs shrink-0">
-                <Box size={18} strokeWidth={2.2} />
-              </div>
-              <span className="text-[18px] font-bold tracking-tight text-[#1C1B18] truncate">
-                Inventory
+              <PaylanceLogoMark className="w-8 h-8 shrink-0" />
+              <span className="text-[18px] font-semibold tracking-[-0.025em] text-[#0B0F1A] truncate">
+                StockRoom
               </span>
             </div>
 
@@ -502,7 +495,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF] hover:text-[#1C1B18] transition-colors cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
               aria-label="Close sidebar"
             >
               <X size={18} />
@@ -514,7 +507,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
             {!isAdmin ? (
               /* Salesperson Mode */
               <div className="space-y-1">
-                <div className="px-3 py-1 text-[11px] font-semibold text-[#9A948A] uppercase tracking-wider">
+                <div className="px-3 py-1 text-[11px] font-semibold text-[#6B7686] uppercase tracking-wider">
                   Sales Terminal
                 </div>
                 <button
@@ -523,12 +516,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                     handleNavClick('/pos');
                     setPosActiveTab('new_bill');
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all cursor-pointer ${activeRoute.startsWith('/pos') && posActiveTab === 'new_bill'
-                      ? 'bg-[#F4EDE2] text-[#1C1B18] font-bold shadow-2xs'
-                      : 'text-[#5A544A] hover:bg-[#FAF6EF] hover:text-[#1C1B18]'
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${activeRoute.startsWith('/pos') && posActiveTab === 'new_bill'
+                      ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
+                      : 'text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A]'
                     }`}
                 >
-                  <ShoppingCart size={17} strokeWidth={1.8} className="text-[#8C6D4F]" />
+                  <ShoppingCart size={17} strokeWidth={1.8} className={activeRoute.startsWith('/pos') && posActiveTab === 'new_bill' ? 'text-[#3B82F6]' : 'text-[#6B7686]'} />
                   <span>New Bill</span>
                 </button>
                 <button
@@ -537,12 +530,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                     handleNavClick('/pos');
                     setPosActiveTab('bills');
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all cursor-pointer ${activeRoute.startsWith('/pos') && posActiveTab === 'bills'
-                      ? 'bg-[#F4EDE2] text-[#1C1B18] font-bold shadow-2xs'
-                      : 'text-[#5A544A] hover:bg-[#FAF6EF] hover:text-[#1C1B18]'
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] font-medium transition-all cursor-pointer ${activeRoute.startsWith('/pos') && posActiveTab === 'bills'
+                      ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
+                      : 'text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A]'
                     }`}
                 >
-                  <Receipt size={17} strokeWidth={1.8} className="text-[#8C6D4F]" />
+                  <Receipt size={17} strokeWidth={1.8} className={activeRoute.startsWith('/pos') && posActiveTab === 'bills' ? 'text-[#3B82F6]' : 'text-[#6B7686]'} />
                   <span>My Bills</span>
                 </button>
               </div>
@@ -553,12 +546,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 <button
                   type="button"
                   onClick={() => handleNavClick('/overview')}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${isOverviewActive
-                      ? 'bg-[#F4EDE2] text-[#1C1B18] font-bold shadow-2xs'
-                      : 'text-[#5A544A] hover:bg-[#FAF6EF] hover:text-[#1C1B18] font-medium'
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all cursor-pointer ${isOverviewActive
+                      ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
+                      : 'text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A] font-medium'
                     }`}
                 >
-                  <LayoutGrid size={17} strokeWidth={2} className="shrink-0 text-[#8C6D4F]" />
+                  <LayoutGrid size={17} strokeWidth={2} className={`shrink-0 ${isOverviewActive ? 'text-[#3B82F6]' : 'text-[#6B7686]'}`} />
                   <span>Dashboard Overview</span>
                 </button>
 
@@ -574,16 +567,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                       <button
                         type="button"
                         onClick={() => toggleSection(section.id)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-bold tracking-wider uppercase transition-colors cursor-pointer ${hasActiveChild
-                            ? 'text-[#1C1B18] bg-[#FAF6EF]/70'
-                            : 'text-[#5A544A] hover:text-[#1C1B18] hover:bg-[#FAF6EF]/50'
+                        className={`w-full flex items-center justify-between px-3.5 min-h-[44px] lg:min-h-0 py-2 rounded-xl text-[11.5px] font-bold tracking-wider uppercase transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] ${hasActiveChild
+                            ? 'text-[#3B82F6] bg-[#EFF6FF]/60'
+                            : 'text-[#4C5564] hover:text-[#0B0F1A] hover:bg-[#F3F6FB]'
                           }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Icon size={16} strokeWidth={2} className="shrink-0 text-[#8C6D4F]" />
+                          <Icon size={16} strokeWidth={2} className={`shrink-0 ${hasActiveChild ? 'text-[#3B82F6]' : 'text-[#6B7686]'}`} />
                           <span className="truncate">{section.label}</span>
                         </div>
-                        <span className="text-[#8C8479] shrink-0">
+                        <span className="text-[#6B7686] shrink-0">
                           {isExpanded ? (
                             <ChevronUp size={14} strokeWidth={2.5} />
                           ) : (
@@ -610,9 +603,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                                   key={subItem.label}
                                   type="button"
                                   onClick={() => handleNavClick(subItem.path)}
-                                  className={`w-full text-left pl-9 pr-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${isSubActive
-                                      ? 'bg-[#F4EDE2] text-[#1C1B18] font-bold shadow-2xs'
-                                      : 'text-[#6B6357] hover:text-[#1C1B18] hover:bg-[#FAF6EF] font-medium'
+                                  className={`w-full text-left pl-9 pr-3 min-h-[44px] lg:min-h-0 py-2 rounded-full text-[13px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] ${isSubActive
+                                      ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
+                                      : 'text-[#4C5564] hover:text-[#0B0F1A] hover:bg-[#F3F6FB] font-medium'
                                     }`}
                                 >
                                   {subItem.label}
@@ -631,7 +624,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
         </div>
 
         {/* Bottom Business Switcher Chip & User Info */}
-        <div className="shrink-0 p-3.5 border-t border-[#EEE6DA] space-y-2.5">
+        <div className="shrink-0 p-3.5 border-t border-[#E5EAF2] space-y-2.5">
           <div
             role={isAdmin ? 'button' : undefined}
             tabIndex={isAdmin ? 0 : undefined}
@@ -642,28 +635,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 handleNavClick('/settings');
               }
             }}
-            className={`bg-[#FAF6EF] ${isAdmin ? 'hover:bg-[#F4EDE2] cursor-pointer' : 'cursor-default'
-              } transition-colors rounded-xl p-2.5 flex items-center justify-between border border-[#EEE6DA]/80 focus:outline-none`}
+            className={`bg-[#F8FAFC] ${isAdmin ? 'hover:bg-[#EFF6FF] hover:border-[#BFDBFE] cursor-pointer' : 'cursor-default'
+              } transition-colors rounded-xl p-2.5 flex items-center justify-between border border-[#E5EAF2] focus:outline-none`}
             title={isAdmin ? 'Business Settings' : businessProfile?.name || 'My Business'}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs font-semibold text-[#1C1B18] truncate">
+              <div className="text-xs font-semibold text-[#0B0F1A] truncate">
                 {businessProfile?.name || 'My Business'}
               </div>
-              <div className="text-[10.5px] text-[#6B665E] truncate capitalize">
+              <div className="text-[11px] text-[#6B7686] truncate capitalize">
                 {businessProfile?.businessType || (isAdmin ? 'Admin Portal' : 'Sales Terminal')}
               </div>
             </div>
-            <div className="w-2 h-2 rounded-full bg-[#7FAE82] shrink-0" title="Active" />
+            <div className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" title="Active" />
           </div>
 
           {/* User Row with Direct Sign Out */}
           <div className="flex items-center justify-between px-1 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#1C1B18] text-[#F4EDE2] text-[10px] font-bold flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#3B82F6] text-[10px] font-bold flex items-center justify-center shrink-0">
                 {currentUser?.avatarInitials || 'US'}
               </div>
-              <span className="text-[#1C1B18] font-medium truncate text-[11.5px]">
+              <span className="text-[#0B0F1A] font-medium truncate text-[12px]">
                 {currentUser?.name || (isAdmin ? 'Admin' : 'Salesperson')}
               </span>
             </div>
@@ -673,11 +666,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 onCloseMobile();
                 await logout();
               }}
-              className="p-1.5 rounded-lg text-[#9A948A] hover:text-[#DC2626] hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] lg:min-h-[34px] lg:min-w-[34px] inline-flex items-center justify-center rounded-lg text-[#6B7686] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
               title="Sign Out"
               aria-label="Sign Out"
             >
-              <LogOut size={14} />
+              <LogOut size={15} />
             </button>
           </div>
         </div>

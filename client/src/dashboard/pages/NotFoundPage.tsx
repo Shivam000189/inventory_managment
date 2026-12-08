@@ -7,15 +7,15 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 animate-in fade-in duration-150">
-      <div className="w-16 h-16 rounded-3xl bg-[#FAF6EF] text-[#6B665E] flex items-center justify-center mb-4 border border-[#EEE6DA]">
+      <div className="w-16 h-16 rounded-3xl bg-[#FAF9FF] text-[#666B7F] flex items-center justify-center mb-4 border border-[#EEE6DA]">
         <FileQuestion size={32} strokeWidth={1.75} />
       </div>
 
-      <h1 className="text-2xl font-bold text-[#1C1B18] tracking-tight">
+      <h1 className="text-2xl font-bold text-[#11131E] tracking-tight">
         Page Not Found (404)
       </h1>
 
-      <p className="text-sm text-[#6B665E] max-w-md mt-2 leading-relaxed">
+      <p className="text-sm text-[#666B7F] max-w-md mt-2 leading-relaxed">
         The requested screen or URL route does not exist in Inventory.
       </p>
 
@@ -25,7 +25,7 @@ export const NotFoundPage: React.FC = () => {
           onClick={() =>
             navigate(currentUser.role === 'admin' ? '/overview' : '/pos')
           }
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5329D6] hover:bg-[#451EB8] text-white text-xs font-semibold shadow-xs cursor-pointer"
         >
           <ArrowLeft size={15} />
           <span>Back to {currentUser.role === 'admin' ? 'Overview' : 'POS'}</span>

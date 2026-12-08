@@ -1,7 +1,14 @@
 import { getPgPool } from '../config/supabase.js'
+import { withTransaction } from '../config/db.js'
 import { ApiError } from '../utils/ApiError.js'
 import { toObjectId, toNumber, assert } from '../validators/assert.js'
 import { applyStockChange } from './inventoryService.js'
+import { audit } from '../utils/audit.js'
+
+function stripBusinessFields(payload = {}) {
+  const { business, businessId, business_id, ...rest } = payload || {}
+  return rest
+}
 
 export async function listBatches(businessId, { productId, status, search, limit = 100 } = {}) {
   const pool = getPgPool()
@@ -32,8 +39,8 @@ export async function listBatches(businessId, { productId, status, search, limit
       b.updated_at AS "updatedAt",
       ROUND(EXTRACT(EPOCH FROM (b.expiry_date - NOW())) / 86400) AS "daysUntilExpiry"
     FROM product_batches b
-    JOIN products p ON p.id = b.product_id
-    LEFT JOIN suppliers s ON s.id = b.supplier_id
+    JOIN products p ON p.id = b.product_id AND p.business_id = b.business_id
+    LEFT JOIN suppliers s ON s.id = b.supplier_id AND s.business_id = b.business_id
     WHERE b.business_id = $1
   `
   const params = [bId]
@@ -95,29 +102,34 @@ export async function listBatches(businessId, { productId, status, search, limit
   })
 }
 
-export async function createBatch(businessId, payload, createdBy = '') {
-  const pool = getPgPool()
+export async function createBatch(businessId, rawPayload, createdBy = '') {
+  const payload = stripBusinessFields(rawPayload)
   const bId = toObjectId(businessId, 'businessId')
   const productId = toObjectId(payload.productId, 'productId')
   const batchNumber = String(payload.batchNumber || '').trim()
-  assert(batchNumber, 400, 'Batch number is required.')
-  assert(payload.expiryDate, 400, 'Expiry date is required.')
+  assert(batchNumber, 'Batch number is required.', 400)
+  assert(payload.expiryDate, 'Expiry date is required.', 400)
 
-  const mrp = toNumber(payload.mrp ?? payload.sellingPrice, 0)
-  const purchasePrice = toNumber(payload.purchasePrice, 0)
-  const sellingPrice = toNumber(payload.sellingPrice ?? mrp, 0)
-  const quantity = toNumber(payload.quantity ?? payload.currentStock, 0)
+  const mrp = toNumber(payload.mrp ?? payload.sellingPrice ?? 0, 'MRP', { min: 0 })
+  const purchasePrice = toNumber(payload.purchasePrice ?? 0, 'Purchase price', { min: 0 })
+  const sellingPrice = toNumber(payload.sellingPrice ?? mrp ?? 0, 'Selling price', { min: 0 })
+  const quantity = toNumber(payload.quantity ?? payload.currentStock ?? 0, 'Quantity', { min: 0 })
+  const supplierId = payload.supplierId ? toObjectId(payload.supplierId, 'supplierId') : null
 
-  // Verify product exists and belongs to business
-  const pCheck = await pool.query(
-    'SELECT id, name, sku, current_stock FROM products WHERE business_id = $1 AND id = $2',
-    [bId, productId],
-  )
-  if (pCheck.rows.length === 0) throw ApiError.notFound('Medicine not found in catalog.')
+  return withTransaction(async (client) => {
+    const pCheck = await client.query(
+      'SELECT id, name, sku, current_stock FROM products WHERE business_id = $1 AND id = $2 FOR UPDATE',
+      [bId, productId],
+    )
+    if (pCheck.rows.length === 0) throw ApiError.notFound('Medicine not found in catalog.')
 
-  const client = await pool.connect()
-  try {
-    await client.query('BEGIN')
+    if (supplierId) {
+      const sCheck = await client.query(
+        'SELECT id FROM suppliers WHERE business_id = $1 AND id = $2',
+        [bId, supplierId],
+      )
+      if (sCheck.rows.length === 0) throw ApiError.badRequest('Supplier not found in this business.')
+    }
 
     const insertSql = `
       INSERT INTO product_batches (
@@ -146,112 +158,95 @@ export async function createBatch(businessId, payload, createdBy = '') {
       purchasePrice,
       sellingPrice,
       quantity,
-      payload.supplierId || null,
+      supplierId,
       payload.notes || '',
     ])
 
-    // Update product stock and primary batch info if quantity > 0
     if (quantity > 0) {
-      await client.query(
-        `UPDATE products 
-         SET current_stock = current_stock + $1,
-             batch_number = COALESCE(NULLIF(batch_number, ''), $2),
-             expiry_date = COALESCE(expiry_date, $3),
-             mrp = GREATEST(mrp, $4),
-             updated_at = NOW()
-         WHERE business_id = $5 AND id = $6`,
-        [quantity, batchNumber, payload.expiryDate, mrp, bId, productId],
-      )
-
-      // Record stock transaction
-      await client.query(
-        `INSERT INTO stock_transactions (
-          business_id, product_id, type, quantity, reason,
-          batch_number, expiry_date, unit_cost, created_by
-        ) VALUES ($1, $2, 'stock_in', $3, $4, $5, $6, $7, $8)`,
-        [
-          bId,
+      await applyStockChange(
+        {
+          businessId: bId,
           productId,
+          type: 'stock_in',
           quantity,
-          `New batch lot ${batchNumber} added`,
+          reason: `New batch lot ${batchNumber} added`,
           batchNumber,
-          payload.expiryDate,
-          purchasePrice,
-          createdBy || 'system',
-        ],
+          expiryDate: payload.expiryDate,
+          unitCost: purchasePrice,
+          createdBy: createdBy || 'system',
+        },
+        client,
+      )
+      await client.query(
+        `UPDATE products
+         SET mrp = GREATEST(mrp, $1),
+             updated_at = NOW()
+         WHERE business_id = $2 AND id = $3`,
+        [mrp, bId, productId],
       )
     }
 
-    await client.query('COMMIT')
     return insertRes.rows[0]
-  } catch (err) {
-    await client.query('ROLLBACK')
-    throw err
-  } finally {
-    client.release()
-  }
+  })
 }
 
-export async function disposeBatch(businessId, batchId, { quantity, reason = 'Expired medicine disposal' }, user = '') {
-  const pool = getPgPool()
+export async function disposeBatch(businessId, batchId, rawPayload = {}, user = '') {
+  const payload = stripBusinessFields(rawPayload)
   const bId = toObjectId(businessId, 'businessId')
   const batchUuid = toObjectId(batchId, 'batchId')
-  const qty = toNumber(quantity, 0)
-  assert(qty > 0, 400, 'Disposal quantity must be greater than zero.')
+  const qty = toNumber(payload.quantity, 'Disposal quantity', { min: 1 })
+  const reason = String(payload.reason || 'Expired medicine disposal').trim()
 
-  const client = await pool.connect()
-  try {
-    await client.query('BEGIN')
-
+  return withTransaction(async (client) => {
     const batchRes = await client.query(
-      `SELECT b.*, p.name AS "productName" 
-       FROM product_batches b 
-       JOIN products p ON p.id = b.product_id 
+      `SELECT b.*, p.name AS "productName"
+       FROM product_batches b
+       JOIN products p ON p.id = b.product_id AND p.business_id = b.business_id
        WHERE b.business_id = $1 AND b.id = $2 FOR UPDATE`,
       [bId, batchUuid],
     )
     if (batchRes.rows.length === 0) throw ApiError.notFound('Batch lot not found.')
     const batch = batchRes.rows[0]
 
+    if (Number(batch.current_stock) <= 0) {
+      throw ApiError.conflict(`Batch lot ${batch.batch_number} is already depleted/disposed.`)
+    }
     if (Number(batch.current_stock) < qty) {
-      throw new ApiError(400, `Cannot dispose ${qty} units. Lot only has ${batch.current_stock} units on hand.`)
+      throw ApiError.badRequest(`Cannot dispose ${qty} units. Lot only has ${batch.current_stock} units on hand.`)
     }
 
     await client.query(
-      'UPDATE product_batches SET current_stock = current_stock - $1, updated_at = NOW() WHERE id = $2',
-      [qty, batchUuid],
+      'UPDATE product_batches SET current_stock = current_stock - $1, updated_at = NOW() WHERE business_id = $2 AND id = $3',
+      [qty, bId, batchUuid],
     )
 
-    await client.query(
-      'UPDATE products SET current_stock = GREATEST(0, current_stock - $1), updated_at = NOW() WHERE id = $2',
-      [qty, batch.product_id],
+    await applyStockChange(
+      {
+        businessId: bId,
+        productId: batch.product_id,
+        type: 'stock_out',
+        quantity: qty,
+        reason: reason || `Batch ${batch.batch_number} outward disposal`,
+        referenceId: String(batchUuid),
+        batchNumber: batch.batch_number,
+        expiryDate: batch.expiry_date,
+        unitCost: batch.purchase_price,
+        createdBy: user || 'system',
+        allowNegative: true,
+      },
+      client,
     )
 
-    await client.query(
-      `INSERT INTO stock_transactions (
-        business_id, product_id, type, quantity, reason,
-        batch_number, expiry_date, unit_cost, created_by
-      ) VALUES ($1, $2, 'stock_out', $3, $4, $5, $6, $7, $8)`,
-      [
-        bId,
-        batch.product_id,
-        -qty,
-        reason || `Batch ${batch.batch_number} outward disposal`,
-        batch.batch_number,
-        batch.expiry_date,
-        batch.purchase_price,
-        user || 'system',
-      ],
-    )
+    await audit(client, { businessId: bId }, {
+      action: 'batch.dispose',
+      entity: 'product_batch',
+      entityId: String(batchUuid),
+      before: { currentStock: Number(batch.current_stock) },
+      after: { currentStock: Number(batch.current_stock) - qty, quantity: qty, reason },
+    })
 
-    await client.query('COMMIT')
     return { success: true, message: `Disposed ${qty} units from lot ${batch.batch_number}.` }
-  } catch (err) {
-    await client.query('ROLLBACK')
-    throw err
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function getPharmacySummary(businessId) {

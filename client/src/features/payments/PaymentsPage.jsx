@@ -17,6 +17,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { StatCard } from '../../dashboard/components/common/StatCard.tsx';
+import {
+  PaymentCoin3DIcon,
+  StockIn3DIcon,
+  StockOut3DIcon,
+  Clock3DIcon,
+} from '../../dashboard/components/common/Icons3D.tsx';
 import { Badge } from '../../dashboard/components/common/Badge.tsx';
 import { TableSkeleton } from '../../components/ui/Feedback.tsx';
 import { paymentApi } from '../../api/paymentApi.js';
@@ -304,22 +310,22 @@ export default function PaymentsPage({ business = {}, account = {} }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-150 pb-10" aria-labelledby="pay-title">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 id="pay-title" className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight">
-            Payments Ledger
+          <h1 id="pay-title" className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight">
+            Payments & Collections
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
-            Record customer sales inflows, manage vendor disbursements, and track real-time settlements.
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
+            Track customer receipts, supplier payouts, UPI/NEFT settlements, and printable vouchers.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#EBE8E2] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF9F7] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] bg-white text-[13px] font-medium text-[#1E2030] hover:bg-[#F8F7FC] hover:border-[#CFC9E2] transition-colors cursor-pointer whitespace-nowrap min-h-[40px] sm:min-h-[36px]"
           >
             <Printer size={15} />
             <span>Print</span>
@@ -328,7 +334,7 @@ export default function PaymentsPage({ business = {}, account = {} }) {
             type="button"
             onClick={exportCsv}
             disabled={!filteredPayments.length}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EBE8E2] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF9F7] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95 disabled:opacity-50"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E2E1EC] bg-white text-[13px] font-medium text-[#1E2030] hover:bg-[#F8F7FC] hover:border-[#CFC9E2] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 min-h-[40px] sm:min-h-[36px]"
           >
             <Download size={15} />
             <span>Export</span>
@@ -336,10 +342,10 @@ export default function PaymentsPage({ business = {}, account = {} }) {
           <button
             type="button"
             onClick={handleOpenDrawer}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#381e12] hover:bg-[#2a160d] text-[#ffffff] font-medium text-[13px] rounded-lg transition-colors shadow-sm cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#5329D6] hover:bg-[#451EB8] text-white font-semibold text-[13px] rounded-[10px] transition-colors cursor-pointer whitespace-nowrap min-h-[44px] sm:min-h-[36px]"
           >
-            <Plus size={16} className="text-[#ffffff]" />
-            <span className="text-[#ffffff]">Record Payment</span>
+            <Plus size={16} />
+            <span>Record Payment</span>
           </button>
         </div>
       </div>
@@ -347,10 +353,10 @@ export default function PaymentsPage({ business = {}, account = {} }) {
       {/* Global Alert Notification */}
       {globalMessage && (
         <div
-          className={`p-3.5 rounded-xl text-xs font-medium border ${
+          className={`p-3.5 rounded-[12px] text-xs font-medium border ${
             globalMessage.type === 'error'
-              ? 'bg-[#FDECEC] text-[#D64545] border-[#F9C2C2]'
-              : 'bg-[#E8F5EC] text-[#2E8B57] border-[#CDEBD5]'
+              ? 'bg-[#FDECEC] text-[#C53030] border-[#F9C2C2]'
+              : 'bg-[#E8F8EE] text-[#15803D] border-[#C6EED3]'
           }`}
           role={globalMessage.type === 'error' ? 'alert' : 'status'}
         >
@@ -358,170 +364,140 @@ export default function PaymentsPage({ business = {}, account = {} }) {
         </div>
       )}
 
-      {/* 4 StatCards matching Stock Ledger style */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 4 StatCards (matching port 3000) */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<Receipt size={18} strokeWidth={2.2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<PaymentCoin3DIcon size={24} />}
+          tone="lavender"
           label="Today's Collections"
           value={money(stats.salesToday)}
-          trend={`${stats.salesTxns} collections today`}
-          isPositive={true}
+          subtext="Cash, UPI & bank inflows today"
         />
         <StatCard
-          icon={<CreditCard size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#EBF3FC] text-[#2563EB]"
+          icon={<StockIn3DIcon size={24} />}
+          tone="mint"
           label="Total Receipts"
           value={payments.length.toLocaleString('en-IN')}
-          trend={`${payments.filter((p) => p.type === 'sale').length} inflows recorded`}
-          isPositive={true}
+          subtext="Customer payments settled"
         />
         <StatCard
-          icon={<ArrowUpRight size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FEF3C7] text-[#D97706]"
+          icon={<StockOut3DIcon size={24} />}
+          tone="blue"
           label="Vendor Outflows"
           value={money(stats.purchasesOut)}
-          trend={`${stats.vendorCount} vendors paid`}
-          isPositive={true}
+          subtext="Disbursed to suppliers"
         />
         <StatCard
-          icon={<Clock size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FEE2E2] text-[#DC2626]"
+          icon={<Clock3DIcon size={24} />}
+          tone="cream"
           label="Outstanding Dues"
           value={money(stats.duesTotal)}
-          trend={`${stats.duesCount} open invoices pending`}
-          isPositive={false}
+          subtext="Pending customer receivables"
         />
       </div>
 
-      {/* Filter and Search Bar (Dropdown alongside Search) */}
-      <div className="bg-white rounded-xl border border-[#EBE8E2] p-3.5 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Box & Dropdown */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
-            {/* Search Box */}
-            <div className="relative flex-1 min-w-[240px]">
-              <Search
-                size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C827A]"
-              />
-              <input
-                type="text"
-                placeholder="Search receipt #, party, customer, order ref..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] placeholder-[#8C827A] transition-all"
-              />
-            </div>
-
-            {/* Type Dropdown */}
-            <div className="relative sm:w-44">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C827A] pointer-events-none">
-                <Filter size={14} />
-              </div>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full pl-8 pr-8 py-2 bg-[#FAF9F7] text-[13px] font-medium border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] cursor-pointer transition-all appearance-none"
-              >
-                <option value="All">All Transactions</option>
-                <option value="sale">Customer Inflows</option>
-                <option value="purchase">Vendor Outflows</option>
-              </select>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C827A] pointer-events-none text-[9px]">
-                ▼
-              </div>
-            </div>
-
-            {/* Mode Dropdown */}
-            <div className="relative sm:w-40">
-              <select
-                value={methodFilter}
-                onChange={(e) => setMethodFilter(e.target.value)}
-                className="w-full pl-3 pr-8 py-2 bg-[#FAF9F7] text-[13px] font-medium border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] cursor-pointer transition-all appearance-none"
-              >
-                <option value="All">All Modes</option>
-                <option value="UPI">UPI</option>
-                <option value="Cash">Cash</option>
-                <option value="Card">Card</option>
-                <option value="Bank transfer">Bank Transfer</option>
-                <option value="Credit">Credit</option>
-              </select>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C827A] pointer-events-none text-[9px]">
-                ▼
-              </div>
-            </div>
-          </div>
-
-          {/* Reset button */}
-          {(searchQuery || typeFilter !== 'All' || methodFilter !== 'All') && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setTypeFilter('All');
-                setMethodFilter('All');
-              }}
-              className="text-[12px] font-medium text-[#8C827A] hover:text-[#381e12] px-2 py-1 transition-colors self-end sm:self-center cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
+      {/* Full-Width Filter Bar Card (matching port 3000) */}
+      <div className="bg-white rounded-[15px] border border-[#EAE9F2] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        {/* Search Box */}
+        <div className="relative flex-1 min-w-0">
+          <Search
+            size={15}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#969BB0]"
+          />
+          <input
+            type="text"
+            placeholder="Search receipt #, invoice ref, customer or supplier..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-3.5 py-2 bg-white text-[13.5px] border border-[#E2E1EC] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] text-[#11131E] placeholder:text-[#969BB0] transition-colors"
+          />
         </div>
+
+        {/* Type Dropdown */}
+        <div className="relative w-full sm:w-[195px] shrink-0">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#666B7F] pointer-events-none">
+            <Filter size={14} />
+          </div>
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="w-full pl-8 pr-3.5 py-2 bg-white text-[13px] font-medium whitespace-nowrap border border-[#E2E1EC] hover:border-[#C7C2DC] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] text-[#181A25] cursor-pointer transition-colors"
+          >
+            <option value="All">All Transactions</option>
+            <option value="sale">Customer Receipts</option>
+            <option value="purchase">Vendor Outflows</option>
+          </select>
+        </div>
+
+        {/* Mode Dropdown */}
+        <div className="relative w-full sm:w-[160px] shrink-0">
+          <select
+            value={methodFilter}
+            onChange={(e) => setMethodFilter(e.target.value)}
+            className="w-full pl-3.5 pr-3.5 py-2 bg-white text-[13px] font-medium whitespace-nowrap border border-[#E2E1EC] hover:border-[#C7C2DC] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] text-[#181A25] cursor-pointer transition-colors"
+          >
+            <option value="All">All Modes</option>
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Bank transfer">Bank Transfer</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </div>
+
+        {/* Reset button */}
+        {(searchQuery || typeFilter !== 'All' || methodFilter !== 'All') && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setTypeFilter('All');
+              setMethodFilter('All');
+            }}
+            className="text-[12px] font-semibold text-[#666B7F] hover:text-[#5329D6] px-3 py-1.5 rounded-[10px] hover:bg-[#F3F0FF] transition-colors self-end sm:self-center shrink-0 cursor-pointer"
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
       {/* Table Section */}
-      <div className="bg-white rounded-xl border border-[#EBE8E2] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
         {loading && payments.length === 0 ? (
           <TableSkeleton rows={8} />
         ) : filteredPayments.length === 0 ? (
-          <div className="py-16 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#FAF6F0] text-[#381e12] flex items-center justify-center mx-auto mb-3">
+          <div className="py-16 text-center px-4">
+            <div className="w-12 h-12 rounded-full bg-[#F3F0FF] text-[#5329D6] flex items-center justify-center mx-auto mb-3">
               <Receipt size={22} />
             </div>
-            <h3 className="text-[16px] font-semibold text-[#1C1B18]">No Payments Found</h3>
-            <p className="text-[13px] text-[#8C827A] mt-1 max-w-sm mx-auto">
+            <h3 className="text-[16px] font-semibold text-[#11131E]">No Payments Found</h3>
+            <p className="text-[13px] text-[#666B7F] mt-1 max-w-sm mx-auto">
               {searchQuery || typeFilter !== 'All' || methodFilter !== 'All'
                 ? 'Try adjusting your search criteria or payment method filters.'
                 : 'No payments recorded yet. Click "Record Payment" to log an inflow or vendor outflow.'}
             </p>
             <button
               onClick={handleOpenDrawer}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#381e12] hover:bg-[#2a160d] text-[#ffffff] font-medium text-[13px] rounded-lg transition-colors cursor-pointer"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#5329D6] hover:bg-[#451EB8] text-white font-semibold text-[13px] rounded-[10px] transition-colors cursor-pointer"
             >
-              <Plus size={15} className="text-[#ffffff]" />
-              <span className="text-[#ffffff]">Record First Payment</span>
+              <Plus size={15} />
+              <span>Record First Payment</span>
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[760px]">
               <thead>
-                <tr className="bg-[#FAF6F0] border-b border-[#EBE8E2]">
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider">
-                    Receipt ID
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider">
-                    Party / Customer / Vendor
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider">
-                    Date & Mode
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider">
-                    Notes / Ref
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider text-right">
-                    Amount
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider text-center">
-                    Type / Status
-                  </th>
-                  <th className="py-3.5 px-4 text-[11px] font-bold text-[#8C7E74] uppercase tracking-wider text-right">
-                    Actions
-                  </th>
+                <tr className="bg-[#FAF9FE] border-b border-[#EFEFF6] text-[12px] font-semibold text-[#666B7F]">
+                  <th className="py-3 px-4">Voucher # & Date</th>
+                  <th className="py-3 px-4">Party</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Reference & Mode</th>
+                  <th className="py-3 px-4 text-right">Amount</th>
+                  <th className="py-3 px-4 text-right">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0EDE8]">
+              <tbody className="divide-y divide-[#F2F1F8] text-[13.5px]">
                 {paginatedPayments.map((payment, index) => {
                   const info = orderName(payment.referenceId);
                   const isSale = payment.type === 'sale';
@@ -529,80 +505,68 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                   return (
                     <tr
                       key={payment.paymentId || `pay-${index}`}
-                      className="hover:bg-[#FAF9F7] transition-colors"
+                      className="hover:bg-[#FAF9FF] transition-colors"
                     >
-                      {/* Receipt ID */}
-                      <td className="py-3 px-4">
-                        <span className="font-mono text-[12px] font-semibold text-[#1C1B18] bg-[#FAF6F0] px-2 py-0.5 rounded border border-[#EBE8E2]">
+                      {/* Voucher # & Date */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <p className="font-bold text-[#5329D6] tabular-nums">
                           #RCP-{payment.paymentId?.slice(-6).toUpperCase() || 'PAY'}
-                        </span>
-                      </td>
-
-                      {/* Party / Entity */}
-                      <td className="py-3 px-4">
-                        <div className="text-[13px] font-semibold text-[#1C1B18]">
-                          {info.entity}
-                        </div>
-                        <div className="text-[11px] text-[#8C827A] mt-0.5">
-                          Ref: <span className="font-mono">{info.ref || 'Direct Settlement'}</span>{' '}
-                          {info.gstin ? `· GSTIN ${info.gstin}` : ''}
-                        </div>
-                      </td>
-
-                      {/* Date & Mode */}
-                      <td className="py-3 px-4">
-                        <div className="text-[12px] text-[#1C1B18]">
+                        </p>
+                        <p className="text-[12px] text-[#666B7F] tabular-nums">
                           {new Date(payment.paymentDate || payment.createdAt).toLocaleDateString('en-GB', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric',
                           })}
-                        </div>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#EBF3FC] text-[#2563EB] border border-[#BFDBFE]">
-                          {payment.paymentMethod || 'UPI'}
+                        </p>
+                      </td>
+
+                      {/* Party */}
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-[#11131E]">{info.entity}</p>
+                        <p className="text-[12px] text-[#666B7F]">
+                          {isSale ? 'Customer' : 'Supplier'}{info.gstin ? ` · GSTIN ${info.gstin}` : ''}
+                        </p>
+                      </td>
+
+                      {/* Type */}
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-[7px] text-[12px] font-semibold whitespace-nowrap ${
+                            isSale ? 'text-[#15803D] bg-[#E8F8EE]' : 'text-[#B45309] bg-[#FEF4E4]'
+                          }`}
+                        >
+                          {isSale ? 'Receipt In' : 'Vendor Out'}
                         </span>
                       </td>
 
-                      {/* Notes / Ref */}
-                      <td className="py-3 px-4 text-[12px] text-[#6B665E]">
-                        {payment.transactionReference || payment.notes || '—'}
+                      {/* Reference & Mode */}
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-[#11131E] tabular-nums">
+                          {info.ref || 'Direct Settlement'}
+                        </p>
+                        <p className="text-[12px] text-[#666B7F]">
+                          {payment.paymentMethod || 'UPI'}{payment.notes ? ` · ${payment.notes}` : ''}
+                        </p>
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3 px-4 text-right">
-                        <div
-                          className={`font-bold text-[14px] tabular-nums ${
-                            isSale ? 'text-[#2E8B57]' : 'text-[#DC2626]'
-                          }`}
-                        >
-                          {isSale ? '+ ' : '− '}
-                          {money(payment.amount)}
-                        </div>
-                        <div className="text-[10px] text-[#8C827A] uppercase tracking-wider mt-0.5">
-                          {isSale ? 'Customer Inflow' : 'Vendor Outflow'}
-                        </div>
-                      </td>
-
-                      {/* Status */}
-                      <td className="py-3 px-4 text-center">
-                        <Badge
-                          variant={isSale ? 'success' : 'neutral'}
-                          className="text-[11px]"
-                        >
-                          {isSale ? 'Customer Paid' : 'Vendor Paid'}
-                        </Badge>
+                      <td className="py-3.5 px-4 text-right font-bold tabular-nums whitespace-nowrap">
+                        <span className={isSale ? 'text-[#15803D]' : 'text-[#C53030]'}>
+                          {isSale ? '+' : '−'}{money(payment.amount)}
+                        </span>
                       </td>
 
                       {/* Action */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right">
                         <button
                           type="button"
                           onClick={() => window.print()}
-                          className="p-1.5 text-[#6B665E] hover:text-[#381e12] hover:bg-[#F3EFEA] rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 text-[12px] font-medium"
+                          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5329D6] hover:bg-[#F3F0FF] px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                           title="Print Receipt"
                         >
-                          <Printer size={14} />
-                          <span>Receipt</span>
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Print</span>
                         </button>
                       </td>
                     </tr>
@@ -615,7 +579,7 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="p-3.5 border-t border-[#EBE8E2] flex items-center justify-between text-xs text-[#6B665E] bg-[#FAF9F7]">
+          <div className="p-3.5 border-t border-[#EAE9F2] flex items-center justify-between text-xs text-[#666B7F] bg-[#FAF9FF]">
             <span>
               Showing {Math.min((currentPage - 1) * pageSize + 1, filteredPayments.length)} to{' '}
               {Math.min(currentPage * pageSize, filteredPayments.length)} of {filteredPayments.length} entries
@@ -625,18 +589,18 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                 type="button"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#EBE8E2] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 Previous
               </button>
-              <span className="px-2 font-medium text-[#1C1B18]">
+              <span className="px-2 font-medium text-[#11131E]">
                 {currentPage} of {totalPages}
               </span>
               <button
                 type="button"
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#EBE8E2] bg-white text-xs font-semibold text-[#1C1B18] hover:bg-[#FAF6EF] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] hover:bg-[#FAF9FF] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 Next
               </button>
@@ -655,20 +619,20 @@ export default function PaymentsPage({ business = {}, account = {} }) {
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#EBE8E2] flex flex-col animate-in slide-in-from-right duration-200">
+            <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#EAE9F2] flex flex-col animate-in slide-in-from-right duration-200">
               {/* Drawer Header */}
-              <div className="p-5 border-b border-[#EBE8E2] flex items-center justify-between bg-[#FAF6F0]">
+              <div className="p-5 border-b border-[#EAE9F2] flex items-center justify-between bg-[#FAF9FF]">
                 <div>
-                  <h2 className="text-[16px] font-semibold text-[#1C1B18]">
+                  <h2 className="text-[16px] font-semibold text-[#11131E]">
                     Record Payment Receipt
                   </h2>
-                  <p className="text-[12px] text-[#6B665E] mt-0.5">
+                  <p className="text-[12px] text-[#666B7F] mt-0.5">
                     Clear open invoice balances and post immediate entries to the financial ledger.
                   </p>
                 </div>
                 <button
                   onClick={() => !saving && setIsDrawerOpen(false)}
-                  className="p-1.5 text-[#8C827A] hover:text-[#1C1B18] rounded-lg hover:bg-white transition-colors cursor-pointer"
+                  className="p-1.5 text-[#666B7F] hover:text-[#11131E] rounded-lg hover:bg-white transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -692,17 +656,17 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Segmented Flow Toggle */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Transaction Direction
                   </label>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF6F0] rounded-xl border border-[#EBE8E2]">
+                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF9FF] rounded-xl border border-[#EAE9F2]">
                     <button
                       type="button"
                       onClick={() => handleDrawerTypeSwitch('sale')}
                       className={`py-2 text-[12px] font-semibold rounded-lg transition-all cursor-pointer ${
                         drawerType === 'sale'
-                          ? 'bg-[#381e12] text-white shadow-xs'
-                          : 'text-[#6B665E] hover:text-[#1C1B18]'
+                          ? 'bg-[#5329D6] text-white shadow-xs'
+                          : 'text-[#666B7F] hover:text-[#11131E]'
                       }`}
                     >
                       Customer Inflow
@@ -712,8 +676,8 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                       onClick={() => handleDrawerTypeSwitch('purchase')}
                       className={`py-2 text-[12px] font-semibold rounded-lg transition-all cursor-pointer ${
                         drawerType === 'purchase'
-                          ? 'bg-[#381e12] text-white shadow-xs'
-                          : 'text-[#6B665E] hover:text-[#1C1B18]'
+                          ? 'bg-[#5329D6] text-white shadow-xs'
+                          : 'text-[#666B7F] hover:text-[#11131E]'
                       }`}
                     >
                       Vendor Outflow
@@ -723,7 +687,7 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Order Selector */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Select {drawerType === 'sale' ? 'Sales Order / Invoice' : 'Purchase Order'}{' '}
                     <span className="text-red-500">*</span>
                   </label>
@@ -731,7 +695,7 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                     value={selectedReferenceId}
                     onChange={(e) => handleOrderChange(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] cursor-pointer"
+                    className="w-full px-3 py-2 bg-[#FAF9FF] text-[13px] border border-[#EAE9F2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#11131E] cursor-pointer"
                   >
                     <option value="" disabled>
                       Choose {drawerType === 'sale' ? 'sales order…' : 'purchase order…'}
@@ -750,23 +714,23 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Selected Order Insight Bar */}
                 {selectedOrder && (
-                  <div className="p-3.5 bg-[#FAF6F0] rounded-xl border border-[#EBE8E2] text-[12px] space-y-1.5">
+                  <div className="p-3.5 bg-[#FAF9FF] rounded-xl border border-[#EAE9F2] text-[12px] space-y-1.5">
                     <div className="flex justify-between">
-                      <span className="text-[#8C827A]">Party:</span>
-                      <span className="font-semibold text-[#1C1B18]">
+                      <span className="text-[#666B7F]">Party:</span>
+                      <span className="font-semibold text-[#11131E]">
                         {drawerType === 'sale' ? (selectedOrder.customerName || 'Walk-in') : (selectedOrder.supplierName || 'Vendor')}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#8C827A]">Invoice Total:</span>
-                      <span className="font-medium text-[#1C1B18]">{money(selectedTotal)}</span>
+                      <span className="text-[#666B7F]">Invoice Total:</span>
+                      <span className="font-medium text-[#11131E]">{money(selectedTotal)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#8C827A]">Settled To Date:</span>
+                      <span className="text-[#666B7F]">Settled To Date:</span>
                       <span className="text-[#2E8B57] font-semibold">{money(selectedPaid)}</span>
                     </div>
-                    <div className="flex justify-between pt-1 border-t border-[#EBE8E2]">
-                      <span className="font-semibold text-[#1C1B18]">Remaining Due:</span>
+                    <div className="flex justify-between pt-1 border-t border-[#EAE9F2]">
+                      <span className="font-semibold text-[#11131E]">Remaining Due:</span>
                       <span className="font-bold text-[#DC2626] text-[13px]">{money(selectedOutstanding)}</span>
                     </div>
 
@@ -784,11 +748,11 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Amount Received Input */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Amount Received / Paid <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#8C827A]">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#666B7F]">₹</span>
                     <input
                       type="number"
                       min="0.01"
@@ -797,19 +761,19 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full pl-8 pr-3 py-2 bg-[#FAF9F7] text-[14px] font-bold border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18]"
+                      className="w-full pl-8 pr-3 py-2 bg-[#FAF9FF] text-[14px] font-bold border border-[#EAE9F2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#11131E]"
                     />
                   </div>
 
                   {/* Quick Presets */}
                   <div className="flex items-center gap-1.5 mt-2">
-                    <span className="text-[11px] text-[#8C827A] font-medium">Quick:</span>
+                    <span className="text-[11px] text-[#666B7F] font-medium">Quick:</span>
                     {[500, 1000, 2000, 5000].map((quick) => (
                       <button
                         type="button"
                         key={quick}
                         onClick={() => setAmount(String(quick))}
-                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FAF6F0] border border-[#EBE8E2] text-[#4A443F] hover:bg-white cursor-pointer transition-colors"
+                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FAF9FF] border border-[#EAE9F2] text-[#4A443F] hover:bg-white cursor-pointer transition-colors"
                       >
                         +₹{quick.toLocaleString('en-IN')}
                       </button>
@@ -819,13 +783,13 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Payment Method */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Payment Mode <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18] cursor-pointer"
+                    className="w-full px-3 py-2 bg-[#FAF9FF] text-[13px] border border-[#EAE9F2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#11131E] cursor-pointer"
                   >
                     {METHODS.map((m) => (
                       <option key={m} value={m}>
@@ -837,7 +801,7 @@ export default function PaymentsPage({ business = {}, account = {} }) {
 
                 {/* Payment Date */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Payment Date <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -845,13 +809,13 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                     required
                     value={paymentDate}
                     onChange={(e) => setPaymentDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18]"
+                    className="w-full px-3 py-2 bg-[#FAF9FF] text-[13px] border border-[#EAE9F2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#11131E]"
                   />
                 </div>
 
                 {/* Notes */}
                 <div>
-                  <label className="block text-[12px] font-medium text-[#1C1B18] mb-1.5">
+                  <label className="block text-[12px] font-medium text-[#11131E] mb-1.5">
                     Transaction Reference / Notes
                   </label>
                   <input
@@ -859,24 +823,24 @@ export default function PaymentsPage({ business = {}, account = {} }) {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="e.g. UPI-HDFC-9940291482 or Cheque #49201"
-                    className="w-full px-3 py-2 bg-[#FAF9F7] text-[13px] border border-[#EBE8E2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#1C1B18]"
+                    className="w-full px-3 py-2 bg-[#FAF9FF] text-[13px] border border-[#EAE9F2] rounded-lg focus:outline-none focus:border-[#C4BAAE] focus:bg-white text-[#11131E]"
                   />
                 </div>
 
                 {/* Submit Buttons */}
-                <div className="pt-4 border-t border-[#EBE8E2] flex items-center justify-end gap-2.5">
+                <div className="pt-4 border-t border-[#EAE9F2] flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={() => setIsDrawerOpen(false)}
                     disabled={saving}
-                    className="px-4 py-2 border border-[#EBE8E2] text-[#4A443F] hover:bg-[#FAF9F7] text-[13px] font-medium rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 border border-[#EAE9F2] text-[#4A443F] hover:bg-[#FAF9FF] text-[13px] font-medium rounded-lg transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-4 py-2 bg-[#381e12] hover:bg-[#2a160d] text-[#ffffff] text-[13px] font-medium rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 bg-[#5329D6] hover:bg-[#451EB8] text-[#ffffff] text-[13px] font-medium rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     <span className="text-[#ffffff]">
                       {saving ? 'Recording…' : 'Confirm & Record Payment'}
