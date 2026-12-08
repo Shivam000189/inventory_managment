@@ -71,6 +71,11 @@ const PERMISSION_META = {
   manage_customers: ['Manage Customers', 'View customer balances, credit ledgers, and contact profiles'],
   manage_purchase_orders: ['Manage Purchase Orders', 'Create and send purchase orders to suppliers'],
   manage_payments: ['Manage Payments', 'Record and settle customer dues and vendor disbursements'],
+  view_batches: ['View Batches', 'Inspect medicine batch numbers, expiry dates, and stock lots'],
+  manage_batches: ['Manage Batches', 'Create and update medicine batches and expiry metadata'],
+  dispose_batches: ['Dispose Batches', 'Quarantine or dispose of expired and damaged medicine lots'],
+  view_prescriptions: ['View Prescriptions', 'Browse registered doctor prescriptions and dispensing logs'],
+  manage_prescriptions: ['Manage Prescriptions', 'Create, update, and dispense patient prescriptions'],
 }
 
 const PERMISSION_CATALOG = Object.keys(PERMISSION_META)
@@ -152,6 +157,20 @@ const PERMISSION_GROUPS = [
       'manage_loyalty',
       'manage_coupons',
       'manage_gift_cards',
+    ],
+  },
+  {
+    id: 'pharmacy',
+    name: 'Pharmacy Batches & Prescriptions',
+    description: 'Lot-wise batch tracking, expiry disposal, and doctor prescriptions',
+    icon: ShieldCheck,
+    iconTone: 'bg-[#E8F8EE] text-[#15803D]',
+    permissions: [
+      'view_batches',
+      'manage_batches',
+      'dispose_batches',
+      'view_prescriptions',
+      'manage_prescriptions',
     ],
   },
 ]
@@ -666,7 +685,7 @@ function UserManagement({ section = 'Roles', business = {}, account = {} }) {
                       onClick={handleGrantAll}
                       className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#EAE9F2] bg-[#FAF9FE] hover:bg-[#F2ECE1] text-[#11131E] transition-all cursor-pointer"
                     >
-                      Grant All (32)
+                      Grant All ({PERMISSION_CATALOG.length})
                     </button>
                     <button
                       type="button"

@@ -97,7 +97,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
 
   const idempotencyKey = useRef('')
   const permissions = account.permissions || []
-  const owner = account.role === 'owner'
+  const owner = account.role === 'owner' || account.role === 'admin'
   const canCreate = owner || permissions.includes('complete_returns') || permissions.includes('create_order')
   const canRefund = owner || permissions.includes('process_refunds')
   const canAdjustRefund = owner || permissions.includes('adjust_refunds')

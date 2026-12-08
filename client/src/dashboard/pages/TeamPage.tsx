@@ -217,7 +217,11 @@ export const TeamPage: React.FC = () => {
                         {displayName}
                       </h4>
                       <p className="text-[12.5px] font-medium text-[#5329D6]">
-                        {isOwner ? 'Owner / Admin' : 'POS Cashier & Sales'}
+                        {isOwner
+                          ? 'Owner / Admin'
+                          : (u as any).roleName ||
+                            teamRoles.find((r) => r.roleId === (u as any).roleId)?.name ||
+                            'Team Member'}
                       </p>
                     </div>
                   </div>

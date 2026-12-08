@@ -1,4 +1,4 @@
-// Re-export core dashboard domain types
+  // Re-export core dashboard domain types
 export * from '../dashboard/types';
 
 // API Response Envelopes

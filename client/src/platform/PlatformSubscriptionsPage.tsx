@@ -75,6 +75,7 @@ export function PlatformSubscriptionsPage({
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [plansLoading, setPlansLoading] = useState(true)
   const [plansError, setPlansError] = useState('')
+  const [billingView, setBillingView] = useState<'monthly' | 'yearly'>('monthly')
 
   // Assign subscription modal
   const [assignTarget, setAssignTarget] = useState<BusinessSubscriptionItem | null>(null)
@@ -390,7 +391,7 @@ export function PlatformSubscriptionsPage({
                           </span>
                         </span>
                       ) : (
-                        <span className="platform-cell-muted">No plan assigned</span>
+                        <span className="platform-cell-muted" style={{ whiteSpace: 'nowrap' }}>No plan assigned</span>
                       )}
                     </td>
                     <td data-label="Billing" style={{ textTransform: 'capitalize' }}>
@@ -447,8 +448,72 @@ export function PlatformSubscriptionsPage({
       {tab === 'plans' && (
         <>
           {plansError && <InlineError message={plansError} />}
+          {(() => {
+            const totalSubscribers = plans.reduce((sum, p) => sum + (p.subscriberCount || 0), 0)
+            const monthlyRevenue = plans.reduce((sum, p) => sum + (p.monthlyPrice || 0) * (p.subscriberCount || 0), 0)
+            const avgPerBiz = totalSubscribers > 0 ? Math.round(monthlyRevenue / totalSubscribers) : 0
+            const activePlansCount = plans.filter((p) => p.isActive).length
+
+            return (
+              <>
+                <div className="platform-kpi-grid cols-4">
+                  <div className="platform-kpi-tile">
+                    <div className="platform-kpi-copy">
+                      <span className="platform-kpi-label">Monthly Revenue</span>
+                      <span className="platform-kpi-value">{formatPrice(monthlyRevenue, 'INR')}</span>
+                    </div>
+                  </div>
+                  <div className="platform-kpi-tile">
+                    <div className="platform-kpi-copy">
+                      <span className="platform-kpi-label">Avg. per Business</span>
+                      <span className="platform-kpi-value">{formatPrice(avgPerBiz, 'INR')}</span>
+                    </div>
+                  </div>
+                  <div className="platform-kpi-tile">
+                    <div className="platform-kpi-copy">
+                      <span className="platform-kpi-label">Businesses Subscribed</span>
+                      <span className="platform-kpi-value">{totalSubscribers.toLocaleString()}</span>
+                    </div>
+                  </div>
+                  <div className="platform-kpi-tile">
+                    <div className="platform-kpi-copy">
+                      <span className="platform-kpi-label">Active Plans</span>
+                      <span className="platform-kpi-value">{activePlansCount} / {plans.length}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                  <span style={{ fontSize: 12.5, color: 'var(--pl-muted)', fontWeight: 600 }}>
+                    {plans.length} plan{plans.length === 1 ? '' : 's'}
+                  </span>
+                  <div className="platform-segmented" role="group" aria-label="Billing cycle display">
+                    <button
+                      type="button"
+                      className={billingView === 'monthly' ? 'is-active' : ''}
+                      onClick={() => setBillingView('monthly')}
+                    >
+                      Monthly
+                    </button>
+                    <button
+                      type="button"
+                      className={billingView === 'yearly' ? 'is-active' : ''}
+                      onClick={() => setBillingView('yearly')}
+                    >
+                      Yearly
+                    </button>
+                  </div>
+                </div>
+              </>
+            )
+          })()}
+
           <section className="platform-plan-grid" aria-label="Subscription plans">
-            {plans.map((plan) => (
+            {plans.map((plan) => {
+              const totalRev = plans.reduce((sum, p) => sum + (p.monthlyPrice || 0) * (p.subscriberCount || 0), 0)
+              const planRev = (plan.monthlyPrice || 0) * (plan.subscriberCount || 0)
+              const sharePct = totalRev > 0 ? Math.round((planRev / totalRev) * 100) : 0
+              return (
               <article
                 key={plan.id}
                 className={`platform-plan-card${plan.isPopular ? ' is-popular' : ''}`}
@@ -460,7 +525,7 @@ export function PlatformSubscriptionsPage({
                       {plan.isPopular && (
                         <span className="platform-card-chip">
                           <Sparkles size={12} style={{ marginRight: 4 }} aria-hidden="true" />
-                          Popular
+                          Most popular
                         </span>
                       )}
                     </div>
@@ -474,8 +539,8 @@ export function PlatformSubscriptionsPage({
                 </p>
 
                 <div className="platform-plan-price">
-                  <strong>{formatPrice(plan.monthlyPrice, plan.currency)}</strong>
-                  <span>/ month · {formatPrice(plan.yearlyPrice, plan.currency)} / year</span>
+                  <strong>{formatPrice(billingView === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice, plan.currency)}</strong>
+                  <span>/ {billingView === 'monthly' ? 'month' : 'year'}</span>
                 </div>
 
                 <div className="platform-plan-meta">
@@ -483,6 +548,19 @@ export function PlatformSubscriptionsPage({
                   <span className="platform-meta-pill">{plan.maxProducts.toLocaleString()} products</span>
                   <span className="platform-meta-pill">{plan.features.length} features</span>
                   <span className="platform-meta-pill">{plan.subscriberCount} subscribers</span>
+                </div>
+
+                <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pl-bg)', border: '1px solid var(--pl-border)', fontSize: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ color: 'var(--pl-muted)' }}>{plan.subscriberCount} businesses</span>
+                    <strong>{formatPrice(planRev, plan.currency)}/mo</strong>
+                  </div>
+                  <div className="platform-progress-track" style={{ height: 6 }} aria-hidden="true">
+                    <span className="platform-progress-bar-active" style={{ width: `${sharePct}%` }} />
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 12, color: 'var(--pl-muted)' }}>
+                    {sharePct}% of platform revenue
+                  </div>
                 </div>
 
                 <div style={{ marginTop: 'auto', display: 'flex', gap: 8, paddingTop: 6 }}>
@@ -507,7 +585,8 @@ export function PlatformSubscriptionsPage({
                   </button>
                 </div>
               </article>
-            ))}
+              )
+            })}
           </section>
         </>
       )}

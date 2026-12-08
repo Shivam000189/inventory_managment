@@ -35,6 +35,7 @@ export function PlatformFeatureControlPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [savedNotice, setSavedNotice] = useState('')
+  const [viewMode, setViewMode] = useState<'matrix' | 'bento'>('matrix')
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -130,19 +131,37 @@ export function PlatformFeatureControlPage() {
         description="Control which StockRoom modules and capabilities users can access in each subscription plan."
         action={
           <>
+            <div className="platform-segmented" role="group" aria-label="View mode">
+              <button
+                type="button"
+                className={viewMode === 'matrix' ? 'is-active' : ''}
+                onClick={() => setViewMode('matrix')}
+              >
+                All Plans Matrix
+              </button>
+              <button
+                type="button"
+                className={viewMode === 'bento' ? 'is-active' : ''}
+                onClick={() => setViewMode('bento')}
+              >
+                Category Bento
+              </button>
+            </div>
             <button className="platform-button" type="button" onClick={() => void loadData()} disabled={loading}>
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
               <span>Refresh</span>
             </button>
-            <button
-              className="platform-button platform-button-primary"
-              type="button"
-              disabled={!selectedPlan || !isDirty || saving}
-              onClick={() => void saveFeatures()}
-            >
-              <Save size={15} aria-hidden="true" />
-              <span>{saving ? 'Saving…' : 'Save Feature Access'}</span>
-            </button>
+            {viewMode === 'bento' && (
+              <button
+                className="platform-button platform-button-primary"
+                type="button"
+                disabled={!selectedPlan || !isDirty || saving}
+                onClick={() => void saveFeatures()}
+              >
+                <Save size={15} aria-hidden="true" />
+                <span>{saving ? 'Saving…' : 'Save Feature Access'}</span>
+              </button>
+            )}
           </>
         }
       />
@@ -155,8 +174,81 @@ export function PlatformFeatureControlPage() {
         </div>
       )}
 
+      {viewMode === 'matrix' && !loading && plans.length > 0 && (
+        <section className="platform-matrix-stack" aria-label="Plan module matrix">
+          {plans.map((plan) => {
+            const pctVal = catalog.length > 0 ? Math.round((plan.features.length / catalog.length) * 100) : 0
+            return (
+              <article key={plan.id} className="platform-matrix-card">
+                <div className="platform-matrix-head">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <span className="platform-entity-avatar" aria-hidden="true">
+                      {plan.name.slice(0, 2).toUpperCase()}
+                    </span>
+                    <div>
+                      <strong style={{ fontSize: 16, display: 'block' }}>{plan.name}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--pl-muted)' }}>
+                        ₹{plan.monthlyPrice}/mo · {plan.subscriberCount} subscriber{plan.subscriberCount === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ minWidth: 210 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 5 }}>
+                      <span style={{ color: 'var(--pl-muted)', fontWeight: 600 }}>Modules enabled</span>
+                      <strong>{plan.features.length} / {catalog.length}</strong>
+                    </div>
+                    <div className="platform-progress-track" style={{ height: 6 }} aria-hidden="true">
+                      <span className="platform-progress-bar-active" style={{ width: `${pctVal}%` }} />
+                    </div>
+                  </div>
+                </div>
+                <div className="platform-matrix-grid">
+                  {catalog.map((item) => {
+                    const enabled = plan.features.includes(item.key)
+                    return (
+                      <div key={item.key} className={`platform-matrix-item${enabled ? ' is-enabled' : ''}`}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--pl-ink)' }}>{item.label}</div>
+                          <div style={{ fontSize: 12, color: 'var(--pl-muted)' }}>{item.category}</div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={enabled}
+                          aria-label={`Toggle ${item.label} for ${plan.name}`}
+                          className={`platform-switch${enabled ? ' is-on' : ''}`}
+                          disabled={saving}
+                          onClick={async () => {
+                            const nextFeatures = enabled
+                              ? plan.features.filter((f) => f !== item.key)
+                              : [...plan.features, item.key]
+                            setSaving(true)
+                            setError('')
+                            setSavedNotice('')
+                            try {
+                              const updated = await platformApi.updatePlanFeatures(plan.id, nextFeatures)
+                              setPlans((cur) => cur.map((p) => (p.id === updated.id ? updated : p)))
+                              if (selectedPlanId === updated.id) setDraftFeatures(updated.features)
+                              setSavedNotice(`Updated ${item.label} for ${plan.name}.`)
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : 'Unable to update module.')
+                            } finally {
+                              setSaving(false)
+                            }
+                          }}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </article>
+            )
+          })}
+        </section>
+      )}
+
       {/* Top Bento Row: Plan Selector (8 cols) + Entitlement Meter (4 cols) */}
-      {plans.length > 0 && (
+      {viewMode === 'bento' && plans.length > 0 && (
         <section className="platform-bento-grid" aria-label="Plan selection and entitlement summary">
           <div className="platform-bento-card platform-bento-span-8" style={{ justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -240,7 +332,7 @@ export function PlatformFeatureControlPage() {
       )}
 
       {/* Bento Grid of Feature Categories */}
-      {!loading && selectedPlan && (
+      {viewMode === 'bento' && !loading && selectedPlan && (
         <section className="platform-bento-grid" aria-label={`Features for ${selectedPlan.name}`}>
           {groupedCatalog.map(([category, items]) => {
             const meta = CATEGORY_META[category] || { span: 4, icon: Layers }

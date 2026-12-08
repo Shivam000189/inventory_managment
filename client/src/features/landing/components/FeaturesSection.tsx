@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, type Variants } from 'motion/react';
 import {
   Box,
   ScanBarcode,
@@ -14,6 +15,35 @@ import {
 import { ContactlessIcon } from './Icons';
 
 const RECEIPT_BARS = [42, 54, 66, 78, 96];
+
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const gridVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 24, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.5, ease: EASE_OUT },
+  },
+};
+
+const cardHover = {
+  y: -4,
+  transition: { duration: 0.2, ease: EASE_OUT },
+};
+
+const cardBaseClass =
+  'group rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow]';
 
 export function FeaturesSection() {
   return (
@@ -46,7 +76,13 @@ export function FeaturesSection() {
 
       <div className="relative z-10 max-w-[1220px] mx-auto">
         {/* Section Header */}
-        <div className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+          className="text-center"
+        >
           <span className="paylance-section-badge inline-block rounded-full px-4 py-1 text-[11.5px] font-medium text-[#1F2430]">
             Features
           </span>
@@ -58,13 +94,23 @@ export function FeaturesSection() {
             <br />
             Smarter Inventory
           </h2>
-        </div>
+        </motion.div>
 
         {/* 8-Card 4x2 Grid */}
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <motion.div
+          variants={gridVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.12 }}
+          className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
           {/* 1. POS / Billing Counter */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
-            <div className="paylance-card-blue rounded-[16px] p-4 text-white shadow-[0_12px_26px_rgba(0,87,255,0.22)]">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="paylance-card-blue rounded-[16px] p-4 text-white shadow-[0_12px_26px_rgba(0,87,255,0.22)]"
+            >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[12px] font-medium text-white/95">POS / Billing Counter</p>
                 <ContactlessIcon className="w-4 h-4 text-white/90 shrink-0" />
@@ -81,7 +127,7 @@ export function FeaturesSection() {
                   <ReceiptText className="w-5 h-5 text-white" />
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             <div className="mt-4">
               <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#0B0F1A]">
@@ -91,10 +137,10 @@ export function FeaturesSection() {
                 Scan items, accept split payments, print GST invoices, and manage shift reconciliation.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 2. Inventory & Multi-Warehouse */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="space-y-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -135,10 +181,10 @@ export function FeaturesSection() {
                 Track live stock, stock in/out, adjustments, and transfers across warehouses.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 3. Products & Bulk Import */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-center justify-between gap-3 py-4">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
@@ -162,10 +208,10 @@ export function FeaturesSection() {
                 Manage SKUs, barcodes, HSN/GST rates, categories, and bulk-import from Excel or supplier PDFs.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 4. Purchasing & Suppliers */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-center justify-between gap-2 py-4">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
@@ -189,10 +235,10 @@ export function FeaturesSection() {
                 Maintain suppliers, create POs, receive deliveries (GRN), and track supplier dues.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 5. Sales, Customers & Returns */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-center justify-between gap-2 py-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
@@ -204,7 +250,7 @@ export function FeaturesSection() {
                 </div>
               </div>
               <span className="w-9 h-9 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="w-4 h-4 transition-transform duration-500 ease-out group-hover:rotate-180" />
               </span>
             </div>
 
@@ -216,10 +262,10 @@ export function FeaturesSection() {
                 Handle POS sales, sales orders, customer credit/dues, and sales &amp; purchase returns.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 6. Payments & Reports */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-end justify-between gap-3 py-2">
               <div>
                 <p className="text-[11px] text-[#6B7280]">Total Receipts</p>
@@ -229,9 +275,13 @@ export function FeaturesSection() {
               </div>
               <div className="w-[96px] h-[54px] grid grid-cols-5 gap-1 items-end shrink-0">
                 {RECEIPT_BARS.map((height, idx) => (
-                  <div
+                  <motion.div
                     key={idx}
-                    className="w-full rounded-t-[4px]"
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, amount: 0.4 }}
+                    transition={{ duration: 0.45, delay: 0.15 + idx * 0.07, ease: EASE_OUT }}
+                    className="w-full rounded-t-[4px] origin-bottom"
                     style={{
                       height: `${height}%`,
                       background:
@@ -252,10 +302,10 @@ export function FeaturesSection() {
                 Settlement ledger, business &amp; inventory reports, and low-stock/expiry notifications.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 7. Team & Role-Based Access */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-center justify-between gap-2 py-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
@@ -279,10 +329,10 @@ export function FeaturesSection() {
                 Separate logins with permission-controlled menus for owners, managers, and cashiers.
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* 8. Super Admin Portal */}
-          <div className="rounded-[20px] border border-[#EAEEF5] bg-white p-5 flex flex-col justify-between shadow-[0_2px_14px_rgba(15,23,42,0.025)] hover:border-[#C7D9FC] transition-colors">
+          <motion.div variants={cardVariants} whileHover={cardHover} className={cardBaseClass}>
             <div className="flex items-center justify-between gap-2 py-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#0057ff] flex items-center justify-center shrink-0">
@@ -306,8 +356,8 @@ export function FeaturesSection() {
                 A centralized portal for provisioning and managing businesses.
               </p>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

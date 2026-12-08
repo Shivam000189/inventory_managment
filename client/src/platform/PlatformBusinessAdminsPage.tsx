@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, CheckCircle2, RefreshCw, Search, UserX, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Building2, Check, CheckCircle2, Copy, RefreshCw, Search, UserX, Users } from 'lucide-react'
 import {
   platformApi,
   type BusinessAdminStatus,
@@ -39,7 +40,18 @@ export function PlatformBusinessAdminsPage() {
   const [page, setPage] = useState(1)
   const [pendingStatus, setPendingStatus] = useState<Record<string, BusinessAdminStatus>>({})
   const [savingId, setSavingId] = useState('')
+  const [copiedId, setCopiedId] = useState('')
   const [confirmDeactivate, setConfirmDeactivate] = useState<PlatformBusinessAdmin | null>(null)
+
+  const copyEmail = async (admin: PlatformBusinessAdmin) => {
+    try {
+      await navigator.clipboard.writeText(admin.email)
+      setCopiedId(admin.id)
+      window.setTimeout(() => setCopiedId((cur) => (cur === admin.id ? '' : cur)), 1500)
+    } catch {
+      // ignore clipboard error
+    }
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -261,9 +273,25 @@ export function PlatformBusinessAdminsPage() {
                     <td className="platform-cell-block" data-label="Business Admin">
                       <div className="platform-row-entity">
                         <span className="platform-row-avatar" aria-hidden="true">{initials(admin.name)}</span>
-                        <span className="platform-cell-primary">
+                        <span className="platform-cell-primary" style={{ minWidth: 0 }}>
                           {admin.name}
-                          <span className="platform-cell-muted">{admin.email}</span>
+                          <span className="platform-cell-muted" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                            <span style={{ overflowWrap: 'anywhere' }}>{admin.email}</span>
+                            <button
+                              type="button"
+                              className="platform-copy-btn"
+                              aria-label={copiedId === admin.id ? `Copied ${admin.email}` : `Copy ${admin.email}`}
+                              title={copiedId === admin.id ? 'Copied!' : 'Copy email'}
+                              style={copiedId === admin.id ? { borderColor: '#10b981', background: '#ecfdf5', color: '#059669' } : undefined}
+                              onClick={() => void copyEmail(admin)}
+                            >
+                              {copiedId === admin.id ? (
+                                <Check size={13} color="#059669" aria-hidden="true" />
+                              ) : (
+                                <Copy size={13} aria-hidden="true" />
+                              )}
+                            </button>
+                          </span>
                         </span>
                       </div>
                     </td>
@@ -295,6 +323,15 @@ export function PlatformBusinessAdminsPage() {
                         >
                           {savingId === admin.id ? 'Saving…' : 'Apply'}
                         </button>
+                        {admin.business && (
+                          <Link
+                            to={`/super-admin/businesses?q=${encodeURIComponent(admin.business.name)}`}
+                            className="platform-button"
+                            style={{ textDecoration: 'none' }}
+                          >
+                            Manage
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>

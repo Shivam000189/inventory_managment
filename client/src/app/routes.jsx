@@ -2,6 +2,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '../dashboard/context/AppContext';
+import { isPharmacyBusiness } from '../shared/industryConfig';
 import { TablePageSkeleton } from '../components/ui/Feedback.tsx';
 
 // Core Dashboard Pages (Active TypeScript Implementations - Lazy Loaded for Fast First Paint)
@@ -24,14 +25,6 @@ const StockInwardPage = lazy(() => import('../dashboard/pages/StockInwardPage.ts
 const StockOutwardPage = lazy(() => import('../dashboard/pages/StockOutwardPage.tsx').then((m) => ({ default: m.StockOutwardPage })));
 const StockAdjustmentsPage = lazy(() => import('../dashboard/pages/StockAdjustmentsPage.tsx').then((m) => ({ default: m.StockAdjustmentsPage })));
 const StockMovementAuditPage = lazy(() => import('../dashboard/pages/StockMovementAuditPage.tsx').then((m) => ({ default: m.StockMovementAuditPage })));
-const SizeManagementPage = lazy(() => import('../dashboard/pages/clothing/SizeManagementPage.tsx').then((m) => ({ default: m.SizeManagementPage })));
-const ColorManagementPage = lazy(() => import('../dashboard/pages/clothing/ColorManagementPage.tsx').then((m) => ({ default: m.ColorManagementPage })));
-const ProductVariantsPage = lazy(() => import('../dashboard/pages/clothing/ProductVariantsPage.tsx').then((m) => ({ default: m.ProductVariantsPage })));
-const VariantGridPage = lazy(() => import('../dashboard/pages/clothing/VariantGridPage.tsx').then((m) => ({ default: m.VariantGridPage })));
-const ReplenishmentPage = lazy(() => import('../dashboard/pages/clothing/ReplenishmentPage.tsx').then((m) => ({ default: m.ReplenishmentPage })));
-const PromotionsPage = lazy(() => import('../dashboard/pages/clothing/PromotionsPage.tsx').then((m) => ({ default: m.PromotionsPage })));
-const SerialNumbersPage = lazy(() => import('../dashboard/pages/SerialNumbersPage.tsx').then((m) => ({ default: m.SerialNumbersPage })));
-const WarrantyTrackingPage = lazy(() => import('../dashboard/pages/WarrantyTrackingPage.tsx').then((m) => ({ default: m.WarrantyTrackingPage })));
 
 // Feature Pages (Workflows)
 const ReceivingGrnPage = lazy(() => import('../features/purchasing/ReceivingGrnPage.jsx'));
@@ -41,9 +34,6 @@ const SalesOrdersPage = lazy(() => import('../features/sales/SalesOrdersPage.jsx
 const PaymentsPage = lazy(() => import('../features/payments/PaymentsPage.jsx'));
 const ReturnsPage = lazy(() => import('../features/returns/ReturnsPage.jsx'));
 const UserManagementPage = lazy(() => import('../features/team/UserManagementPage.jsx'));
-const ClothingModule = lazy(() => import('../features/industries/clothing/ClothingModule.jsx'));
-const IndustryModule = lazy(() => import('../features/industries/generic/IndustryModule.jsx'));
-const BulkPricingPage = lazy(() => import('../features/industries/wholesale/BulkPricingPage.jsx'));
 
 const LazyNotFoundPage = (props) => (
   <Suspense fallback={<TablePageSkeleton className="p-6" />}>
@@ -83,31 +73,9 @@ export const NAV_LABEL_MAP = {
   Settings: '/settings',
   'Business Profile': '/settings',
   Industry: '/settings',
-  'Color Management': '/colors',
-  'Size Management': '/sizes',
-  'Product Variants': '/variants',
   'Batch Management': '/batches',
   'Expiry Tracking': '/expiry',
   'Prescription Management': '/prescriptions',
-  'Serial Numbers': '/serial-numbers',
-  'Warranty Tracking': '/warranties',
-  'Offers / Discounts': '/offers',
-  'Bulk Orders': '/bulk-orders',
-  'Credit Sales': '/credit-sales',
-  'Bulk Pricing': '/bulk-pricing',
-  'Variant Grid': '/variant-grid',
-  Replenishment: '/replenishment',
-  Promotions: '/promotions',
-  Loyalty: '/loyalty',
-  Coupons: '/coupons',
-  'Gift Cards': '/gift-cards',
-  'Cashier Shifts': '/cashier-shifts',
-  'Clothing Reports': '/clothing-reports',
-  'Raw Materials': '/raw-materials',
-  'Bill of Materials': '/bill-of-materials',
-  Production: '/production',
-  'Finished Goods': '/finished-goods',
-  'Production Tracking': '/production-tracking',
   'Stock In': '/stock-in',
   'Stock Out': '/stock-out',
   Adjustments: '/adjustments',
@@ -147,19 +115,68 @@ export function AdminRouteGuard({ children }) {
   return <>{children}</>;
 }
 
+export function PermissionRouteGuard({ children, requiredPermissions = [] }) {
+  const { currentUser } = useApp();
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'owner';
+  if (isAdmin) return <>{children}</>;
+
+  const perms = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
+  const allowed =
+    requiredPermissions.length > 0 && requiredPermissions.some((perm) => perms.includes(perm));
+
+  if (!allowed) {
+    return (
+      <Suspense fallback={<TablePageSkeleton className="p-6" />}>
+        <ForbiddenPage />
+      </Suspense>
+    );
+  }
+  return <>{children}</>;
+}
+
+export function PharmacyRouteGuard({ children }) {
+  const { businessProfile } = useApp();
+  if (!isPharmacyBusiness(businessProfile)) {
+    return (
+      <Suspense fallback={<TablePageSkeleton className="p-6" />}>
+        <ForbiddenPage />
+      </Suspense>
+    );
+  }
+  return <>{children}</>;
+}
+
 export function OverviewRoute() {
   const { currentUser } = useApp();
   const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'owner';
-  if (!isAdmin) {
+  if (isAdmin) {
+    return (
+      <Suspense fallback={<TablePageSkeleton className="p-6" />}>
+        <OverviewPage />
+      </Suspense>
+    );
+  }
+
+  const perms = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
+  if (perms.includes('process_pos_sale')) {
     return (
       <Suspense fallback={<TablePageSkeleton className="p-6" />}>
         <PosSalesPage />
       </Suspense>
     );
   }
+  if (perms.includes('view_inventory')) {
+    return <Navigate to="/inventory" replace />;
+  }
+  if (perms.includes('view_batches') || perms.includes('manage_batches')) {
+    return <Navigate to="/batches" replace />;
+  }
+  if (perms.includes('view_prescriptions') || perms.includes('manage_prescriptions')) {
+    return <Navigate to="/prescriptions" replace />;
+  }
   return (
     <Suspense fallback={<TablePageSkeleton className="p-6" />}>
-      <OverviewPage />
+      <ForbiddenPage />
     </Suspense>
   );
 }
@@ -206,55 +223,33 @@ export const DASHBOARD_CHILD_ROUTES = [
   { path: 'overview', element: <OverviewRoute /> },
 
   // Core Dashboard Pages (Active TS implementations - Lazily loaded)
-  { path: 'products', element: <AdminRouteGuard><LazyRoute Component={ProductsPage} /></AdminRouteGuard> },
-  { path: 'inventory', element: <AdminRouteGuard><LazyRoute Component={InventoryPage} /></AdminRouteGuard> },
-  { path: 'suppliers', element: <AdminRouteGuard><LazyRoute Component={SuppliersPage} /></AdminRouteGuard> },
-  { path: 'purchase-orders', element: <AdminRouteGuard><LazyRoute Component={PurchaseOrdersPage} /></AdminRouteGuard> },
-  { path: 'pos', element: <LazyRoute Component={PosSalesPage} /> },
-  { path: 'customers', element: <AdminRouteGuard><LazyRoute Component={CustomersPage} /></AdminRouteGuard> },
-  { path: 'reports', element: <AdminRouteGuard><LazyRoute Component={ReportsPage} /></AdminRouteGuard> },
+  { path: 'products', element: <PermissionRouteGuard requiredPermissions={['create_product', 'edit_product', 'delete_product']}><LazyRoute Component={ProductsPage} /></PermissionRouteGuard> },
+  { path: 'inventory', element: <PermissionRouteGuard requiredPermissions={['view_inventory']}><LazyRoute Component={InventoryPage} /></PermissionRouteGuard> },
+  { path: 'suppliers', element: <PermissionRouteGuard requiredPermissions={['view_inventory', 'manage_suppliers', 'edit_product']}><LazyRoute Component={SuppliersPage} /></PermissionRouteGuard> },
+  { path: 'purchase-orders', element: <PermissionRouteGuard requiredPermissions={['manage_purchase_orders', 'manage_replenishment']}><LazyRoute Component={PurchaseOrdersPage} /></PermissionRouteGuard> },
+  { path: 'pos', element: <PermissionRouteGuard requiredPermissions={['process_pos_sale']}><LazyRoute Component={PosSalesPage} /></PermissionRouteGuard> },
+  { path: 'customers', element: <PermissionRouteGuard requiredPermissions={['manage_customers', 'create_order', 'process_pos_sale']}><LazyRoute Component={CustomersPage} /></PermissionRouteGuard> },
+  { path: 'reports', element: <PermissionRouteGuard requiredPermissions={['view_reports']}><LazyRoute Component={ReportsPage} /></PermissionRouteGuard> },
   { path: 'team', element: <AdminRouteGuard><LazyRoute Component={TeamPage} /></AdminRouteGuard> },
   { path: 'settings', element: <AdminRouteGuard><LazyRoute Component={SettingsPage} /></AdminRouteGuard> },
 
   // Feature Workflows (Richer implementations)
-  { path: 'receiving', element: <AdminRouteGuard><FeaturePageWrapper Component={ReceivingGrnPage} /></AdminRouteGuard> },
-  { path: 'stock-in', element: <AdminRouteGuard><LazyRoute Component={StockInwardPage} /></AdminRouteGuard> },
-  { path: 'stock-out', element: <AdminRouteGuard><LazyRoute Component={StockOutwardPage} /></AdminRouteGuard> },
-  { path: 'adjustments', element: <AdminRouteGuard><LazyRoute Component={StockAdjustmentsPage} /></AdminRouteGuard> },
-  { path: 'stock-history', element: <AdminRouteGuard><LazyRoute Component={StockMovementAuditPage} /></AdminRouteGuard> },
-  { path: 'categories', element: <AdminRouteGuard><FeaturePageWrapper Component={InventoryOperations} section="Categories" /></AdminRouteGuard> },
-  { path: 'product-import', element: <AdminRouteGuard><FeaturePageWrapper Component={ProductImportPage} /></AdminRouteGuard> },
-  { path: 'orders', element: <AdminRouteGuard><FeaturePageWrapper Component={SalesOrdersPage} section="Orders" creditSales={false} /></AdminRouteGuard> },
-  { path: 'bulk-orders', element: <AdminRouteGuard><FeaturePageWrapper Component={SalesOrdersPage} section="Bulk Orders" creditSales={false} /></AdminRouteGuard> },
-  { path: 'credit-sales', element: <AdminRouteGuard><FeaturePageWrapper Component={SalesOrdersPage} section="Credit Sales" creditSales={true} /></AdminRouteGuard> },
-  { path: 'payments', element: <AdminRouteGuard><FeaturePageWrapper Component={PaymentsPage} /></AdminRouteGuard> },
-  { path: 'returns', element: <AdminRouteGuard><FeaturePageWrapper Component={ReturnsPage} purchase={false} /></AdminRouteGuard> },
-  { path: 'purchase-returns', element: <AdminRouteGuard><FeaturePageWrapper Component={ReturnsPage} purchase={true} /></AdminRouteGuard> },
+  { path: 'receiving', element: <PermissionRouteGuard requiredPermissions={['stock_in', 'manage_purchase_orders']}><FeaturePageWrapper Component={ReceivingGrnPage} /></PermissionRouteGuard> },
+  { path: 'stock-in', element: <PermissionRouteGuard requiredPermissions={['stock_in']}><LazyRoute Component={StockInwardPage} /></PermissionRouteGuard> },
+  { path: 'stock-out', element: <PermissionRouteGuard requiredPermissions={['stock_out']}><LazyRoute Component={StockOutwardPage} /></PermissionRouteGuard> },
+  { path: 'adjustments', element: <PermissionRouteGuard requiredPermissions={['stock_in', 'stock_out']}><LazyRoute Component={StockAdjustmentsPage} /></PermissionRouteGuard> },
+  { path: 'stock-history', element: <PermissionRouteGuard requiredPermissions={['view_inventory']}><LazyRoute Component={StockMovementAuditPage} /></PermissionRouteGuard> },
+  { path: 'categories', element: <PermissionRouteGuard requiredPermissions={['view_inventory']}><FeaturePageWrapper Component={InventoryOperations} section="Categories" /></PermissionRouteGuard> },
+  { path: 'product-import', element: <PermissionRouteGuard requiredPermissions={['create_product', 'edit_product']}><FeaturePageWrapper Component={ProductImportPage} /></PermissionRouteGuard> },
+  { path: 'orders', element: <PermissionRouteGuard requiredPermissions={['create_order']}><FeaturePageWrapper Component={SalesOrdersPage} section="Orders" creditSales={false} /></PermissionRouteGuard> },
+  { path: 'payments', element: <PermissionRouteGuard requiredPermissions={['manage_payments', 'create_order', 'process_pos_sale']}><FeaturePageWrapper Component={PaymentsPage} /></PermissionRouteGuard> },
+  { path: 'returns', element: <PermissionRouteGuard requiredPermissions={['view_returns', 'create_returns', 'complete_returns']}><FeaturePageWrapper Component={ReturnsPage} purchase={false} /></PermissionRouteGuard> },
+  { path: 'purchase-returns', element: <PermissionRouteGuard requiredPermissions={['manage_purchase_orders', 'create_returns', 'complete_returns']}><FeaturePageWrapper Component={ReturnsPage} purchase={true} /></PermissionRouteGuard> },
   { path: 'roles', element: <AdminRouteGuard><FeaturePageWrapper Component={UserManagementPage} section="Roles" /></AdminRouteGuard> },
   { path: 'permissions', element: <Navigate to="/roles" replace /> },
-  { path: 'colors', element: <AdminRouteGuard><LazyRoute Component={ColorManagementPage} /></AdminRouteGuard> },
-  { path: 'sizes', element: <AdminRouteGuard><LazyRoute Component={SizeManagementPage} /></AdminRouteGuard> },
-  { path: 'variants', element: <AdminRouteGuard><LazyRoute Component={ProductVariantsPage} /></AdminRouteGuard> },
-  { path: 'batches', element: <AdminRouteGuard><LazyRoute Component={BatchManagementPage} /></AdminRouteGuard> },
-  { path: 'expiry', element: <AdminRouteGuard><LazyRoute Component={ExpiryTrackingPage} /></AdminRouteGuard> },
-  { path: 'prescriptions', element: <AdminRouteGuard><LazyRoute Component={PrescriptionManagementPage} /></AdminRouteGuard> },
-  { path: 'serial-numbers', element: <AdminRouteGuard><LazyRoute Component={SerialNumbersPage} /></AdminRouteGuard> },
-  { path: 'warranties', element: <AdminRouteGuard><LazyRoute Component={WarrantyTrackingPage} /></AdminRouteGuard> },
-  { path: 'offers', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Offers / Discounts" /></AdminRouteGuard> },
-  { path: 'bulk-pricing', element: <AdminRouteGuard><FeaturePageWrapper Component={BulkPricingPage} /></AdminRouteGuard> },
-  { path: 'variant-grid', element: <AdminRouteGuard><LazyRoute Component={VariantGridPage} /></AdminRouteGuard> },
-  { path: 'replenishment', element: <AdminRouteGuard><LazyRoute Component={ReplenishmentPage} /></AdminRouteGuard> },
-  { path: 'promotions', element: <AdminRouteGuard><LazyRoute Component={PromotionsPage} /></AdminRouteGuard> },
-  { path: 'loyalty', element: <AdminRouteGuard><FeaturePageWrapper Component={ClothingModule} section="Loyalty" /></AdminRouteGuard> },
-  { path: 'coupons', element: <AdminRouteGuard><FeaturePageWrapper Component={ClothingModule} section="Coupons" /></AdminRouteGuard> },
-  { path: 'gift-cards', element: <AdminRouteGuard><FeaturePageWrapper Component={ClothingModule} section="Gift Cards" /></AdminRouteGuard> },
-  { path: 'cashier-shifts', element: <AdminRouteGuard><FeaturePageWrapper Component={ClothingModule} section="Cashier Shifts" /></AdminRouteGuard> },
-  { path: 'clothing-reports', element: <AdminRouteGuard><FeaturePageWrapper Component={ClothingModule} section="Clothing Reports" /></AdminRouteGuard> },
-  { path: 'raw-materials', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Raw Materials" /></AdminRouteGuard> },
-  { path: 'bill-of-materials', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Bill of Materials" /></AdminRouteGuard> },
-  { path: 'production', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Production" /></AdminRouteGuard> },
-  { path: 'finished-goods', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Finished Goods" /></AdminRouteGuard> },
-  { path: 'production-tracking', element: <AdminRouteGuard><FeaturePageWrapper Component={IndustryModule} section="Production Tracking" /></AdminRouteGuard> },
+  { path: 'batches', element: <PharmacyRouteGuard><PermissionRouteGuard requiredPermissions={['view_batches', 'manage_batches', 'dispose_batches']}><LazyRoute Component={BatchManagementPage} /></PermissionRouteGuard></PharmacyRouteGuard> },
+  { path: 'expiry', element: <PharmacyRouteGuard><PermissionRouteGuard requiredPermissions={['view_batches', 'manage_batches', 'dispose_batches']}><LazyRoute Component={ExpiryTrackingPage} /></PermissionRouteGuard></PharmacyRouteGuard> },
+  { path: 'prescriptions', element: <PharmacyRouteGuard><PermissionRouteGuard requiredPermissions={['view_prescriptions', 'manage_prescriptions']}><LazyRoute Component={PrescriptionManagementPage} /></PermissionRouteGuard></PharmacyRouteGuard> },
 
   // In-app Aliases & Redirects
   { path: 'medicines', element: <Navigate to="/products" replace /> },

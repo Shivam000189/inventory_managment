@@ -703,10 +703,13 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         name: u.name || u.email || 'User',
         email: u.email || 'user@stockroom.test',
         role: u.role === 'owner' || u.role === 'admin' ? 'admin' : 'salesperson',
+        roleId: u.roleId || undefined,
+        roleName: u.roleName || undefined,
+        permissions: Array.isArray(u.permissions) ? u.permissions : [],
         avatarInitials: initials,
         status: 'active',
         lastLogin: 'Just now',
-      });
+      } as any);
       setIsAuthenticated(true);
     }
   }, [initialUser]);
@@ -763,10 +766,13 @@ export const AppProvider: React.FC<AppProviderProps> = ({
               name: u.name || u.email || 'User',
               email: u.email || '',
               role: u.role === 'owner' || u.role === 'admin' ? 'admin' : 'salesperson',
+              roleId: u.roleId || undefined,
+              roleName: u.roleName || undefined,
+              permissions: Array.isArray(u.permissions) ? u.permissions : [],
               avatarInitials: initials,
               status: 'active',
               lastLogin: 'Just now',
-            });
+            } as any);
           }
           if (session?.business) {
             setBusinessProfile((prev) => mapBusinessProfileFromBackend(session.business, prev));
@@ -789,17 +795,22 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         return [];
       };
 
-      // 2. Fetch all live Supabase database collections in parallel for fast rendering
+      // 2. Fetch permitted live Supabase database collections in parallel
+      const activeUser = session?.user || initialUser || {};
+      const isUserAdmin = activeUser.role === 'owner' || activeUser.role === 'admin';
+      const userPerms: string[] = Array.isArray(activeUser.permissions) ? activeUser.permissions : [];
+      const hasAnyPerm = (...req: string[]) => isUserAdmin || req.some((p) => userPerms.includes(p));
+
       const results = await Promise.allSettled([
-        productsApi.list(),
+        hasAnyPerm('view_inventory', 'create_product', 'edit_product', 'process_pos_sale') ? productsApi.list() : Promise.resolve([]),
         initialBusiness ? Promise.resolve(initialBusiness) : businessApi.get(),
         notificationsApi.list(),
-        purchaseOrdersApi.list(),
-        salesOrdersApi.list(),
-        suppliersApi.list(),
-        customersApi.list(),
-        inventoryApi.history(),
-        usersApi.listMembers(),
+        hasAnyPerm('view_inventory', 'manage_purchase_orders', 'manage_replenishment') ? purchaseOrdersApi.list() : Promise.resolve([]),
+        hasAnyPerm('create_order', 'process_pos_sale', 'view_returns') ? salesOrdersApi.list() : Promise.resolve([]),
+        hasAnyPerm('view_inventory', 'manage_suppliers', 'edit_product') ? suppliersApi.list() : Promise.resolve([]),
+        hasAnyPerm('manage_customers', 'create_order', 'process_pos_sale') ? customersApi.list() : Promise.resolve([]),
+        hasAnyPerm('view_inventory') ? inventoryApi.history() : Promise.resolve([]),
+        hasAnyPerm('manage_users') ? usersApi.listMembers() : Promise.resolve([]),
       ]);
 
       // Stale response guard: if a newer refresh was triggered, do not overwrite state with stale results
@@ -903,6 +914,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({
               name: m.name || m.email,
               email: m.email,
               role: (m.roleId === 'ROLE-ADMIN' || m.role === 'admin' || m.role === 'owner') ? 'admin' : 'salesperson',
+              roleId: m.roleId || m.role_id || undefined,
+              roleName: m.roleName || m.role_name || m.roleLabel || undefined,
               avatarInitials: initials,
               status: m.status === 'inactive' || m.status === 'suspended' ? 'suspended' : 'active',
               lastLogin: m.lastLogin || (m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-IN') : '-'),
@@ -1045,15 +1058,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         amount: cost * stockQty,
       };
       setStockMovements((prev) => [movement, ...prev]);
-
-      inventoryApi
-        .recordMovement({
-          productId: newProduct.id,
-          type: 'IN',
-          quantity: stockQty,
-          reason: 'Opening Stock',
-        })
-        .catch((err) => console.warn('Failed to record opening stock movement on backend:', err));
     }
     return newProduct;
   };

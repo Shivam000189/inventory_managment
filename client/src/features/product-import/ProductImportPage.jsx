@@ -99,7 +99,15 @@ export default function ProductImport({
     [],
   );
   const { data, refetch } = useResource(load, [], [[], []]);
-  const [suppliers = [], history = []] = data;
+  const [rawSuppliers = [], rawHistory = []] = Array.isArray(data) ? data : [[], []];
+  const suppliers = useMemo(
+    () => (Array.isArray(rawSuppliers) ? rawSuppliers : Array.isArray(rawSuppliers?.items) ? rawSuppliers.items : []),
+    [rawSuppliers],
+  );
+  const history = useMemo(
+    () => (Array.isArray(rawHistory) ? rawHistory : Array.isArray(rawHistory?.items) ? rawHistory.items : []),
+    [rawHistory],
+  );
   const [preview, setPreview] = useState(null);
   const [supplierId, setSupplierId] = useState("");
   const [purchaseReference, setPurchaseReference] = useState("");

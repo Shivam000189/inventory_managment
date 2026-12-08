@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Layers,
   Plus,
-  Search,
   AlertTriangle,
   Clock,
   Trash2,
@@ -10,6 +8,13 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { StatCard } from '../components/common/StatCard';
+import { SearchInput } from '../components/common/SearchInput';
+import {
+  Layers3DIcon,
+  Check3DIcon,
+  Clock3DIcon,
+  Alert3DIcon,
+} from '../components/common/Icons3D';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../lib/formatters';
 import { batchApi, ProductBatch } from '../../api/batchApi';
@@ -28,6 +33,13 @@ export const BatchManagementPage: React.FC = () => {
   const [disposeQty, setDisposeQty] = useState(1);
   const [disposeReason, setDisposeReason] = useState('Expired medicine disposal');
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [disposeError, setDisposeError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const isAnyModalOpen = isAddModalOpen || isDisposeModalOpen;
 
   // Add form state
   const [formData, setFormData] = useState({
@@ -63,6 +75,27 @@ export const BatchManagementPage: React.FC = () => {
   useEffect(() => {
     loadBatches();
   }, [products]);
+
+  useEffect(() => {
+    if (isAnyModalOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      requestAnimationFrame(() => modalRef.current?.focus());
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [isAnyModalOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isAddModalOpen) setIsAddModalOpen(false);
+        if (isDisposeModalOpen) setIsDisposeModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAddModalOpen, isDisposeModalOpen]);
 
   const showToast = (msg: string) => {
     setActionNotice(msg);
@@ -111,6 +144,7 @@ export const BatchManagementPage: React.FC = () => {
       supplierId: suppliers[0]?.id || '',
       notes: '',
     });
+    setFormError(null);
     setIsAddModalOpen(true);
   };
 
@@ -128,17 +162,22 @@ export const BatchManagementPage: React.FC = () => {
 
   const handleSaveBatch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.productId || !formData.batchNumber || !formData.expiryDate.trim()) {
-      showToast('Product, Batch Number, and Expiry Date are mandatory.');
+    if (submitting) return;
+    if (!formData.productId || !formData.batchNumber.trim() || !formData.expiryDate.trim()) {
+      setFormError('Please select a medicine, enter a batch number, and provide an expiry date.');
       return;
     }
+    setSubmitting(true);
+    setFormError(null);
     try {
       await batchApi.create(formData);
       showToast(`Batch ${formData.batchNumber} recorded successfully.`);
       setIsAddModalOpen(false);
       loadBatches();
     } catch (err: any) {
-      alert(err.message || 'Failed to save batch');
+      setFormError(err?.message || 'Unable to save batch. Please check the details and try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -146,12 +185,19 @@ export const BatchManagementPage: React.FC = () => {
     setSelectedBatch(b);
     setDisposeQty(Math.min(1, b.currentStock));
     setDisposeReason('Expired medicine disposal');
+    setDisposeError(null);
     setIsDisposeModalOpen(true);
   };
 
   const handleConfirmDispose = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedBatch) return;
+    if (!selectedBatch || submitting) return;
+    if (disposeQty < 1 || disposeQty > selectedBatch.currentStock) {
+      setDisposeError(`Enter a quantity between 1 and ${selectedBatch.currentStock}.`);
+      return;
+    }
+    setSubmitting(true);
+    setDisposeError(null);
     try {
       await batchApi.dispose(selectedBatch.id, {
         quantity: disposeQty,
@@ -161,7 +207,9 @@ export const BatchManagementPage: React.FC = () => {
       setIsDisposeModalOpen(false);
       loadBatches();
     } catch (err: any) {
-      alert(err.message || 'Failed to record disposal');
+      setDisposeError(err?.message || 'Unable to record disposal. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -169,25 +217,29 @@ export const BatchManagementPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-150 pb-10">
       {/* Toast Notice */}
       {actionNotice && (
-        <div className="fixed top-5 right-5 z-50 bg-[#1C1B18] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium animate-in slide-in-from-top-2">
-          <CheckCircle2 size={16} className="text-[#7FAE82]" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-5 right-5 z-50 bg-[#11131E] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium animate-in slide-in-from-top-2"
+        >
+          <CheckCircle2 size={16} className="text-[#34D399]" aria-hidden="true" />
           <span>{actionNotice}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#7FAE82] bg-[#E6F1E6] px-2.5 py-0.5 rounded-full">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#5329D6] bg-[#EFEBFD] px-2.5 py-0.5 rounded-full">
               Pharmacy Industry
             </span>
-            <span className="text-xs text-[#9A948A]">Lot-wise Stock Ledger</span>
+            <span className="text-xs text-[#5A5F75]">Lot-wise Stock Ledger</span>
           </div>
-          <h1 className="text-[28px] font-semibold text-[#1C1B18] tracking-tight leading-tight mt-1">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-[#11131E] tracking-[-0.02em] leading-tight mt-1">
             Batch Management
           </h1>
-          <p className="text-[13px] text-[#6B665E] mt-0.5">
+          <p className="text-[13px] sm:text-[13.5px] text-[#666B7F] mt-1">
             Monitor drug manufacturing lots, shelf-life expiry dates, MRP compliance, and lot-wise stock.
           </p>
         </div>
@@ -196,281 +248,390 @@ export const BatchManagementPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/expiry')}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF6EF] text-[#1C1B18] border border-[#EEE6DA] text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-white hover:bg-[#FAF9FE] text-[#11131E] border border-[#EAE9F2] text-[13px] font-semibold transition-colors cursor-pointer min-h-[44px] sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
           >
-            <Clock size={15} className="text-[#E8772E]" />
+            <Clock size={15} className="text-[#5329D6]" aria-hidden="true" />
             <span>Expiry Radar</span>
           </button>
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer min-h-[44px] sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] focus-visible:ring-offset-2"
           >
-            <Plus size={15} strokeWidth={2.5} />
+            <Plus size={16} aria-hidden="true" />
             <span>New Batch Lot</span>
           </button>
         </div>
       </div>
 
       {/* KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <StatCard
-          icon={<Layers size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#E6F1E6] text-[#2E8B57]"
+          icon={<Layers3DIcon size={24} />}
+          tone="lavender"
           label="Total Tracked Lots"
           value={totalLots}
-          trend="Master catalog"
-          isPositive={true}
+          subtext="Master catalog"
         />
         <StatCard
-          icon={<CheckCircle2 size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#EBF2FA] text-[#2563EB]"
+          icon={<Check3DIcon size={24} />}
+          tone="mint"
           label="Active In-Stock Lots"
           value={activeLots}
-          trend="Healthy shelf-life"
-          isPositive={true}
+          subtext="Healthy shelf-life"
         />
         <StatCard
-          icon={<Clock size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FFF4DC] text-[#D98E0B]"
+          icon={<Clock3DIcon size={24} />}
+          tone="cream"
           label="Expiring Soon (≤60 Days)"
           value={expiringSoon}
-          trend="Prioritize FEFO sales"
-          isPositive={false}
+          subtext="Prioritize FEFO sales"
           onClick={() => setActiveTab('expiring')}
         />
         <StatCard
-          icon={<AlertTriangle size={18} strokeWidth={2} />}
-          iconBgColor="bg-[#FDECEC] text-[#D64545]"
+          icon={<Alert3DIcon size={24} />}
+          tone="blue"
           label="Expired Lots"
           value={expiredLots}
-          trend="Requires disposal"
-          isPositive={false}
+          subtext="Requires disposal"
           onClick={() => setActiveTab('expired')}
         />
       </div>
 
       {/* Error state banner */}
       {loadError && (
-        <div className="bg-[#FDECEC] border border-[#F8B4B4] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#D64545]">
+        <div role="alert" className="bg-[#FDECEC] border border-[#F8B4B4] rounded-[16px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#C53030]">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={16} className="shrink-0" />
+            <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
             <span className="font-medium">{loadError}</span>
           </div>
           <button
             type="button"
             onClick={loadBatches}
-            className="px-3 py-1.5 rounded-xl bg-white text-[#D64545] border border-[#F8B4B4] hover:bg-[#FDECEC] font-semibold transition-all cursor-pointer shadow-2xs"
+            className="px-3 py-1.5 rounded-[10px] bg-white text-[#C53030] border border-[#F8B4B4] hover:bg-[#FDECEC] font-semibold transition-colors cursor-pointer min-h-[44px] sm:min-h-[34px]"
           >
             Retry Loading
           </button>
         </div>
       )}
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="bg-white rounded-2xl border border-[#EEE6DA] p-4 shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            {[
-              { id: 'all', label: 'All Lots', count: batches.length },
-              { id: 'active', label: 'Active', count: activeLots },
-              { id: 'expiring', label: 'Expiring Soon', count: expiringSoon },
-              { id: 'expired', label: 'Expired', count: expiredLots },
-              { id: 'depleted', label: 'Depleted', count: batches.filter((b) => b.currentStock <= 0).length },
-            ].map((tab) => (
+      {/* Segmented Pill Tabs + Search Bar */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div role="tablist" aria-label="Filter batches by status" className="inline-flex items-center gap-1 p-1 bg-[#F6F5FB] border border-[#EAE8F4] rounded-[11px] overflow-x-auto no-scrollbar w-full xl:w-auto">
+          {[
+            { id: 'all', label: 'All Lots', count: batches.length },
+            { id: 'active', label: 'Active', count: activeLots },
+            { id: 'expiring', label: 'Expiring Soon', count: expiringSoon },
+            { id: 'expired', label: 'Expired', count: expiredLots },
+            { id: 'depleted', label: 'Depleted', count: batches.filter((b) => b.currentStock <= 0).length },
+          ].map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === tab.id
-                    ? 'bg-[#381e12] text-white shadow-xs'
-                    : 'bg-[#FAF6EF] text-[#6B665E] hover:bg-[#F4EDE2] hover:text-[#1C1B18]'
+                className={`px-3 sm:px-3.5 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 text-xs sm:text-[13px] rounded-[8px] transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${
+                  isActive
+                    ? 'bg-white text-[#5329D6] font-semibold shadow-[0_1px_2px_rgba(20,16,52,0.06)]'
+                    : 'text-[#5A5F75] font-medium hover:text-[#181A25]'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#EEE6DA] text-[#6B665E]'
-                }`}>
+                <span className={`text-xs tabular-nums ${isActive ? 'text-[#5329D6]' : 'text-[#5A5F75]'}`}>
                   {tab.count}
                 </span>
               </button>
+            );
+          })}
+        </div>
+
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search batch #, medicine, molecule..."
+          ariaLabel="Search medicine batches"
+          className="w-full xl:w-[280px]"
+        />
+      </div>
+
+      {/* Batches Mobile Cards (below md) & Desktop Table (md+) */}
+      <div className="bg-white rounded-[16px] border border-[#EAE9F2] overflow-hidden">
+        {loading ? (
+          <div className="p-4 space-y-3" aria-busy="true" aria-label="Loading medicine batches">
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="h-14 rounded-[12px] bg-[#F6F5FB] animate-pulse" />
             ))}
           </div>
-
-          {/* Search */}
-          <div className="relative min-w-[240px] sm:max-w-xs">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9A948A]" />
-            <input
-              type="text"
-              placeholder="Search batch #, medicine, molecule..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#EEE6DA] bg-[#FAF6EF]/50 text-xs text-[#1C1B18] placeholder-[#9A948A] outline-none focus:border-[#7FAE82] focus:bg-white transition-all"
-            />
+        ) : filteredBatches.length === 0 ? (
+          <div className="py-12 px-4 text-center flex flex-col items-center justify-center">
+            <h3 className="text-[15px] font-semibold text-[#11131E]">
+              {searchQuery || activeTab !== 'all' ? 'No batches match your filters' : 'No medicine batches recorded yet'}
+            </h3>
+            <p className="text-[13px] text-[#666B7F] mt-1 max-w-md">
+              {searchQuery || activeTab !== 'all'
+                ? 'Try clearing your search query or switching to All Lots.'
+                : 'Record your first medicine lot to track expiry dates and FEFO stock.'}
+            </p>
+            {searchQuery || activeTab !== 'all' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveTab('all');
+                }}
+                className="mt-4 px-4 py-2 rounded-[10px] border border-[#EAE9F2] text-[13px] font-semibold text-[#5329D6] hover:bg-[#FAF9FE] transition-colors cursor-pointer min-h-[44px] sm:min-h-[36px]"
+              >
+                Reset Filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenAdd}
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] text-white text-[13px] font-semibold transition-colors cursor-pointer min-h-[44px] sm:min-h-[36px]"
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span>New Batch Lot</span>
+              </button>
+            )}
           </div>
-        </div>
+        ) : (
+          <>
+            {/* Mobile Card List (no horizontal scroll) */}
+            <div className="md:hidden divide-y divide-[#F2F1F8]">
+              {filteredBatches.map((b) => {
+                const isExp = b.daysUntilExpiry < 0;
+                const isCrit = b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30;
+                const isSoon = b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60;
+                const hasValidExpiry = Boolean(b.expiryDate && !isNaN(new Date(b.expiryDate).getTime()));
 
-        {/* Batches Table */}
-        <div className="overflow-x-auto rounded-xl border border-[#EEE6DA]">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-[#FAF6EF]/60 text-[#6B665E] border-b border-[#EEE6DA]">
-                <th className="py-3 px-3 font-semibold">Batch / Lot #</th>
-                <th className="py-3 px-3 font-semibold">Medicine & Generic Molecule</th>
-                <th className="py-3 px-3 font-semibold text-right">In Stock</th>
-                <th className="py-3 px-3 font-semibold">Expiry Date & Shelf-Life</th>
-                <th className="py-3 px-3 font-semibold">Mfg Date</th>
-                <th className="py-3 px-3 font-semibold text-right">MRP / Selling</th>
-                <th className="py-3 px-3 font-semibold">Supplier / Source</th>
-                <th className="py-3 px-3 font-semibold text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EEE6DA]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#9A948A]">
-                    Loading medicine batches…
-                  </td>
-                </tr>
-              ) : filteredBatches.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#9A948A]">
-                    No batches match your search criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredBatches.map((b) => {
-                  const isExp = b.daysUntilExpiry < 0;
-                  const isCrit = b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30;
-                  const isSoon = b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60;
+                return (
+                  <div key={b.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[14px] text-[#11131E]">{b.productName}</div>
+                        <div className="font-mono text-xs font-semibold text-[#5329D6] mt-0.5">{b.batchNumber}</div>
+                        {b.genericName && <div className="text-xs text-[#666B7F] mt-0.5">{b.genericName}</div>}
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className={`text-[14px] font-bold tabular-nums ${b.currentStock <= 5 ? 'text-[#C53030]' : 'text-[#11131E]'}`}>
+                          {b.currentStock} {b.unit || 'strip'}
+                        </div>
+                        <div className="text-xs text-[#666B7F] tabular-nums">{formatINR(b.mrp)}</div>
+                      </div>
+                    </div>
 
-                  return (
-                    <tr key={b.id} className="hover:bg-[#FAF6EF]/40 transition-colors">
-                      <td className="py-3 px-3 font-mono font-bold text-[#1C1B18]">
-                        {b.batchNumber}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-semibold text-[#1C1B18]">{b.productName}</div>
-                        {b.genericName ? (
-                          <div className="text-[11px] text-[#7FAE82] font-medium">{b.genericName}</div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div>
+                        {!hasValidExpiry ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C53030] bg-[#FDECEC] px-2.5 py-0.5 rounded-full">
+                            <AlertTriangle size={12} aria-hidden="true" /> Action Required
+                          </span>
+                        ) : isExp ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C53030] bg-[#FDECEC] px-2.5 py-0.5 rounded-full">
+                            <AlertTriangle size={12} aria-hidden="true" /> Expired {Math.abs(b.daysUntilExpiry)}d ago
+                          </span>
+                        ) : isCrit ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] bg-[#FEF4E4] px-2.5 py-0.5 rounded-full">
+                            <Clock size={12} aria-hidden="true" /> {b.daysUntilExpiry}d left (Critical)
+                          </span>
+                        ) : isSoon ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] bg-[#FEF4E4] px-2.5 py-0.5 rounded-full">
+                            <Clock size={12} aria-hidden="true" /> {b.daysUntilExpiry}d left
+                          </span>
                         ) : (
-                          <div className="text-[10px] text-[#9A948A]">{b.productSku}</div>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-0.5 rounded-full">
+                            <CheckCircle2 size={12} aria-hidden="true" /> Valid ({b.daysUntilExpiry}d)
+                          </span>
                         )}
-                        {b.manufacturer && (
-                          <div className="text-[10px] text-[#9A948A]">Mfr: {b.manufacturer}</div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <span className={`font-bold ${b.currentStock <= 5 ? 'text-[#D64545]' : 'text-[#1C1B18]'}`}>
-                          {b.currentStock}
-                        </span>{' '}
-                        <span className="text-[11px] text-[#9A948A]">{b.unit || 'strip'}</span>
-                      </td>
-                      <td className="py-3 px-3">
-                        {!b.expiryDate || isNaN(new Date(b.expiryDate).getTime()) ? (
-                          <>
-                            <div className="font-semibold text-[#D64545]">
-                              No Expiry Specified
-                            </div>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
-                              <AlertTriangle size={10} /> Action Required
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <div className="font-medium text-[#1C1B18]">
-                              {new Date(b.expiryDate).toLocaleDateString('en-IN', {
-                                year: 'numeric',
+                      </div>
+
+                      {b.currentStock > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDispose(b)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[10px] border border-[#EAE9F2] hover:bg-[#FDECEC] hover:border-[#F8B4B4] text-[#C53030] text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={13} aria-hidden="true" />
+                          <span>Dispose</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[13px] min-w-[820px]">
+                <thead>
+                  <tr className="bg-[#FAF9FE] text-[#666B7F] border-b border-[#EFEFF6] text-xs font-semibold">
+                    <th className="py-3 px-3 font-semibold">Batch / Lot #</th>
+                    <th className="py-3 px-3 font-semibold">Medicine & Generic Molecule</th>
+                    <th className="py-3 px-3 font-semibold text-right">In Stock</th>
+                    <th className="py-3 px-3 font-semibold">Expiry Date & Shelf-Life</th>
+                    <th className="py-3 px-3 font-semibold">Mfg Date</th>
+                    <th className="py-3 px-3 font-semibold text-right">MRP / Selling</th>
+                    <th className="py-3 px-3 font-semibold">Supplier / Source</th>
+                    <th className="py-3 px-3 font-semibold text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2F1F8]">
+                  {filteredBatches.map((b) => {
+                    const isExp = b.daysUntilExpiry < 0;
+                    const isCrit = b.daysUntilExpiry >= 0 && b.daysUntilExpiry <= 30;
+                    const isSoon = b.daysUntilExpiry > 30 && b.daysUntilExpiry <= 60;
+
+                    return (
+                      <tr key={b.id} className="hover:bg-[#FAF9FF] transition-colors">
+                        <td className="py-3.5 px-3 font-mono font-bold text-[#11131E]">
+                          {b.batchNumber}
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <div className="font-semibold text-[#11131E]">{b.productName}</div>
+                          {b.genericName ? (
+                            <div className="text-xs text-[#5329D6] font-medium">{b.genericName}</div>
+                          ) : (
+                            <div className="text-xs text-[#5A5F75]">{b.productSku}</div>
+                          )}
+                          {b.manufacturer && (
+                            <div className="text-xs text-[#5A5F75]">Mfr: {b.manufacturer}</div>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-3 text-right">
+                          <span className={`font-bold tabular-nums ${b.currentStock <= 5 ? 'text-[#C53030]' : 'text-[#11131E]'}`}>
+                            {b.currentStock}
+                          </span>{' '}
+                          <span className="text-xs text-[#5A5F75]">{b.unit || 'strip'}</span>
+                        </td>
+                        <td className="py-3.5 px-3">
+                          {!b.expiryDate || isNaN(new Date(b.expiryDate).getTime()) ? (
+                            <>
+                              <div className="font-semibold text-[#C53030]">
+                                No Expiry Specified
+                              </div>
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C53030] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
+                                <AlertTriangle size={12} aria-hidden="true" /> Action Required
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <div className="font-medium text-[#11131E]">
+                                {new Date(b.expiryDate).toLocaleDateString('en-IN', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </div>
+                              {isExp ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C53030] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
+                                  <AlertTriangle size={12} aria-hidden="true" /> Expired {Math.abs(b.daysUntilExpiry)}d ago
+                                </span>
+                              ) : isCrit ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] bg-[#FEF4E4] px-2 py-0.5 rounded-full mt-0.5">
+                                  <Clock size={12} aria-hidden="true" /> {b.daysUntilExpiry} days left (Critical)
+                                </span>
+                              ) : isSoon ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] bg-[#FEF4E4] px-2 py-0.5 rounded-full mt-0.5">
+                                  <Clock size={12} aria-hidden="true" /> {b.daysUntilExpiry} days left
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] bg-[#E8F8EE] px-2 py-0.5 rounded-full mt-0.5">
+                                  <CheckCircle2 size={12} aria-hidden="true" /> Valid ({b.daysUntilExpiry}d)
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-3 text-[#666B7F]">
+                          {b.manufacturingDate
+                            ? new Date(b.manufacturingDate).toLocaleDateString('en-IN', {
                                 month: 'short',
-                                day: 'numeric',
-                              })}
-                            </div>
-                            {isExp ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D64545] bg-[#FDECEC] px-2 py-0.5 rounded-full mt-0.5">
-                                <AlertTriangle size={10} /> Expired {Math.abs(b.daysUntilExpiry)}d ago
-                              </span>
-                            ) : isCrit ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
-                                <Clock size={10} /> {b.daysUntilExpiry} days left (Critical)
-                              </span>
-                            ) : isSoon ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D98E0B] bg-[#FFF4DC] px-2 py-0.5 rounded-full mt-0.5">
-                                <Clock size={10} /> {b.daysUntilExpiry} days left
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#2E8B57] bg-[#E6F1E6] px-2 py-0.5 rounded-full mt-0.5">
-                                <CheckCircle2 size={10} /> Valid ({b.daysUntilExpiry}d)
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-[#6B665E]">
-                        {b.manufacturingDate
-                          ? new Date(b.manufacturingDate).toLocaleDateString('en-IN', {
-                              month: 'short',
-                              year: 'numeric',
-                            })
-                          : '—'}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <div className="font-bold text-[#1C1B18]">{formatINR(b.mrp)}</div>
-                        <div className="text-[10px] text-[#6B665E]">Sell: {formatINR(b.sellingPrice)}</div>
-                      </td>
-                      <td className="py-3 px-3 text-[#6B665E]">
-                        {b.supplierName || 'Primary Distributor'}
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        {b.currentStock > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDispose(b)}
-                            title="Disposal / Write-off"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#EEE6DA] hover:bg-[#FDECEC] hover:border-[#F4C5C5] text-[#D64545] text-[11px] font-semibold transition-all cursor-pointer"
-                          >
-                            <Trash2 size={12} />
-                            <span>Dispose</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                                year: 'numeric',
+                              })
+                            : '—'}
+                        </td>
+                        <td className="py-3.5 px-3 text-right tabular-nums">
+                          <div className="font-bold text-[#11131E]">{formatINR(b.mrp)}</div>
+                          <div className="text-xs text-[#666B7F]">Sell: {formatINR(b.sellingPrice)}</div>
+                        </td>
+                        <td className="py-3.5 px-3 text-[#666B7F]">
+                          {b.supplierName || 'Primary Distributor'}
+                        </td>
+                        <td className="py-3.5 px-3 text-center">
+                          {b.currentStock > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDispose(b)}
+                              title="Disposal / Write-off"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[8px] border border-[#EAE9F2] hover:bg-[#FDECEC] hover:border-[#F8B4B4] text-[#C53030] text-xs font-semibold transition-colors cursor-pointer"
+                            >
+                              <Trash2 size={12} aria-hidden="true" />
+                              <span>Dispose</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Add New Batch Lot Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-[#EEE6DA] shadow-xl w-full max-w-lg p-6 space-y-4 animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-[#EEE6DA] pb-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-batch-modal-title"
+          onClick={() => setIsAddModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
+        >
+          <div
+            ref={modalRef}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-[20px] border border-[#EAE9F2] shadow-xl w-full max-w-lg p-4 sm:p-6 space-y-4 animate-in zoom-in-95 my-auto max-h-[calc(100vh-1.5rem)] overflow-y-auto outline-none"
+          >
+            <div className="flex items-center justify-between border-b border-[#EAE9F2] pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#1C1B18]">New Medicine Batch Inward</h3>
-                <p className="text-xs text-[#6B665E]">Record manufacturing lot, expiry, and initial inward units.</p>
+                <h3 id="add-batch-modal-title" className="text-base font-bold text-[#11131E]">
+                  New Medicine Batch Inward
+                </h3>
+                <p className="text-xs text-[#666B7F]">Record manufacturing lot, expiry, and initial inward units.</p>
               </div>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF]"
+                className="p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg text-[#666B7F] hover:bg-[#FAF9FE] hover:text-[#11131E] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
               >
-                <X size={18} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveBatch} className="space-y-3.5">
+            {formError && (
+              <div role="alert" className="bg-[#FDECEC] border border-[#F8B4B4] rounded-[10px] px-3 py-2 text-xs text-[#C53030] font-medium">
+                {formError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveBatch} noValidate className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
-                  Medicine Catalog SKU *
+                <label htmlFor="batch-product-select" className="block text-xs font-semibold text-[#11131E] mb-1">
+                  Medicine Catalog SKU
                 </label>
                 <select
+                  id="batch-product-select"
                   value={formData.productId}
                   onChange={(e) => handleProductSelect(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                   required
                 >
                   <option value="">Select a medicine...</option>
@@ -482,113 +643,121 @@ export const BatchManagementPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
-                    Batch / Lot Number *
+                  <label htmlFor="batch-number-input" className="block text-xs font-semibold text-[#11131E] mb-1">
+                    Batch / Lot Number
                   </label>
                   <input
+                    id="batch-number-input"
                     type="text"
                     value={formData.batchNumber}
                     onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
                     placeholder="e.g. AUG-24B01"
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] font-mono text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] font-mono text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label htmlFor="batch-qty-input" className="block text-xs font-semibold text-[#11131E] mb-1">
                     Initial Units Inward
                   </label>
                   <input
+                    id="batch-qty-input"
                     type="number"
                     min="0"
                     value={formData.quantity}
                     onChange={(e) => setFormData({ ...formData, quantity: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
-                    Manufacturing Date
+                  <label htmlFor="batch-mfg-input" className="block text-xs font-semibold text-[#11131E] mb-1">
+                    Manufacturing Date <span className="font-normal text-[#5A5F75]">(Optional)</span>
                   </label>
                   <input
+                    id="batch-mfg-input"
                     type="date"
                     value={formData.manufacturingDate}
                     onChange={(e) => setFormData({ ...formData, manufacturingDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
-                    Expiry Date *
+                  <label htmlFor="batch-expiry-input" className="block text-xs font-semibold text-[#11131E] mb-1">
+                    Expiry Date
                   </label>
                   <input
+                    id="batch-expiry-input"
                     type="date"
                     value={formData.expiryDate}
                     onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                     required
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
-                    MRP (₹) *
+                  <label htmlFor="batch-mrp-input" className="block text-xs font-semibold text-[#11131E] mb-1">
+                    MRP (₹)
                   </label>
                   <input
+                    id="batch-mrp-input"
                     type="number"
                     step="0.01"
                     value={formData.mrp}
                     onChange={(e) => setFormData({ ...formData, mrp: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label htmlFor="batch-selling-input" className="block text-xs font-semibold text-[#11131E] mb-1">
                     Selling Price (₹)
                   </label>
                   <input
+                    id="batch-selling-input"
                     type="number"
                     step="0.01"
                     value={formData.sellingPrice}
                     onChange={(e) => setFormData({ ...formData, sellingPrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                  <label htmlFor="batch-purchase-input" className="block text-xs font-semibold text-[#11131E] mb-1">
                     Purchase Rate (₹)
                   </label>
                   <input
+                    id="batch-purchase-input"
                     type="number"
                     step="0.01"
                     value={formData.purchasePrice}
                     onChange={(e) => setFormData({ ...formData, purchasePrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                    className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#EEE6DA]">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#EAE9F2]">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#381e12] hover:bg-[#26140c] text-white cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[36px] rounded-[10px] border border-[#EAE9F2] text-xs font-semibold text-[#5A5F75] hover:bg-[#FAF9FE] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#381e12] hover:bg-[#26140c] text-white text-xs font-semibold shadow-xs"
+                  disabled={submitting}
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[36px] rounded-[10px] bg-[#5329D6] hover:bg-[#451EB8] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Record Batch
+                  {submitting ? 'Recording...' : 'Record Batch'}
                 </button>
               </div>
             </form>
@@ -598,61 +767,83 @@ export const BatchManagementPage: React.FC = () => {
 
       {/* Disposal Modal */}
       {isDisposeModalOpen && selectedBatch && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-[#EEE6DA] shadow-xl w-full max-w-md p-6 space-y-4 animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-[#EEE6DA] pb-3">
-              <div className="flex items-center gap-2 text-[#D64545]">
-                <Trash2 size={18} />
-                <h3 className="text-base font-bold text-[#1C1B18]">Write-off / Dispose Lot</h3>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dispose-batch-modal-title"
+          onClick={() => setIsDisposeModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            ref={modalRef}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-[20px] border border-[#EAE9F2] shadow-xl w-full max-w-md p-6 space-y-4 animate-in zoom-in-95 outline-none"
+          >
+            <div className="flex items-center justify-between border-b border-[#EAE9F2] pb-3">
+              <div className="flex items-center gap-2 text-[#C53030]">
+                <Trash2 size={18} aria-hidden="true" />
+                <h3 id="dispose-batch-modal-title" className="text-base font-bold text-[#11131E]">
+                  Write-off / Dispose Lot
+                </h3>
               </div>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setIsDisposeModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B665E] hover:bg-[#FAF6EF]"
+                className="p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg text-[#666B7F] hover:bg-[#FAF9FE] hover:text-[#11131E] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
               >
-                <X size={18} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleConfirmDispose} className="space-y-3.5">
-              <div className="bg-[#FAF6EF] p-3 rounded-2xl border border-[#EEE6DA] space-y-1 text-xs">
+            {disposeError && (
+              <div role="alert" className="bg-[#FDECEC] border border-[#F8B4B4] rounded-[10px] px-3 py-2 text-xs text-[#C53030] font-medium">
+                {disposeError}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmDispose} noValidate className="space-y-3.5">
+              <div className="bg-[#FAF9FE] p-3 rounded-[14px] border border-[#EAE9F2] space-y-1 text-xs">
                 <div>
-                  <span className="text-[#6B665E]">Medicine:</span>{' '}
-                  <span className="font-semibold text-[#1C1B18]">{selectedBatch.productName}</span>
+                  <span className="text-[#666B7F]">Medicine:</span>{' '}
+                  <span className="font-semibold text-[#11131E]">{selectedBatch.productName}</span>
                 </div>
                 <div>
-                  <span className="text-[#6B665E]">Lot Number:</span>{' '}
-                  <span className="font-mono font-bold text-[#1C1B18]">{selectedBatch.batchNumber}</span>
+                  <span className="text-[#666B7F]">Lot Number:</span>{' '}
+                  <span className="font-mono font-bold text-[#11131E]">{selectedBatch.batchNumber}</span>
                 </div>
                 <div>
-                  <span className="text-[#6B665E]">Available Stock:</span>{' '}
-                  <span className="font-bold text-[#D64545]">{selectedBatch.currentStock} units</span>
+                  <span className="text-[#666B7F]">Available Stock:</span>{' '}
+                  <span className="font-bold text-[#C53030]">{selectedBatch.currentStock} units</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                <label htmlFor="dispose-qty-input" className="block text-xs font-semibold text-[#11131E] mb-1">
                   Quantity to Dispose
                 </label>
                 <input
+                  id="dispose-qty-input"
                   type="number"
                   min="1"
                   max={selectedBatch.currentStock}
                   value={disposeQty}
                   onChange={(e) => setDisposeQty(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#D64545]"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#C53030] focus:ring-2 focus:ring-[#C53030]/15"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+                <label htmlFor="dispose-reason-select" className="block text-xs font-semibold text-[#11131E] mb-1">
                   Disposal Reason
                 </label>
                 <select
+                  id="dispose-reason-select"
                   value={disposeReason}
                   onChange={(e) => setDisposeReason(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#EEE6DA] text-xs outline-none focus:border-[#7FAE82]"
+                  className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-[10px] border border-[#EAE9F2] text-xs text-[#11131E] outline-none focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
                 >
                   <option value="Expired medicine disposal">Expired medicine disposal</option>
                   <option value="Damaged packaging / seal broken">Damaged packaging / seal broken</option>
@@ -661,19 +852,20 @@ export const BatchManagementPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#EEE6DA]">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#EAE9F2]">
                 <button
                   type="button"
                   onClick={() => setIsDisposeModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#EEE6DA] text-xs font-semibold text-[#6B665E] hover:bg-[#FAF6EF]"
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[36px] rounded-[10px] border border-[#EAE9F2] text-xs font-semibold text-[#5A5F75] hover:bg-[#FAF9FE] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#D64545] hover:bg-[#B93838] text-white text-xs font-semibold shadow-xs"
+                  disabled={submitting}
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[36px] rounded-[10px] bg-[#C53030] hover:bg-[#A52424] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Confirm Disposal
+                  {submitting ? 'Disposing...' : `Dispose ${disposeQty} Units`}
                 </button>
               </div>
             </form>

@@ -51,6 +51,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
   } = useApp();
 
   const isAdmin = currentUser?.role === 'admin' || (currentUser?.role as any) === 'owner';
+  const userPermissions = useMemo(
+    () => (Array.isArray((currentUser as any)?.permissions) ? (currentUser as any).permissions as string[] : []),
+    [currentUser],
+  );
+  const isCashierOnly =
+    !isAdmin &&
+    userPermissions.includes('process_pos_sale') &&
+    !userPermissions.some((p) =>
+      [
+        'view_inventory',
+        'create_product',
+        'edit_product',
+        'stock_in',
+        'stock_out',
+        'manage_purchase_orders',
+        'view_batches',
+        'manage_batches',
+        'view_prescriptions',
+        'manage_prescriptions',
+        'view_reports',
+      ].includes(p),
+    );
+  const defaultLandingPath = isAdmin
+    ? '/overview'
+    : userPermissions.includes('process_pos_sale')
+      ? '/pos'
+      : userPermissions.includes('view_inventory')
+        ? '/inventory'
+        : userPermissions.includes('view_batches')
+          ? '/batches'
+          : '/prescriptions';
 
   const isOverviewActive =
     activeRoute === '/' ||
@@ -65,212 +96,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
     onCloseMobile();
   };
 
-  // Normalize industry / business type
-  const normalizeIndustry = (profile: any): string => {
-    if (!profile) return 'other';
-    const val = String(profile.industry || profile.businessType || profile.name || '').trim().toLowerCase();
-    if (val.includes('pharma') || val.includes('pharam') || val.includes('medic') || val.includes('chemist') || val.includes('drug') || val.includes('health')) {
-      return 'pharmacy';
-    }
-    if (val.includes('cloth') || val.includes('apparel') || val.includes('garment') || val.includes('fashion') || val.includes('textile')) {
-      return 'clothing';
-    }
-    if (val.includes('electr') || val.includes('gadget') || val.includes('mobile') || val.includes('tech')) {
-      return 'electronics';
-    }
-    if (val.includes('groc') || val.includes('supermarket') || val.includes('food') || val.includes('kirana') || val.includes('beverage')) {
-      return 'grocery';
-    }
-    if (val.includes('hardw') || val.includes('tools') || val.includes('sanitary') || val.includes('paint')) {
-      return 'hardware';
-    }
-    if (val.includes('auto') || val.includes('motor') || val.includes('vehicle') || val.includes('car')) {
-      return 'automotive';
-    }
-    if (val.includes('manufactur') || val.includes('factory') || val.includes('product')) {
-      return 'manufacturing';
-    }
-    if (val.includes('whole') || val.includes('distribut') || val.includes('b2b')) {
-      return 'wholesale';
-    }
-    return val || 'other';
-  };
-
   const isPharmacy = isPharmacyBusiness(businessProfile);
-  const normalizedIndustry = isPharmacy ? 'pharmacy' : normalizeIndustry(businessProfile);
   const productLabel = isPharmacy ? 'Medicines' : 'Products';
 
-  const industrySectionData = useMemo(() => {
-    switch (normalizedIndustry) {
-      case 'pharmacy':
-        return {
-          label: 'PHARMACY',
-          items: [
-            {
-              label: 'Batch Management',
-              path: '/batches',
-              matchPaths: ['/batches', '/batches'],
-            },
-            {
-              label: 'Expiry Tracking',
-              path: '/expiry',
-              matchPaths: ['/expiry', '/expiry'],
-            },
-            {
-              label: 'Prescription Management',
-              path: '/prescriptions',
-              matchPaths: ['/prescriptions', '/prescriptions'],
-            },
-          ],
-        };
-      case 'clothing':
-        return {
-          label: 'CLOTHING',
-          items: [
-            {
-              label: 'Size Management',
-              path: '/sizes',
-              matchPaths: ['/sizes', '/sizes'],
-            },
-            {
-              label: 'Color Management',
-              path: '/colors',
-              matchPaths: ['/colors', '/colors'],
-            },
-            {
-              label: 'Product Variants',
-              path: '/variants',
-              matchPaths: ['/variants', '/variants'],
-            },
-            {
-              label: 'Variant Grid',
-              path: '/variant-grid',
-              matchPaths: ['/variant-grid', '/variant-grid'],
-            },
-            {
-              label: 'Replenishment',
-              path: '/replenishment',
-              matchPaths: ['/replenishment', '/replenishment'],
-            },
-            {
-              label: 'Promotions',
-              path: '/promotions',
-              matchPaths: ['/promotions', '/promotions'],
-            },
-          ],
-        };
-      case 'electronics':
-        return {
-          label: 'ELECTRONICS',
-          items: [
-            {
-              label: 'Serial Numbers',
-              path: '/serial-numbers',
-              matchPaths: ['/serial-numbers', '/serial-numbers'],
-            },
-            {
-              label: 'Warranty Tracking',
-              path: '/warranties',
-              matchPaths: ['/warranties', '/warranties'],
-            },
-            {
-              label: 'Product Variants',
-              path: '/variants',
-              matchPaths: ['/variants', '/variants'],
-            },
-          ],
-        };
-      case 'grocery':
-        return {
-          label: 'GROCERY & SUPERMARKET',
-          items: [
-            {
-              label: 'Expiry Tracking',
-              path: '/expiry',
-              matchPaths: ['/expiry', '/expiry'],
-            },
-            {
-              label: 'Offers / Discounts',
-              path: '/offers',
-              matchPaths: ['/offers', '/offers'],
-            },
-            {
-              label: 'Batch Management',
-              path: '/batches',
-              matchPaths: ['/batches', '/batches'],
-            },
-          ],
-        };
-      case 'wholesale':
-        return {
-          label: 'WHOLESALE & B2B',
-          items: [
-            {
-              label: 'Bulk Orders',
-              path: '/bulk-orders',
-              matchPaths: ['/bulk-orders', '/bulk-orders'],
-            },
-            {
-              label: 'Bulk Pricing',
-              path: '/bulk-pricing',
-              matchPaths: ['/bulk-pricing', '/bulk-pricing'],
-            },
-            {
-              label: 'Credit Sales',
-              path: '/credit-sales',
-              matchPaths: ['/credit-sales', '/credit-sales'],
-            },
-          ],
-        };
-      case 'manufacturing':
-        return {
-          label: 'MANUFACTURING',
-          items: [
-            {
-              label: 'Raw Materials',
-              path: '/raw-materials',
-              matchPaths: ['/raw-materials', '/raw-materials'],
-            },
-            {
-              label: 'Bill of Materials',
-              path: '/bill-of-materials',
-              matchPaths: ['/bill-of-materials', '/bill-of-materials'],
-            },
-            {
-              label: 'Production',
-              path: '/production',
-              matchPaths: ['/production', '/production'],
-            },
-            {
-              label: 'Finished Goods',
-              path: '/finished-goods',
-              matchPaths: ['/finished-goods', '/finished-goods'],
-            },
-            {
-              label: 'Production Tracking',
-              path: '/production-tracking',
-              matchPaths: ['/production-tracking', '/production-tracking'],
-            },
-          ],
-        };
-      default:
-        return {
-          label: 'INDUSTRY',
-          items: [
-            {
-              label: 'Product Variants',
-              path: '/variants',
-              matchPaths: ['/variants', '/variants'],
-            },
-            {
-              label: 'Bulk Pricing',
-              path: '/bulk-pricing',
-              matchPaths: ['/bulk-pricing', '/bulk-pricing'],
-            },
-          ],
-        };
-    }
-  }, [normalizedIndustry]);
+  const industrySectionData = useMemo(
+    () => ({
+      label: 'PHARMACY',
+      items: [
+        {
+          label: 'Batch Management',
+          path: '/batches',
+          matchPaths: ['/batches'],
+        },
+        {
+          label: 'Expiry Tracking',
+          path: '/expiry',
+          matchPaths: ['/expiry'],
+        },
+        {
+          label: 'Prescription Management',
+          path: '/prescriptions',
+          matchPaths: ['/prescriptions'],
+        },
+      ],
+    }),
+    []
+  );
 
   const sections: NavSection[] = useMemo(
     () => [
@@ -360,12 +211,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
           },
         ],
       },
-      {
-        id: 'industry',
-        label: industrySectionData.label,
-        icon: Settings2,
-        items: industrySectionData.items,
-      },
+      ...(isPharmacy
+        ? [
+            {
+              id: 'industry',
+              label: industrySectionData.label,
+              icon: Settings2,
+              items: industrySectionData.items,
+            },
+          ]
+        : []),
       {
         id: 'reports',
         label: 'REPORTS',
@@ -374,7 +229,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
           {
             label: 'Reports',
             path: '/reports',
-            matchPaths: ['/reports', '/reports', '/clothing-reports', '/clothing-reports'],
+            matchPaths: ['/reports'],
           },
         ],
       },
@@ -408,7 +263,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
         ],
       },
     ],
-    [productLabel, industrySectionData]
+    [productLabel, industrySectionData, isPharmacy]
   );
 
   // When coming in the first time, all 7 expandable sections are closed
@@ -475,11 +330,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
             <div
               role="button"
               tabIndex={0}
-              onClick={() => handleNavClick(isAdmin ? '/overview' : '/pos')}
+              onClick={() => handleNavClick(defaultLandingPath)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  handleNavClick(isAdmin ? '/overview' : '/pos');
+                  handleNavClick(defaultLandingPath);
                 }
               }}
               className="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity min-w-0 focus:outline-none"
@@ -504,8 +359,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
 
           {/* Navigation Links Scrollable Area */}
           <nav className="flex-1 min-h-0 px-3 py-3 space-y-1.5 overflow-y-auto">
-            {!isAdmin ? (
-              /* Salesperson Mode */
+            {isCashierOnly ? (
+              /* Cashier-only Salesperson Mode */
               <div className="space-y-1">
                 <div className="px-3 py-1 text-[11px] font-semibold text-[#6B7686] uppercase tracking-wider">
                   Sales Terminal
@@ -540,23 +395,57 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 </button>
               </div>
             ) : (
-              /* Enterprise Admin Accordion Menu */
+              /* Enterprise Admin / Permission-Filtered Accordion Menu */
               <>
-                {/* 1. Dashboard Overview */}
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('/overview')}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all cursor-pointer ${isOverviewActive
-                      ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
-                      : 'text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A] font-medium'
-                    }`}
-                >
-                  <LayoutGrid size={17} strokeWidth={2} className={`shrink-0 ${isOverviewActive ? 'text-[#3B82F6]' : 'text-[#6B7686]'}`} />
-                  <span>Dashboard Overview</span>
-                </button>
+                {/* 1. Dashboard Overview (Admin only) */}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('/overview')}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all cursor-pointer ${isOverviewActive
+                        ? 'bg-[#EFF6FF] text-[#3B82F6] font-semibold shadow-2xs'
+                        : 'text-[#4C5564] hover:bg-[#F3F6FB] hover:text-[#0B0F1A] font-medium'
+                      }`}
+                  >
+                    <LayoutGrid size={17} strokeWidth={2} className={`shrink-0 ${isOverviewActive ? 'text-[#3B82F6]' : 'text-[#6B7686]'}`} />
+                    <span>Dashboard Overview</span>
+                  </button>
+                )}
 
                 {/* 2-8. Accordion Groups */}
-                {sections.map((section) => {
+                {sections
+                  .map((section) => {
+                    if (isAdmin) return section;
+                    const pathPerms: Record<string, string[]> = {
+                      '/products': ['create_product', 'edit_product', 'delete_product'],
+                      '/inventory': ['view_inventory'],
+                      '/stock-in': ['stock_in'],
+                      '/stock-out': ['stock_out'],
+                      '/adjustments': ['stock_in', 'stock_out'],
+                      '/stock-history': ['view_inventory'],
+                      '/purchase-orders': ['manage_purchase_orders', 'manage_replenishment'],
+                      '/suppliers': ['view_inventory', 'manage_suppliers', 'edit_product'],
+                      '/orders': ['create_order'],
+                      '/returns': ['view_returns', 'create_returns', 'complete_returns'],
+                      '/customers': ['manage_customers', 'create_order', 'process_pos_sale'],
+                      '/payments': ['manage_payments', 'create_order', 'process_pos_sale'],
+                      '/pos': ['process_pos_sale'],
+                      '/batches': ['view_batches', 'manage_batches', 'dispose_batches'],
+                      '/expiry': ['view_batches', 'manage_batches', 'dispose_batches'],
+                      '/prescriptions': ['view_prescriptions', 'manage_prescriptions'],
+                      '/reports': ['view_reports'],
+                      '/team': ['manage_users'],
+                      '/roles': ['manage_users'],
+                      '/settings': ['manage_users'],
+                    };
+                    const allowedItems = section.items.filter((it) => {
+                      const req = pathPerms[it.path];
+                      return req && req.some((p) => userPermissions.includes(p));
+                    });
+                    return allowedItems.length > 0 ? { ...section, items: allowedItems } : null;
+                  })
+                  .filter((s): s is NavSection => s !== null)
+                  .map((section) => {
                   const Icon = section.icon;
                   const isExpanded = Boolean(expandedSections[section.id]);
                   const hasActiveChild = section.items.some((it) => isItemActive(it));
@@ -644,7 +533,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 {businessProfile?.name || 'My Business'}
               </div>
               <div className="text-[11px] text-[#6B7686] truncate capitalize">
-                {businessProfile?.businessType || (isAdmin ? 'Admin Portal' : 'Sales Terminal')}
+                {businessProfile?.businessType || (isAdmin ? 'Admin Portal' : 'Staff Portal')}
               </div>
             </div>
             <div className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" title="Active" />
@@ -657,7 +546,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 {currentUser?.avatarInitials || 'US'}
               </div>
               <span className="text-[#0B0F1A] font-medium truncate text-[12px]">
-                {currentUser?.name || (isAdmin ? 'Admin' : 'Salesperson')}
+                {currentUser?.name || (isAdmin ? 'Admin' : 'Team Member')}
               </span>
             </div>
             <button

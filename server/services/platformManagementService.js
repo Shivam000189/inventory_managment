@@ -212,7 +212,7 @@ export async function createSubscriptionPlan(actor, body, req) {
     ],
   )
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'plan.created',
     targetType: 'subscription_plan',
     targetId: rows[0].id,
@@ -256,7 +256,7 @@ export async function updateSubscriptionPlan(actor, planId, body, req) {
     [planId],
   )
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'plan.updated',
     targetType: 'subscription_plan',
     targetId: planId,
@@ -282,7 +282,7 @@ export async function deleteSubscriptionPlan(actor, planId, req) {
 
   await pool.query('DELETE FROM subscription_plans WHERE id = $1', [planId])
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'plan.deleted',
     targetType: 'subscription_plan',
     targetId: planId,
@@ -310,7 +310,7 @@ export async function updatePlanFeatures(actor, planId, body, req) {
     [planId],
   )
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'plan.features_updated',
     targetType: 'subscription_plan',
     targetId: planId,
@@ -466,7 +466,7 @@ export async function assignBusinessSubscription(actor, businessId, body, req) {
   )
 
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'business.subscription_updated',
     targetType: 'business',
     targetId: businessId,
@@ -554,7 +554,7 @@ export async function updatePlatformSettings(actor, body, req) {
   }
 
   await insertPlatformAuditEvent(pool, {
-    actorId: actor.id,
+    actorUserId: actor.id,
     action: 'platform.settings_updated',
     targetType: 'platform_settings',
     targetId: 'default',

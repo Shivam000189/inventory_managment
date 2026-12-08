@@ -42,6 +42,7 @@ export function CreateBusinessDialog({
 }) {
   const [form, setForm] = useState<CreateBusinessInput>(EMPTY_FORM)
   const [showOptional, setShowOptional] = useState(false)
+  const [touched, setTouched] = useState<Partial<Record<keyof CreateBusinessInput, boolean>>>({})
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof CreateBusinessInput, string>>>({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -67,6 +68,7 @@ export function CreateBusinessDialog({
 
   const update = (key: keyof CreateBusinessInput, value: string) => {
     setForm((current) => ({ ...current, [key]: value }))
+    setTouched((prev) => ({ ...prev, [key]: true }))
     setError('')
     if (fieldErrors[key]) {
       setFieldErrors((prev) => ({ ...prev, [key]: validateField(key, value) }))
@@ -125,6 +127,7 @@ export function CreateBusinessDialog({
           aria-describedby={fieldError ? errId : undefined}
           onChange={(event) => update(key, key === 'currency' ? event.target.value.toUpperCase() : event.target.value)}
           onBlur={(event) => {
+            if (!touched[key] && !event.target.value.trim()) return
             const msg = validateField(key, event.target.value)
             setFieldErrors((prev) => ({ ...prev, [key]: msg }))
           }}

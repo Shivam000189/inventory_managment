@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AlertTriangle, Building2, CheckCircle2, PauseCircle, Plus, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, Building2, CheckCircle2, Eye, Mail, MapPin, MoreVertical, PauseCircle, Phone, Plus, RefreshCw, Search } from 'lucide-react'
 import { platformApi, type BusinessStatus, type PlatformBusiness, type PlatformOverview, type PlatformPage } from './platformApi'
-import { PageHeading, Pagination, PlatformConfirmDialog, PlatformSelect, StatusBadge, TableState } from './components'
+import { PageHeading, Pagination, PlatformConfirmDialog, PlatformDialog, PlatformSelect, StatusBadge, TableState } from './components'
 import { assertPlatformPage, displayIndustry, formatDate } from './platformUtils'
 import { CreateBusinessDialog } from './CreateBusinessDialog'
 import { OneTimeCredentialDialog } from './OneTimeCredentialDialog'
@@ -41,6 +41,8 @@ export function PlatformBusinessesPage() {
   const [pendingStatus, setPendingStatus] = useState<Record<string, BusinessStatus>>({})
   const [savingId, setSavingId] = useState('')
   const [confirmAction, setConfirmAction] = useState<{ business: PlatformBusiness; nextStatus: BusinessStatus } | null>(null)
+  const [selectedBusiness, setSelectedBusiness] = useState<PlatformBusiness | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [credentials, setCredentials] = useState<CreatedBusinessCredentials | null>(null)
 
@@ -90,6 +92,24 @@ export function PlatformBusinessesPage() {
     window.addEventListener('stockroom:data-changed', loadBusinesses)
     return () => window.removeEventListener('stockroom:data-changed', loadBusinesses)
   }, [loadBusinesses])
+
+  useEffect(() => {
+    if (!openMenuId) return
+    const closeMenu = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target?.closest('.platform-row-menu-wrap')) return
+      setOpenMenuId(null)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenuId(null)
+    }
+    window.addEventListener('mousedown', closeMenu)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', closeMenu)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openMenuId])
 
   const commitStatusUpdate = async (business: PlatformBusiness, nextStatus: BusinessStatus) => {
     setSavingId(business.id)
@@ -252,6 +272,17 @@ export function PlatformBusinessesPage() {
               ...INDUSTRIES.map((value) => ({ value, label: displayIndustry(value) })),
             ]}
           />
+          <button
+            type="button"
+            className={`platform-filter-pill${status === 'suspended' ? ' is-active' : ''}`}
+            onClick={() => applyFilter(setStatus, status === 'suspended' ? '' : 'suspended')}
+          >
+            <AlertTriangle size={13} aria-hidden="true" />
+            <span>Needs attention</span>
+            <span className="count-chip">
+              {overview ? overview.businesses.suspended + overview.businesses.deactivated : 0}
+            </span>
+          </button>
           {hasActiveFilters && (
             <button className="platform-button" type="button" onClick={clearFilters}>
               Clear
@@ -320,6 +351,60 @@ export function PlatformBusinessesPage() {
                         >
                           {savingId === business.id ? 'Saving…' : 'Apply'}
                         </button>
+                        <div className="platform-row-menu-wrap">
+                          <button
+                            type="button"
+                            className="platform-icon-ghost"
+                            aria-label={`More actions for ${business.name}`}
+                            onClick={() => setOpenMenuId((cur) => (cur === business.id ? null : business.id))}
+                          >
+                            <MoreVertical size={15} />
+                          </button>
+                          {openMenuId === business.id && (
+                            <div className="platform-popover platform-row-menu" role="menu">
+                              <button
+                                type="button"
+                                className="platform-popover-item"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null)
+                                  setSelectedBusiness(business)
+                                }}
+                              >
+                                <Eye size={14} />
+                                <span>View Details</span>
+                              </button>
+                              {business.status !== 'active' && (
+                                <button
+                                  type="button"
+                                  className="platform-popover-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null)
+                                    void commitStatusUpdate(business, 'active')
+                                  }}
+                                >
+                                  <CheckCircle2 size={14} />
+                                  <span>Activate Business</span>
+                                </button>
+                              )}
+                              {business.status !== 'suspended' && (
+                                <button
+                                  type="button"
+                                  className="platform-popover-item is-danger"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null)
+                                    setConfirmAction({ business, nextStatus: 'suspended' })
+                                  }}
+                                >
+                                  <PauseCircle size={14} />
+                                  <span>Suspend Business</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -370,6 +455,105 @@ export function PlatformBusinessesPage() {
       {credentials && (
         <OneTimeCredentialDialog credentials={credentials} onClose={() => setCredentials(null)} />
       )}
+      {selectedBusiness && (
+        <PlatformDialog
+          onClose={() => setSelectedBusiness(null)}
+          ariaLabelledBy="biz-detail-title"
+          width="560px"
+        >
+          <div className="platform-dialog-header">
+            <div>
+              <h2 id="biz-detail-title">{selectedBusiness.name}</h2>
+              <p className="platform-dialog-copy">Workspace ID: {selectedBusiness.id}</p>
+            </div>
+            <button
+              className="platform-button"
+              type="button"
+              onClick={() => setSelectedBusiness(null)}
+              aria-label="Close dialog"
+            >
+              Close
+            </button>
+          </div>
+          <div className="platform-dialog-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderRadius: 12, background: 'var(--pl-bg)', border: '1px solid var(--pl-border)' }}>
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--pl-muted)', fontWeight: 600 }}>Industry &amp; Type</div>
+                <div style={{ fontSize: 14, fontWeight: 700, textTransform: 'capitalize' }}>
+                  {displayIndustry(selectedBusiness.industry)} · {selectedBusiness.businessType}
+                </div>
+              </div>
+              <StatusBadge status={selectedBusiness.status} />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, fontSize: 13 }}>
+              <div style={{ padding: 12, borderRadius: 12, border: '1px solid var(--pl-border)' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--pl-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Contact Info</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Mail size={13} color="var(--pl-muted)" />
+                  <span>{selectedBusiness.email || '—'}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Phone size={13} color="var(--pl-muted)" />
+                  <span>{selectedBusiness.phone || '—'}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={13} color="var(--pl-muted)" />
+                  <span>{[selectedBusiness.city, selectedBusiness.state, selectedBusiness.country].filter(Boolean).join(', ') || '—'}</span>
+                </div>
+              </div>
+
+              <div style={{ padding: 12, borderRadius: 12, border: '1px solid var(--pl-border)' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--pl-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Business Admin</div>
+                {selectedBusiness.businessAdmin ? (
+                  <>
+                    <div style={{ fontWeight: 700 }}>{selectedBusiness.businessAdmin.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--pl-muted)', marginTop: 2, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{selectedBusiness.businessAdmin.email}</div>
+                  </>
+                ) : (
+                  <div style={{ color: 'var(--pl-muted)' }}>No Business Admin assigned</div>
+                )}
+                <div style={{ fontSize: 11.5, color: 'var(--pl-muted)', marginTop: 8 }}>
+                  Created {formatDate(selectedBusiness.createdAt)}
+                </div>
+              </div>
+            </div>
+
+            <div className="platform-dialog-actions" style={{ padding: '12px 0 0', borderTop: '1px solid var(--pl-border)' }}>
+              {selectedBusiness.status !== 'active' && (
+                <button
+                  type="button"
+                  className="platform-button platform-button-primary"
+                  onClick={() => {
+                    const target = selectedBusiness
+                    setSelectedBusiness(null)
+                    void commitStatusUpdate(target, 'active')
+                  }}
+                >
+                  Activate
+                </button>
+              )}
+              {selectedBusiness.status !== 'suspended' && (
+                <button
+                  type="button"
+                  className="platform-button"
+                  onClick={() => {
+                    const target = selectedBusiness
+                    setSelectedBusiness(null)
+                    setConfirmAction({ business: target, nextStatus: 'suspended' })
+                  }}
+                >
+                  Suspend
+                </button>
+              )}
+              <button type="button" className="platform-button" onClick={() => setSelectedBusiness(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </PlatformDialog>
+      )}
+
       <PlatformConfirmDialog
         open={Boolean(confirmAction)}
         title={confirmAction?.nextStatus === 'deactivated' ? `Deactivate ${confirmAction.business.name}?` : `Suspend ${confirmAction?.business.name ?? ''}?`}

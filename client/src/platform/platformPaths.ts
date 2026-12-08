@@ -10,6 +10,11 @@ export function getAuthenticatedPath(user: Account): string {
     user.role === 'salesperson' ||
     user.roleId === 'ROLE-SALESPERSON'
   ) {
+    const perms = Array.isArray((user as any).permissions) ? ((user as any).permissions as string[]) : []
+    if (perms.includes('process_pos_sale')) return '/pos'
+    if (perms.includes('view_inventory')) return '/inventory'
+    if (perms.includes('view_batches') || perms.includes('manage_batches')) return '/batches'
+    if (perms.includes('view_prescriptions') || perms.includes('manage_prescriptions')) return '/prescriptions'
     return '/pos'
   }
 

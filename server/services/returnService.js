@@ -16,13 +16,10 @@ const REFUND_METHODS = ['Original Payment Method', 'Cash', 'UPI', 'QR', 'Card', 
 const BUCKET_BY_CONDITION = { Sellable: 'sellable', Damaged: 'damaged', Defective: 'defective', 'Opened / Used': 'openedUsed', Other: 'other' }
 
 async function paymentTotal(businessId, orderId, session) {
-  const aggregate = Payment.aggregate([
-    { $match: { business: toObjectId(businessId, 'business'), referenceId: toObjectId(orderId, 'order id'), type: 'sale' } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
-  ])
-  if (session) aggregate.session(session)
-  const result = await aggregate
-  return round2(result[0]?.total || 0)
+  const query = Payment.find(scoped(businessId, { referenceId: toObjectId(orderId, 'order id'), type: 'sale' }))
+  if (session) query.session(session)
+  const payments = await query
+  return round2(payments.reduce((sum, p) => sum + Number(p.amount || 0), 0))
 }
 
 async function refundTotals(businessId, returnId, session) {
@@ -152,7 +149,8 @@ async function createPurchaseReturn(businessId, payload, processedBy, session) {
   const quantity = toNumber(payload.quantity, 'Quantity', { min: 1, integer: true })
   const previous = await Return.find(scoped(businessId, { type: 'purchase', orderId: order._id, productId: orderedItem.productId, status: 'Completed' })).session(session)
   const receivings = await Receiving.find(scoped(businessId, { purchaseOrderId: order._id })).session(session)
-  const received = receivings.reduce((sum, receipt) => sum + receipt.items.filter((item) => String(item.productId) === String(orderedItem.productId)).reduce((lineSum, item) => lineSum + item.acceptedQuantity, 0), 0)
+  const grnReceived = receivings.reduce((sum, receipt) => sum + receipt.items.filter((item) => String(item.productId) === String(orderedItem.productId)).reduce((lineSum, item) => lineSum + item.acceptedQuantity, 0), 0)
+  const received = receivings.length > 0 ? grnReceived : (order.status === 'Received' ? Number(orderedItem.quantity || 0) : 0)
   assert(quantity <= received - previous.reduce((sum, item) => sum + item.quantity, 0), 'Return quantity exceeds received stock.')
   const [record] = await Return.create([{ business: order.business, type: 'purchase', orderId: order._id, orderModel: 'PurchaseOrder', orderNumber: order.orderNumber, productId: orderedItem.productId, productName: orderedItem.productName, quantity, reason: REASONS.includes(payload.reason) ? payload.reason : 'Other', condition: 'Sellable', status: 'Completed', refundAmount: toNumber(payload.refundAmount || 0, 'Refund amount', { min: 0 }), refundStatus: 'Not Required', processedBy, completedAt: new Date() }], { session })
   await applyStockChange({ businessId, productId: orderedItem.productId, type: 'purchase_return', quantity, reason: 'Purchase Return', referenceId: String(record._id), createdBy: processedBy }, session)

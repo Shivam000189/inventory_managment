@@ -20,11 +20,11 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
   };
 
   return (
-    <footer className="bg-gradient-to-b from-[#060624] via-[#04041A] to-[#02020F] text-white pt-16 sm:pt-20 pb-10 px-4 sm:px-6">
+    <footer className="bg-gradient-to-b from-[#060624] via-[#04041A] to-[#02020F] text-white pt-12 sm:pt-20 pb-8 sm:pb-10 px-4 sm:px-6">
       <div className="max-w-[1060px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-white/10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-x-6 gap-y-8 md:gap-10 pb-10 sm:pb-14 border-b border-white/10">
           {/* Column 1: Brand & Contact Controls */}
-          <div className="md:col-span-5">
+          <div className="col-span-2 sm:col-span-3 md:col-span-5">
             <a
               href="#home"
               onClick={(e) => handleSectionClick(e, '#home')}
@@ -36,12 +36,12 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
               </span>
             </a>
 
-            <p className="mt-4 text-[13.5px] leading-[1.68] text-[#9CA3AF] max-w-[265px]">
+            <p className="mt-3.5 sm:mt-4 text-[13.5px] leading-[1.68] text-[#9CA3AF] max-w-[300px] sm:max-w-[265px]">
               We make inventory management simple, accurate, and growth-focused for modern businesses everywhere.
             </p>
 
             {/* Contact Email Pill */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5">
               <a
                 href="mailto:info@aflix.co.in"
                 className="inline-flex items-center group"
@@ -57,9 +57,9 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
           </div>
 
           {/* Column 2: Quick Links */}
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <h3 className="text-[15px] font-semibold text-white">Quick Links</h3>
-            <ul className="mt-5 space-y-3 text-[13.5px] text-[#9CA3AF]">
+            <ul className="mt-3.5 sm:mt-5 space-y-2.5 sm:space-y-3 text-[13.5px] text-[#9CA3AF]">
               <li>
                 <a href="#home" onClick={(e) => handleSectionClick(e, '#home')} className="hover:text-white transition-colors">
                   Home
@@ -97,26 +97,26 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
           </div>
 
           {/* Column 3: Resources */}
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <h3 className="text-[15px] font-semibold text-white">Resources</h3>
-            <ul className="mt-5 space-y-3 text-[13.5px] text-[#9CA3AF]">
+            <ul className="mt-3.5 sm:mt-5 space-y-2.5 sm:space-y-3 text-[13.5px] text-[#9CA3AF]">
               <li>
                 <a href="#how-it-works" onClick={(e) => handleSectionClick(e, '#how-it-works')} className="hover:text-white transition-colors">
                   Help Center
                 </a>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-white transition-colors">
+                <a href="#how-it-works" onClick={(e) => handleSectionClick(e, '#how-it-works')} className="hover:text-white transition-colors">
                   Tutorials
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-white transition-colors">
+                <a href="#features" onClick={(e) => handleSectionClick(e, '#features')} className="hover:text-white transition-colors">
                   API Docs
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-white transition-colors">
+                <a href="#pricing" onClick={(e) => handleSectionClick(e, '#pricing')} className="hover:text-white transition-colors">
                   Community
                 </a>
               </li>
@@ -124,9 +124,9 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
           </div>
 
           {/* Column 4: Contact */}
-          <div className="md:col-span-3">
+          <div className="col-span-2 sm:col-span-1 md:col-span-3">
             <h3 className="text-[15px] font-semibold text-white">Contact</h3>
-            <ul className="mt-5 space-y-3 text-[13.5px] text-[#9CA3AF]">
+            <ul className="mt-3.5 sm:mt-5 space-y-2.5 sm:space-y-3 text-[13.5px] text-[#9CA3AF]">
               <li>
                 <a
                   href="mailto:info@aflix.co.in"
@@ -150,10 +150,10 @@ export function Footer({ onOpenGetStarted }: FooterProps) {
         </div>
 
         {/* Bottom Copyright & Legal Row */}
-        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] text-[#9CA3AF]">
+        <div className="pt-6 sm:pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-[12.5px] text-[#9CA3AF] text-center sm:text-left">
           <p className="text-white">©2026 StockRoom. All Rights Reserved.</p>
 
-          <div className="flex flex-wrap items-center gap-3 text-white/85">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-white/85">
             <Link
               to="/privacy-policy"
               className="hover:text-white transition-colors"

@@ -22,6 +22,8 @@ import {
   MapPin,
   Package,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { ProductIcon } from '../components/common/ProductIcon';
 import { Badge } from '../components/common/Badge';
@@ -249,6 +251,106 @@ export const ProductsPage: React.FC = () => {
     const start = (currentPage - 1) * pageSize;
     return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
+
+  const renderPaginationBar = (isGrid = false) => {
+    if (totalPages <= 1) return null;
+    const startIdx = filteredProducts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const endIdx = Math.min(currentPage * pageSize, filteredProducts.length);
+
+    return (
+      <div
+        className={`px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B] ${
+          isGrid
+            ? 'bg-white rounded-2xl border border-[#EAE9F2] shadow-2xs'
+            : 'border-t border-[#EAE9F2] bg-[#FAF9FF]/80'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#EAE9F2] text-[11.5px] text-[#4E5266]">
+            Showing <strong className="font-semibold text-[#11131E]">{startIdx}–{endIdx}</strong> of{' '}
+            <strong className="font-semibold text-[#11131E]">{filteredProducts.length}</strong>{' '}
+            {isPharmacy ? 'medicines' : 'products'}
+          </span>
+
+          <div className="inline-flex items-center gap-1.5 bg-white border border-[#EAE9F2] rounded-full p-0.5">
+            <span className="pl-2 text-[11px] font-medium text-[#666B7F]">Rows</span>
+            {[10, 20, 50, 100].map((size) => (
+              <button
+                key={size}
+                type="button"
+                onClick={() => setPageSize(size)}
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                  pageSize === size
+                    ? 'bg-[#5329D6] text-white shadow-2xs'
+                    : 'text-[#4E5266] hover:bg-[#F3F0FF] hover:text-[#5329D6]'
+                }`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-1 bg-white border border-[#EAE9F2] rounded-full p-1 shadow-2xs">
+          <button
+            type="button"
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            aria-label="Previous page"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-[#181A25] hover:bg-[#F3F0FF] hover:text-[#5329D6] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={14} />
+            <span className="hidden sm:inline">Prev</span>
+          </button>
+
+          <div className="flex items-center gap-0.5 px-0.5">
+            {Array.from({ length: totalPages }).map((_, idx) => {
+              const pageNum = idx + 1;
+              if (
+                pageNum === 1 ||
+                pageNum === totalPages ||
+                (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+              ) {
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`w-7 h-7 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      currentPage === pageNum
+                        ? 'bg-[#5329D6] text-white shadow-xs'
+                        : 'text-[#4E5266] hover:bg-[#F3F0FF] hover:text-[#5329D6]'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              }
+              if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
+                return (
+                  <span key={pageNum} className="text-[#94A3B8] px-1 text-xs select-none">
+                    …
+                  </span>
+                );
+              }
+              return null;
+            })}
+          </div>
+
+          <button
+            type="button"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            aria-label="Next page"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-[#181A25] hover:bg-[#F3F0FF] hover:text-[#5329D6] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+          >
+            <span className="hidden sm:inline">Next</span>
+            <ChevronRight size={14} />
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   const handleOpenAdd = () => {
     setEditingProduct(null);
@@ -616,14 +718,6 @@ export const ProductsPage: React.FC = () => {
             <p className="text-xs text-[#4C5564] mt-1.5 max-w-md text-center mx-auto leading-relaxed w-full">
               Your inventory catalog is currently empty. Add your first {itemNoun.toLowerCase()} to get started.
             </p>
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="mt-4 px-5 py-2.5 min-h-[44px] sm:min-h-[38px] rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white text-[13px] font-semibold transition-all cursor-pointer shadow-xs inline-flex items-center justify-center gap-1.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
-            >
-              <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
-              <span>Add First {itemNoun}</span>
-            </button>
           </div>
         ) : (
           <div className="bg-white rounded-2xl p-12 text-center border border-[#E5EAF2] flex flex-col items-center justify-center shadow-2xs">
@@ -824,92 +918,7 @@ export const ProductsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-          {/* Pagination Footer */}
-          <div className="p-3.5 border-t border-[#EAE9F2] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#666B7F] bg-[#FAF9FF]">
-            <div className="flex items-center gap-4">
-              <span>
-                Showing{' '}
-                <strong className="text-[#0B0F1A]">
-                  {filteredProducts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
-                </strong>{' '}
-                to{' '}
-                <strong className="text-[#0B0F1A]">
-                  {Math.min(currentPage * pageSize, filteredProducts.length)}
-                </strong>{' '}
-                of <strong className="text-[#0B0F1A]">{filteredProducts.length}</strong> {isPharmacy ? 'medicines' : 'products'}
-              </span>
-
-              <div className="flex items-center gap-1.5 pl-2 border-l border-[#EAE9F2]">
-                <span className="text-[#666B7F]">Rows:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => setPageSize(Number(e.target.value))}
-                  aria-label="Rows per page"
-                  className="!min-h-[28px] h-7 px-2 py-0.5 rounded-lg border border-[#EAE9F2] bg-white text-xs font-semibold text-[#11131E] outline-none cursor-pointer focus:border-[#5329D6] focus:ring-2 focus:ring-[#5329D6]/15"
-                >
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </select>
-              </div>
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded-[10px] bg-white border border-[#EAE8F3] hover:border-[#C9BFF2] hover:bg-[#FAF9FF] text-xs font-semibold text-[#181A25] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
-                >
-                  Previous
-                </button>
-
-                <div className="flex items-center gap-1 px-1">
-                  {Array.from({ length: totalPages }).map((_, idx) => {
-                    const pageNum = idx + 1;
-                    if (
-                      pageNum === 1 ||
-                      pageNum === totalPages ||
-                      (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
-                    ) {
-                      return (
-                        <button
-                          key={pageNum}
-                          type="button"
-                          onClick={() => setCurrentPage(pageNum)}
-                          className={`w-7 h-7 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6] ${currentPage === pageNum
-                              ? 'bg-[#5329D6] text-white'
-                              : 'text-[#4E5266] hover:bg-[#F3F0FF] hover:text-[#5329D6]'
-                            }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    }
-                    if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
-                      return (
-                        <span key={pageNum} className="text-[#666B7F] px-0.5 text-xs">
-                          …
-                        </span>
-                      );
-                    }
-                    return null;
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 rounded-[10px] bg-white border border-[#EAE8F3] hover:border-[#C9BFF2] hover:bg-[#FAF9FF] text-xs font-semibold text-[#181A25] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5329D6]"
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </div>
+          {renderPaginationBar(false)}
         </div>
       ) : (
         /* Grid View */
@@ -988,93 +997,7 @@ export const ProductsPage: React.FC = () => {
               );
             })}
           </div>
-          <div className="bg-white rounded-2xl border border-[#E5EAF2] shadow-2xs overflow-hidden">
-            {/* Pagination Footer */}
-            <div className="p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4C5564] bg-[#F8FAFC]">
-              <div className="flex items-center gap-4">
-                <span>
-                  Showing{' '}
-                  <strong className="text-[#0B0F1A]">
-                    {filteredProducts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
-                  </strong>{' '}
-                  to{' '}
-                  <strong className="text-[#0B0F1A]">
-                    {Math.min(currentPage * pageSize, filteredProducts.length)}
-                  </strong>{' '}
-                  of <strong className="text-[#0B0F1A]">{filteredProducts.length}</strong> {isPharmacy ? 'medicines' : 'products'}
-                </span>
-
-                <div className="flex items-center gap-1.5 pl-2 border-l border-[#E5EAF2]">
-                  <span className="text-[#4C5564]">Rows:</span>
-                  <select
-                    value={pageSize}
-                    onChange={(e) => setPageSize(Number(e.target.value))}
-                    aria-label="Rows per page"
-                    className="px-2 py-1 rounded-lg border border-[#E5EAF2] bg-white text-xs font-semibold text-[#0B0F1A] outline-none cursor-pointer focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15"
-                  >
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </select>
-                </div>
-              </div>
-
-              {totalPages > 1 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-full bg-white border border-[#E5EAF2] hover:border-[#BFDBFE] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B0F1A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
-                  >
-                    Previous
-                  </button>
-
-                  <div className="flex items-center gap-1 px-1">
-                    {Array.from({ length: totalPages }).map((_, idx) => {
-                      const pageNum = idx + 1;
-                      if (
-                        pageNum === 1 ||
-                        pageNum === totalPages ||
-                        (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
-                      ) {
-                        return (
-                          <button
-                            key={pageNum}
-                            type="button"
-                            onClick={() => setCurrentPage(pageNum)}
-                            className={`w-7 h-7 rounded-full text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] ${currentPage === pageNum
-                                ? 'bg-[#3B82F6] text-white shadow-2xs'
-                                : 'text-[#4C5564] hover:bg-[#EFF6FF] hover:text-[#3B82F6]'
-                              }`}
-                          >
-                            {pageNum}
-                          </button>
-                        );
-                      }
-                      if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
-                        return (
-                          <span key={pageNum} className="text-[#64748B] px-0.5 text-xs">
-                            …
-                          </span>
-                        );
-                      }
-                      return null;
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-full bg-white border border-[#E5EAF2] hover:border-[#BFDBFE] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B0F1A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
-            </div></div>
+          {renderPaginationBar(true)}
         </div>
       )}
 

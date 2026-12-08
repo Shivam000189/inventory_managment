@@ -47,25 +47,27 @@ export function CtaBanner({ onOpenGetStarted }: CtaBannerProps) {
             </h2>
 
             <form onSubmit={handleSubmit} noValidate className="mt-8 max-w-[465px] mx-auto">
-              <div className="bg-white/80 backdrop-blur-md rounded-[24px] sm:rounded-full p-2 sm:p-1.5 sm:pl-6 border border-white/90 shadow-[0_14px_34px_rgba(0,68,221,0.14)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 focus-within:ring-2 focus-within:ring-[#0057ff]/35">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-2 sm:bg-white/80 sm:backdrop-blur-md sm:rounded-full sm:p-1.5 sm:pl-6 sm:border sm:border-white/90 sm:shadow-[0_14px_34px_rgba(0,68,221,0.14)] sm:focus-within:ring-2 sm:focus-within:ring-[#0057ff]/35">
                 <label htmlFor="cta-email" className="sr-only">
                   Your email address
                 </label>
-                <input
-                  id="cta-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (error) setError('');
-                    if (submitted) setSubmitted(false);
-                  }}
-                  placeholder="Your email address"
-                  className="w-full bg-transparent text-[14px] text-[#0B0F1A] placeholder:text-[#6B7686] focus:outline-none min-w-0 px-3 py-2 sm:px-0 sm:py-0"
-                />
+                <div className="bg-white/85 backdrop-blur-md rounded-full px-5 py-3 border border-white/90 shadow-[0_14px_34px_rgba(0,68,221,0.14)] focus-within:ring-2 focus-within:ring-[#0057ff]/35 sm:contents">
+                  <input
+                    id="cta-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) setError('');
+                      if (submitted) setSubmitted(false);
+                    }}
+                    placeholder="Your email address"
+                    className="w-full min-w-0 text-[14px]"
+                  />
+                </div>
                 <button
                   type="submit"
-                  className="paylance-btn-dark inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057ff]"
+                  className="paylance-btn-dark inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 sm:py-2.5 text-[13px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer shadow-[0_14px_34px_rgba(0,68,221,0.18)] sm:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057ff]"
                 >
                   {submitted ? (
                     <>

@@ -19,6 +19,21 @@ export interface AuthPageProps {
   onBackToHome?: () => void;
 }
 
+const DEMO_ACCOUNTS = [
+  {
+    id: 'pharmacy',
+    label: 'Pharmacy Demo',
+    email: 'pharma.admin.1796709336788@testpharma.com',
+    password: 'AdminPass@123!',
+  },
+  {
+    id: 'business',
+    label: 'Business Demo',
+    email: 'siddharth@gmail.com',
+    password: 'Test@123',
+  },
+] as const;
+
 export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,11 +42,10 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const performLogin = async (rawEmail: string, rawPassword: string) => {
     if (submitting) return;
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !password) {
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+    if (!normalizedEmail || !rawPassword) {
       setError('Please enter your email and password.');
       return;
     }
@@ -39,7 +53,7 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
     setError('');
     setForgotNotice(false);
     try {
-      const session = await authApi.login({ email: normalizedEmail, password });
+      const session = await authApi.login({ email: normalizedEmail, password: rawPassword });
       setPassword('');
       onAuthenticated({ user: session.user, business: session.business });
     } catch (caught) {
@@ -51,6 +65,17 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await performLogin(email, password);
+  };
+
+  const handleDemoLogin = async (demo: (typeof DEMO_ACCOUNTS)[number]) => {
+    setEmail(demo.email);
+    setPassword(demo.password);
+    await performLogin(demo.email, demo.password);
   };
 
   return (
@@ -88,7 +113,7 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
 
       <div className="relative z-10 w-full max-w-[1060px] grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
         {/* Left Side: StockRoom Brand, Headline & 3 Feature Highlights */}
-        <div className="lg:col-span-6 text-white space-y-6 text-center lg:text-left">
+        <div className="hidden lg:block lg:col-span-6 text-white space-y-6 text-center lg:text-left">
           <div className="inline-flex items-center gap-3">
             <Box className="w-8 h-8 text-white stroke-[2]" aria-hidden="true" />
             <span className="text-[26px] font-bold tracking-[-0.02em] text-white">
@@ -254,6 +279,31 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
                 )}
               </button>
             </form>
+
+            {/* Quick Demo Login */}
+            <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6B7280] text-center mb-3">
+                Quick Demo Login
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {DEMO_ACCOUNTS.map((demo) => (
+                  <button
+                    key={demo.id}
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void handleDemoLogin(demo)}
+                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF4FF] hover:border-[#BFDBFE] disabled:opacity-60 px-3.5 py-2.5 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="text-[12.5px] font-semibold text-[#0B0F1A]">
+                      {demo.label}
+                    </div>
+                    <div className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                      {demo.email}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

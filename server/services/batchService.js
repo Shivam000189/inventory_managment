@@ -10,6 +10,23 @@ function stripBusinessFields(payload = {}) {
   return rest
 }
 
+let batchIndexReady = null
+export async function ensureBatchUniqueIndex() {
+  if (!batchIndexReady) {
+    batchIndexReady = (async () => {
+      const pool = getPgPool()
+      await pool.query(
+        `CREATE UNIQUE INDEX IF NOT EXISTS idx_product_batches_unique_lot
+         ON product_batches (business_id, product_id, batch_number)`,
+      )
+    })().catch((err) => {
+      batchIndexReady = null
+      throw err
+    })
+  }
+  return batchIndexReady
+}
+
 export async function listBatches(businessId, { productId, status, search, limit = 100 } = {}) {
   const pool = getPgPool()
   const bId = toObjectId(businessId, 'businessId')
@@ -115,6 +132,8 @@ export async function createBatch(businessId, rawPayload, createdBy = '') {
   const sellingPrice = toNumber(payload.sellingPrice ?? mrp ?? 0, 'Selling price', { min: 0 })
   const quantity = toNumber(payload.quantity ?? payload.currentStock ?? 0, 'Quantity', { min: 0 })
   const supplierId = payload.supplierId ? toObjectId(payload.supplierId, 'supplierId') : null
+
+  await ensureBatchUniqueIndex()
 
   return withTransaction(async (client) => {
     const pCheck = await client.query(

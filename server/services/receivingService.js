@@ -1,4 +1,5 @@
-import { Receiving, PurchaseOrder, Product, StockTransaction } from '../models/index.js'
+import crypto from 'node:crypto'
+import { Receiving, PurchaseOrder } from '../models/index.js'
 import { withTransaction } from '../config/db.js'
 import { applyStockChange } from './inventoryService.js'
 import { withIdempotency } from '../utils/idempotency.js'
@@ -115,19 +116,36 @@ export async function createReceiving(businessId, payload, receivedBy, { idempot
         assert(items.length > 0, 'Add at least one line to receive.')
         assert(items.some((item) => item.receivedQuantity > 0), 'Enter a received quantity greater than zero.')
 
-        const [receiving] = await Receiving.create(
+        const receivingId = crypto.randomUUID()
+        const nowIso = new Date().toISOString()
+        await tx.query(
+          `INSERT INTO receivings (id, business_id, purchase_order_id, supplier_id, items, received_by, notes, created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9)`,
           [
-            {
-              business: order.business,
-              purchaseOrderId: order._id,
-              supplierId: order.supplierId,
-              items,
-              receivedBy,
-              notes: (payload.notes || '').trim(),
-            },
+            receivingId,
+            bId,
+            poId,
+            order.supplierId ? toObjectId(order.supplierId, 'supplier') : null,
+            JSON.stringify(items),
+            receivedBy,
+            (payload.notes || '').trim(),
+            nowIso,
+            nowIso,
           ],
-          { session: tx },
         )
+        const receiving = {
+          _id: receivingId,
+          id: receivingId,
+          receivingId,
+          business: order.business,
+          purchaseOrderId: order._id,
+          supplierId: order.supplierId,
+          items,
+          receivedBy,
+          notes: (payload.notes || '').trim(),
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        }
 
         // Lock products in ascending productId order to prevent deadlocks
         const sortedItems = [...items].sort((a, b) => String(a.productId).localeCompare(String(b.productId)))
@@ -141,21 +159,52 @@ export async function createReceiving(businessId, payload, receivedBy, { idempot
                   type: 'stock_in',
                   quantity: item.acceptedQuantity,
                   reason: 'Purchase Receiving',
-                  referenceId: String(receiving._id),
+                  referenceId: receivingId,
                   receivedBy,
                   createdBy: receivedBy,
                 },
                 tx,
               )
             } else {
-              const product = await Product.findOne(scoped(bId, { _id: item.productId, 'variants._id': item.variantId })).session(tx)
-              assert(product, 'Ordered variant no longer exists.')
-              const variant = product.variants.id(item.variantId)
-              const previousStock = variant.currentStock
-              variant.currentStock += item.acceptedQuantity
-              product.currentStock = product.variants.reduce((sum, v) => sum + v.currentStock, 0)
-              await product.save({ session: tx })
-              await StockTransaction.create([{ business: product.business, productId: product._id, variantId: variant._id, variantSku: variant.sku, variantSize: variant.size, variantColor: variant.color, type: 'stock_in', quantity: item.acceptedQuantity, previousStock, newStock: variant.currentStock, reason: 'Purchase Receiving', referenceId: String(receiving._id), createdBy: receivedBy }], { session: tx })
+              const prodRes = await tx.query(
+                `SELECT id, variants FROM products WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+                [bId, toObjectId(item.productId, 'product')],
+              )
+              const prodRow = prodRes.rows[0]
+              assert(prodRow, 'Ordered variant no longer exists.')
+              const variants = Array.isArray(prodRow.variants) ? [...prodRow.variants] : []
+              const vIdx = variants.findIndex((v) => String(v.id || v._id) === String(item.variantId))
+              assert(vIdx >= 0, 'Ordered variant no longer exists.')
+              const variant = { ...variants[vIdx] }
+              const previousStock = Number(variant.currentStock || 0)
+              variant.currentStock = previousStock + item.acceptedQuantity
+              variants[vIdx] = variant
+              const newTotalStock = variants.reduce((sum, v) => sum + Number(v.currentStock || 0), 0)
+              await tx.query(
+                `UPDATE products SET variants = $1::jsonb, current_stock = $2, updated_at = $3 WHERE id = $4`,
+                [JSON.stringify(variants), newTotalStock, nowIso, prodRow.id],
+              )
+              await tx.query(
+                `INSERT INTO stock_transactions
+                   (id, business_id, product_id, variant_id, variant_sku, variant_size, variant_color, type, quantity, previous_stock, new_stock, reason, reference_id, created_by, created_at, updated_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, 'stock_in', $8, $9, $10, 'Purchase Receiving', $11, $12, $13, $14)`,
+                [
+                  crypto.randomUUID(),
+                  bId,
+                  prodRow.id,
+                  toObjectId(item.variantId, 'variant'),
+                  variant.sku || null,
+                  variant.size || null,
+                  variant.color || null,
+                  item.acceptedQuantity,
+                  previousStock,
+                  variant.currentStock,
+                  receivingId,
+                  receivedBy,
+                  nowIso,
+                  nowIso,
+                ],
+              )
             }
           }
         }
@@ -163,16 +212,19 @@ export async function createReceiving(businessId, payload, receivedBy, { idempot
         const allReceivings = [...priorReceivings, receiving]
         const fullyReceived = order.items.every((item) => receivedForItem(allReceivings, item.productId, item.variantId) >= item.quantity)
         const prevStatus = order.status
-        order.status = fullyReceived ? 'Received' : 'Partially Received'
-        await order.save({ session: tx })
+        const nextStatus = fullyReceived ? 'Received' : 'Partially Received'
+        await tx.query(
+          `UPDATE purchase_orders SET status = $1, updated_at = $2 WHERE id = $3 AND business_id = $4`,
+          [nextStatus, nowIso, poId, bId],
+        )
 
-        const receivingJson = receiving.toJSON()
+        const receivingJson = receiving
         await audit(tx, req, {
           action: 'receiving.create',
           entity: 'receiving',
-          entityId: receivingJson.receivingId || String(receiving._id),
+          entityId: receivingJson.receivingId,
           before: { poId, status: prevStatus },
-          after: { status: order.status, itemCount: items.length },
+          after: { status: nextStatus, itemCount: items.length },
         })
         return receivingJson
       },

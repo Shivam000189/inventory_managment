@@ -1,12 +1,27 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Check, LockKeyhole, Save, Settings as SettingsIcon, UserCheck } from 'lucide-react'
+import { Check, LockKeyhole, LogOut, Save, Settings as SettingsIcon, Sliders, UserCheck } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { authApi } from '../api/authApi'
 import { useAuth } from '../hooks/useAuth'
 import { platformApi } from './platformApi'
 import { InlineError, PageHeading, PlatformPasswordInput } from './components'
 
 export function PlatformSettingsPage() {
-  const { account, session, updateSession } = useAuth()
+  const { account, session, updateSession, logout } = useAuth()
+  const navigate = useNavigate()
+  const [textSize, setTextSize] = useState<'sm' | 'md' | 'lg'>(() => {
+    const saved = localStorage.getItem('sr_platform_text_size')
+    return saved === 'sm' || saved === 'lg' ? saved : 'md'
+  })
+  const [compactSidebar, setCompactSidebar] = useState(() => localStorage.getItem('sr_platform_compact') === 'true')
+
+  const updateAppearance = (nextSize: 'sm' | 'md' | 'lg', nextCompact: boolean) => {
+    setTextSize(nextSize)
+    setCompactSidebar(nextCompact)
+    localStorage.setItem('sr_platform_text_size', nextSize)
+    localStorage.setItem('sr_platform_compact', String(nextCompact))
+    window.dispatchEvent(new CustomEvent('stockroom:platform-prefs'))
+  }
 
   // Profile
   const [profileName, setProfileName] = useState(account?.name || '')
@@ -333,6 +348,77 @@ export function PlatformSettingsPage() {
               </button>
             </div>
           </form>
+        </section>
+
+        {/* Appearance Preferences Card */}
+        <section className="platform-settings-card" style={{ gridColumn: '1 / -1' }} aria-labelledby="settings-appearance-title">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="platform-card-icon"><Sliders size={18} aria-hidden="true" /></span>
+              <div>
+                <h2 id="settings-appearance-title">Appearance</h2>
+                <span className="platform-cell-muted">Saved on this device</span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 12.5, color: 'var(--pl-slate)', fontWeight: 600 }}>
+                {account?.name || 'Super Admin'} · {account?.email}
+              </span>
+              <button
+                type="button"
+                className="platform-button"
+                onClick={async () => {
+                  await logout()
+                  navigate('/login', { replace: true })
+                }}
+              >
+                <LogOut size={14} aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, paddingTop: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--pl-border)', background: 'var(--pl-bg)' }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Text size</div>
+                <div style={{ fontSize: 12, color: 'var(--pl-muted)' }}>Adjust platform console density</div>
+              </div>
+              <div className="platform-segmented" role="radiogroup" aria-label="Text size">
+                {[
+                  { key: 'sm' as const, label: 'Small' },
+                  { key: 'md' as const, label: 'Default' },
+                  { key: 'lg' as const, label: 'Large' },
+                ].map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={textSize === opt.key}
+                    className={textSize === opt.key ? 'is-active' : ''}
+                    onClick={() => updateAppearance(opt.key, compactSidebar)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--pl-border)', background: 'var(--pl-bg)' }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Compact sidebar</div>
+                <div style={{ fontSize: 12, color: 'var(--pl-muted)' }}>Collapse navigation labels to icons</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={compactSidebar}
+                aria-label="Toggle compact sidebar"
+                className={`platform-switch${compactSidebar ? ' is-on' : ''}`}
+                onClick={() => updateAppearance(textSize, !compactSidebar)}
+              />
+            </div>
+          </div>
         </section>
 
         {/* Global Platform Settings Card */}
