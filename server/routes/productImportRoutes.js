@@ -15,11 +15,12 @@ const upload = multer({
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'application/vnd.ms-excel',
     ]
+    const isAllowed = allowed.includes(file.mimetype) && /\.(pdf|csv|xlsx|xls)$/i.test(file.originalname)
     callback(
-      allowed.includes(file.mimetype) || /\.(pdf|csv|xlsx|xls)$/i.test(file.originalname)
+      isAllowed
         ? null
         : new ApiError(415, 'Only PDF, CSV and XLSX files are supported.'),
-      true
+      isAllowed
     )
   },
 })

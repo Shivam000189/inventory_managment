@@ -68,14 +68,14 @@ export function PlatformDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended' | 'deactivated'>('all')
   const [search, setSearch] = useState('')
 
-  const loadOverview = useCallback(async () => {
+  const loadOverview = useCallback(async (force = false) => {
     setLoading(true)
     setError('')
     try {
       const [ov, bizPage, subPage] = await Promise.all([
-        platformApi.overview(),
-        platformApi.businesses({ page: 1, limit: 25 }).catch(() => ({ items: [], meta: { page: 1, limit: 25, total: 0, pages: 1 } })),
-        platformApi.subscriptions({ page: 1, limit: 50 }).catch(() => ({ items: [], meta: { page: 1, limit: 50, total: 0, pages: 1 } })),
+        platformApi.overview({ force }),
+        platformApi.businesses({ page: 1, limit: 25 }, { force }).catch(() => ({ items: [], meta: { page: 1, limit: 25, total: 0, pages: 1 } })),
+        platformApi.subscriptions({ page: 1, limit: 50 }, { force }).catch(() => ({ items: [], meta: { page: 1, limit: 50, total: 0, pages: 1 } })),
       ])
       setOverview(assertOverview(ov))
       setBusinesses(bizPage.items || [])
@@ -88,12 +88,13 @@ export function PlatformDashboardPage() {
   }, [])
 
   useEffect(() => {
-    void loadOverview()
+    void loadOverview(false)
   }, [loadOverview])
 
   useEffect(() => {
-    window.addEventListener('stockroom:data-changed', loadOverview)
-    return () => window.removeEventListener('stockroom:data-changed', loadOverview)
+    const onDataChanged = () => void loadOverview(true)
+    window.addEventListener('stockroom:data-changed', onDataChanged)
+    return () => window.removeEventListener('stockroom:data-changed', onDataChanged)
   }, [loadOverview])
 
   const activeSubsCount = useMemo(
@@ -153,7 +154,7 @@ export function PlatformDashboardPage() {
             <button
               className="platform-button"
               type="button"
-              onClick={() => void loadOverview()}
+              onClick={() => void loadOverview(true)}
               disabled={loading}
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />

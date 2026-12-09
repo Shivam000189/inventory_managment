@@ -51,11 +51,15 @@ export async function ensurePlatformManagementSchema() {
           max_users INT NOT NULL DEFAULT 5,
           max_products INT NOT NULL DEFAULT 500,
           features TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+          highlights TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
           is_popular BOOLEAN NOT NULL DEFAULT FALSE,
           is_active BOOLEAN NOT NULL DEFAULT TRUE,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+
+        ALTER TABLE subscription_plans
+          ADD COLUMN IF NOT EXISTS highlights TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
 
         CREATE TABLE IF NOT EXISTS business_subscriptions (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -82,23 +86,125 @@ export async function ensurePlatformManagementSchema() {
         );
       `)
 
+      const DEFAULT_LANDING_PLANS = [
+        {
+          name: 'Starter',
+          slug: 'starter',
+          description: 'Ideal for small businesses and single-warehouse teams.',
+          monthlyPrice: 299,
+          yearlyPrice: 2990,
+          currency: 'INR',
+          maxUsers: 3,
+          maxProducts: 2500,
+          features: ['dashboard', 'products', 'inventory', 'pos', 'sales', 'customers', 'settings'],
+          highlights: [
+            'Up to 2,500 active SKUs',
+            '1 warehouse location',
+            'Barcode & QR scanning',
+            'Shopify & WooCommerce sync',
+            'Low-stock email alerts',
+          ],
+          isPopular: false,
+          isActive: true,
+        },
+        {
+          name: 'Growth',
+          slug: 'growth',
+          description: 'Complete automation for growing multi-channel businesses.',
+          monthlyPrice: 349,
+          yearlyPrice: 3490,
+          currency: 'INR',
+          maxUsers: 15,
+          maxProducts: 25000,
+          features: ['dashboard', 'products', 'inventory', 'pos', 'sales', 'returns', 'customers', 'payments', 'purchases', 'receiving', 'suppliers', 'reports', 'team', 'settings', 'bulkImport'],
+          highlights: [
+            'Up to 25,000 active SKUs',
+            'Up to 5 warehouse locations',
+            'Automated purchase orders',
+            'AI demand forecasting',
+            'Batch / Lot tracking',
+            'Priority support',
+          ],
+          isPopular: true,
+          isActive: true,
+        },
+        {
+          name: 'Enterprise',
+          slug: 'enterprise',
+          description: 'Advanced inventory control for large-scale businesses.',
+          monthlyPrice: 399,
+          yearlyPrice: 3990,
+          currency: 'INR',
+          maxUsers: 100,
+          maxProducts: 100000,
+          features: PLATFORM_FEATURE_CATALOG.map((f) => f.key),
+          highlights: [
+            'Unlimited SKUs',
+            'Unlimited warehouses',
+            'Custom ERP integrations',
+            'RFID hardware integration',
+            'Custom SLA',
+            'Dedicated account manager',
+          ],
+          isPopular: false,
+          isActive: true,
+        },
+      ]
+
       const { rows: countRows } = await pool.query('SELECT COUNT(*)::int AS count FROM subscription_plans')
       if (countRows[0].count === 0) {
-        await pool.query(
-          `INSERT INTO subscription_plans (name, slug, description, monthly_price, yearly_price, currency, max_users, max_products, features, is_popular, is_active)
-           VALUES
-             ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11),
-             ($12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22),
-             ($23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33)`,
-          [
-            'Starter', 'starter', 'Essential inventory tracking and POS billing for small shops.', 999, 9990, 'INR', 3, 1000,
-            ['dashboard', 'products', 'inventory', 'pos', 'sales', 'customers', 'settings'], false, true,
-            'Pro', 'pro', 'Complete multi-user inventory, purchasing, reports, and industry modules.', 2499, 24990, 'INR', 15, 10000,
-            ['dashboard', 'products', 'inventory', 'pos', 'sales', 'returns', 'customers', 'payments', 'purchases', 'receiving', 'suppliers', 'reports', 'team', 'settings', 'bulkImport'], true, true,
-            'Enterprise', 'enterprise', 'Unlimited scale with all industry-specific modules and priority controls.', 5999, 59990, 'INR', 100, 100000,
-            PLATFORM_FEATURE_CATALOG.map((f) => f.key), false, true,
-          ],
+        for (const plan of DEFAULT_LANDING_PLANS) {
+          await pool.query(
+            `INSERT INTO subscription_plans
+               (name, slug, description, monthly_price, yearly_price, currency, max_users, max_products, features, highlights, is_popular, is_active)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+            [
+              plan.name, plan.slug, plan.description, plan.monthlyPrice, plan.yearlyPrice,
+              plan.currency, plan.maxUsers, plan.maxProducts, plan.features, plan.highlights,
+              plan.isPopular, plan.isActive,
+            ],
+          )
+        }
+      } else {
+        // Align unmodified legacy default seed (starter ₹999, pro ₹2499, enterprise ₹5999) to Landing Page plans
+        const { rows: legacyPro } = await pool.query(
+          `SELECT p.id, COUNT(bs.id)::int AS sub_count
+           FROM subscription_plans p
+           LEFT JOIN business_subscriptions bs ON bs.plan_id = p.id
+           WHERE p.slug = 'pro' AND p.monthly_price = 2499
+           GROUP BY p.id`,
         )
+        if (legacyPro.length > 0 && legacyPro[0].sub_count === 0) {
+          const [starterDef, growthDef, enterpriseDef] = DEFAULT_LANDING_PLANS
+          await pool.query(
+            `UPDATE subscription_plans
+             SET name = $1, description = $2, monthly_price = $3, yearly_price = $4, max_products = $5, highlights = $6, is_popular = $7
+             WHERE slug = 'starter' AND monthly_price = 999`,
+            [starterDef.name, starterDef.description, starterDef.monthlyPrice, starterDef.yearlyPrice, starterDef.maxProducts, starterDef.highlights, starterDef.isPopular],
+          )
+          await pool.query(
+            `UPDATE subscription_plans
+             SET name = $1, slug = $2, description = $3, monthly_price = $4, yearly_price = $5, max_products = $6, highlights = $7, is_popular = $8
+             WHERE slug = 'pro' AND monthly_price = 2499`,
+            [growthDef.name, growthDef.slug, growthDef.description, growthDef.monthlyPrice, growthDef.yearlyPrice, growthDef.maxProducts, growthDef.highlights, growthDef.isPopular],
+          )
+          await pool.query(
+            `UPDATE subscription_plans
+             SET name = $1, description = $2, monthly_price = $3, yearly_price = $4, max_products = $5, highlights = $6, is_popular = $7
+             WHERE slug = 'enterprise' AND monthly_price = 5999`,
+            [enterpriseDef.name, enterpriseDef.description, enterpriseDef.monthlyPrice, enterpriseDef.yearlyPrice, enterpriseDef.maxProducts, enterpriseDef.highlights, enterpriseDef.isPopular],
+          )
+        }
+
+        // Backfill empty highlights for any matching core slugs without overwriting custom edits
+        for (const plan of DEFAULT_LANDING_PLANS) {
+          await pool.query(
+            `UPDATE subscription_plans
+             SET highlights = $1
+             WHERE slug = $2 AND (highlights IS NULL OR cardinality(highlights) = 0)`,
+            [plan.highlights, plan.slug],
+          )
+        }
       }
 
       await pool.query(
@@ -124,6 +230,7 @@ function mapPlanRow(row) {
     maxUsers: Number(row.max_users ?? 5),
     maxProducts: Number(row.max_products ?? 500),
     features: Array.isArray(row.features) ? row.features : [],
+    highlights: Array.isArray(row.highlights) ? row.highlights : [],
     isPopular: Boolean(row.is_popular),
     isActive: Boolean(row.is_active),
     subscriberCount: Number(row.subscriber_count ?? 0),
@@ -161,6 +268,16 @@ function sanitizePlanPayload(body, isUpdate = false) {
       ? undefined
       : ['dashboard', 'products', 'inventory', 'settings']
 
+  const highlights = Array.isArray(body?.highlights)
+    ? body.highlights
+      .filter((h) => typeof h === 'string')
+      .map((h) => h.trim().slice(0, 120))
+      .filter(Boolean)
+      .slice(0, 12)
+    : isUpdate
+      ? undefined
+      : []
+
   return {
     name,
     slug,
@@ -171,6 +288,7 @@ function sanitizePlanPayload(body, isUpdate = false) {
     maxUsers,
     maxProducts,
     features,
+    highlights,
     isPopular: Boolean(body?.isPopular),
     isActive: body?.isActive === undefined ? true : Boolean(body.isActive),
   }
@@ -193,6 +311,30 @@ export async function listSubscriptionPlans() {
   }
 }
 
+export async function listPublicSubscriptionPlans() {
+  await ensurePlatformManagementSchema()
+  const { rows } = await getPgPool().query(`
+    SELECT id, name, slug, description, monthly_price, yearly_price, currency, highlights, is_popular
+    FROM subscription_plans
+    WHERE is_active = TRUE
+    ORDER BY monthly_price ASC, created_at ASC
+    LIMIT 3
+  `)
+  return {
+    plans: rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      description: row.description || '',
+      monthlyPrice: Number(row.monthly_price ?? 0),
+      yearlyPrice: Number(row.yearly_price ?? 0),
+      currency: row.currency || 'INR',
+      highlights: Array.isArray(row.highlights) ? row.highlights : [],
+      isPopular: Boolean(row.is_popular),
+    })),
+  }
+}
+
 export async function createSubscriptionPlan(actor, body, req) {
   await ensurePlatformManagementSchema()
   const data = sanitizePlanPayload(body, false)
@@ -203,12 +345,13 @@ export async function createSubscriptionPlan(actor, body, req) {
   }
   const { rows } = await pool.query(
     `INSERT INTO subscription_plans
-       (name, slug, description, monthly_price, yearly_price, currency, max_users, max_products, features, is_popular, is_active)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       (name, slug, description, monthly_price, yearly_price, currency, max_users, max_products, features, highlights, is_popular, is_active)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING *, 0::int AS subscriber_count`,
     [
       data.name, data.slug, data.description, data.monthlyPrice, data.yearlyPrice,
-      data.currency, data.maxUsers, data.maxProducts, data.features, data.isPopular, data.isActive,
+      data.currency, data.maxUsers, data.maxProducts, data.features, data.highlights,
+      data.isPopular, data.isActive,
     ],
   )
   await insertPlatformAuditEvent(pool, {
@@ -238,16 +381,17 @@ export async function updateSubscriptionPlan(actor, planId, body, req) {
   }
 
   const nextFeatures = data.features !== undefined ? data.features : existing[0].features
+  const nextHighlights = data.highlights !== undefined ? data.highlights : (existing[0].highlights || [])
   const { rows } = await pool.query(
     `UPDATE subscription_plans
      SET name = $1, slug = $2, description = $3, monthly_price = $4, yearly_price = $5,
-         currency = $6, max_users = $7, max_products = $8, features = $9,
-         is_popular = $10, is_active = $11, updated_at = NOW()
-     WHERE id = $12
+         currency = $6, max_users = $7, max_products = $8, features = $9, highlights = $10,
+         is_popular = $11, is_active = $12, updated_at = NOW()
+     WHERE id = $13
      RETURNING *`,
     [
       data.name, data.slug, data.description, data.monthlyPrice, data.yearlyPrice,
-      data.currency, data.maxUsers, data.maxProducts, nextFeatures,
+      data.currency, data.maxUsers, data.maxProducts, nextFeatures, nextHighlights,
       data.isPopular, data.isActive, planId,
     ],
   )
@@ -563,4 +707,136 @@ export async function updatePlatformSettings(actor, body, req) {
   })
 
   return getPlatformSettings(actor)
+}
+
+const LEAD_STATUSES = new Set(['new', 'contacted', 'qualified', 'converted', 'archived'])
+
+async function ensureDemoLeadsTable(pool) {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS demo_leads (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'cta_banner',
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'qualified', 'converted', 'archived')),
+      notes TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `)
+}
+
+function mapLeadRow(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    source: row.source || 'cta_banner',
+    status: row.status || 'new',
+    notes: row.notes || null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export async function createPublicDemoLead(body) {
+  const pool = getPgPool()
+  await ensureDemoLeadsTable(pool)
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  const source = typeof body?.source === 'string' && body.source.trim()
+    ? body.source.trim().slice(0, 80)
+    : 'cta_banner'
+  assert(isEmail(email), 'Please enter a valid email address.')
+
+  const { rows } = await pool.query(
+    `INSERT INTO demo_leads (email, source, status)
+     VALUES ($1, $2, 'new')
+     RETURNING id, email, source, status, notes, created_at, updated_at`,
+    [email, source],
+  )
+  return { lead: mapLeadRow(rows[0]) }
+}
+
+export async function listDemoLeads(query = {}) {
+  const pool = getPgPool()
+  await ensureDemoLeadsTable(pool)
+  const page = Math.max(1, Number(query.page || 1) || 1)
+  const limit = Math.min(100, Math.max(1, Number(query.limit || 20) || 20))
+  const q = typeof query.q === 'string' ? query.q.trim() : ''
+  const status = typeof query.status === 'string' ? query.status.trim() : ''
+
+  const conditions = []
+  const values = []
+
+  if (status) {
+    assert(LEAD_STATUSES.has(status), 'Invalid lead status filter.')
+    values.push(status)
+    conditions.push(`status = $${values.length}`)
+  }
+  if (q) {
+    values.push(`%${escapeLike(q)}%`)
+    const idx = values.length
+    conditions.push(`(email ILIKE $${idx} ESCAPE '\\' OR source ILIKE $${idx} ESCAPE '\\' OR COALESCE(notes, '') ILIKE $${idx} ESCAPE '\\')`)
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+  const offset = (page - 1) * limit
+
+  const [countRes, rowsRes] = await Promise.all([
+    pool.query(`SELECT COUNT(*)::int AS total FROM demo_leads ${whereClause}`, values),
+    pool.query(
+      `SELECT id, email, source, status, notes, created_at, updated_at
+       FROM demo_leads
+       ${whereClause}
+       ORDER BY created_at DESC
+       LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      [...values, limit, offset],
+    ),
+  ])
+
+  const total = countRes.rows[0]?.total ?? 0
+  return {
+    items: rowsRes.rows.map(mapLeadRow),
+    meta: {
+      page,
+      limit,
+      total,
+      pages: Math.max(1, Math.ceil(total / limit)),
+    },
+  }
+}
+
+export async function updateDemoLead(leadId, body) {
+  const pool = getPgPool()
+  await ensureDemoLeadsTable(pool)
+  const sets = ['updated_at = NOW()']
+  const values = []
+
+  if (body?.status !== undefined) {
+    const nextStatus = String(body.status)
+    assert(LEAD_STATUSES.has(nextStatus), 'Invalid lead status.')
+    values.push(nextStatus)
+    sets.push(`status = $${values.length}`)
+  }
+  if (body?.notes !== undefined) {
+    values.push(body.notes ? String(body.notes).slice(0, 2000) : null)
+    sets.push(`notes = $${values.length}`)
+  }
+
+  values.push(leadId)
+  const { rows } = await pool.query(
+    `UPDATE demo_leads
+     SET ${sets.join(', ')}
+     WHERE id = $${values.length}
+     RETURNING id, email, source, status, notes, created_at, updated_at`,
+    values,
+  )
+  if (!rows[0]) throw new ApiError(404, 'Lead not found.')
+  return { lead: mapLeadRow(rows[0]) }
+}
+
+export async function deleteDemoLead(leadId) {
+  const pool = getPgPool()
+  await ensureDemoLeadsTable(pool)
+  const { rowCount } = await pool.query('DELETE FROM demo_leads WHERE id = $1', [leadId])
+  if (!rowCount) throw new ApiError(404, 'Lead not found.')
+  return { id: leadId, deleted: true }
 }

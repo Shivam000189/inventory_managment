@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { Product, Supplier, PurchaseOrder, Receiving, SalesOrder, Return, Refund, Customer, StockTransaction, Promotion, Coupon, GiftCard, LoyaltyTransaction, CashierShift } from '../models/index.js'
 import { withTransaction } from '../config/db.js'
 import { ApiError } from '../utils/ApiError.js'
@@ -17,10 +18,17 @@ export async function listVariants(businessId, query = {}) {
 
 export async function bulkUpsertVariants(businessId, productId, rows, actor) {
   assert(Array.isArray(rows) && rows.length, 'Add at least one size/color variant.')
+  const bId = oid(businessId, 'business')
+  const pId = oid(productId, 'product')
   return withTransaction(async (session) => {
-    const product = await Product.findOne(scoped(businessId, { _id: oid(productId, 'product') })).session(session)
+    await session.query(
+      `SELECT id FROM products WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+      [bId, pId],
+    )
+    const product = await Product.findOne(scoped(businessId, { _id: pId })).session(session)
     if (!product) throw ApiError.notFound('Product not found.')
     const batchSkus = new Set(), batchBarcodes = new Set()
+    const stockDeltas = []
     for (const raw of rows) {
       const size = clean(raw.size), color = clean(raw.color), sku = clean(raw.sku).toUpperCase(), barcode = clean(raw.barcode)
       assert(size && color && sku, 'Size, color and variant SKU are required.')
@@ -30,18 +38,46 @@ export async function bulkUpsertVariants(businessId, productId, rows, actor) {
       assert(!product.variants.some((v) => String(v._id) !== String(same?._id || '') && (v.sku === sku || (barcode && v.barcode === barcode))), 'Variant SKU or barcode already exists on this product.')
       const duplicate = await Product.findOne(scoped(businessId, { _id: { $ne: product._id }, $or: [{ 'variants.sku': sku }, ...(barcode ? [{ 'variants.barcode': barcode }, { barcode }] : []), { sku }] })).session(session)
       assert(!duplicate, `SKU or barcode already belongs to another product in this business.`)
-      const values = { size, color, sku, barcode, currentStock: toNumber(raw.currentStock || 0, 'Stock', { min: 0, integer: true }), minimumStock: toNumber(raw.minimumStock || 0, 'Minimum stock', { min: 0, integer: true }), reorderPoint: toNumber(raw.reorderPoint || 0, 'Reorder point', { min: 0, integer: true }), targetStock: toNumber(raw.targetStock || 0, 'Target stock', { min: 0, integer: true }), reorderQuantity: toNumber(raw.reorderQuantity || 0, 'Reorder quantity', { min: 0, integer: true }), preferredSupplierId: raw.preferredSupplierId ? oid(raw.preferredSupplierId, 'supplier') : null, replenishmentEnabled: raw.replenishmentEnabled === true, active: raw.active !== false, sellingPrice: raw.sellingPrice === '' || raw.sellingPrice == null ? null : toNumber(raw.sellingPrice, 'Selling price', { min: 0 }), purchasePrice: raw.purchasePrice === '' || raw.purchasePrice == null ? null : toNumber(raw.purchasePrice, 'Purchase price', { min: 0 }), rfidEnabled: raw.rfidEnabled === true, rfidIdentifier: clean(raw.rfidIdentifier) }
+      const nextStock = toNumber(raw.currentStock || 0, 'Stock', { min: 0, integer: true })
+      const previousStock = same ? Number(same.currentStock || 0) : 0
+      const variantUuid = same ? (same._id || same.id) : crypto.randomUUID()
+      const values = { _id: variantUuid, id: variantUuid, size, color, sku, barcode, currentStock: nextStock, minimumStock: toNumber(raw.minimumStock || 0, 'Minimum stock', { min: 0, integer: true }), reorderPoint: toNumber(raw.reorderPoint || 0, 'Reorder point', { min: 0, integer: true }), targetStock: toNumber(raw.targetStock || 0, 'Target stock', { min: 0, integer: true }), reorderQuantity: toNumber(raw.reorderQuantity || 0, 'Reorder quantity', { min: 0, integer: true }), preferredSupplierId: raw.preferredSupplierId ? oid(raw.preferredSupplierId, 'supplier') : null, replenishmentEnabled: raw.replenishmentEnabled === true, active: raw.active !== false, sellingPrice: raw.sellingPrice === '' || raw.sellingPrice == null ? null : toNumber(raw.sellingPrice, 'Selling price', { min: 0 }), purchasePrice: raw.purchasePrice === '' || raw.purchasePrice == null ? null : toNumber(raw.purchasePrice, 'Purchase price', { min: 0 }), rfidEnabled: raw.rfidEnabled === true, rfidIdentifier: clean(raw.rfidIdentifier) }
       if (same) Object.assign(same, values); else product.variants.push(values)
+      if (nextStock !== previousStock) {
+        stockDeltas.push({
+          business: product.business,
+          productId: product._id,
+          variantId: variantUuid,
+          variantSku: sku,
+          variantSize: size,
+          variantColor: color,
+          type: nextStock > previousStock ? 'stock_in' : 'stock_out',
+          quantity: Math.abs(nextStock - previousStock),
+          previousStock,
+          newStock: nextStock,
+          reason: same ? 'Variant stock upsert' : 'Opening Variant Stock',
+          createdBy: actor || 'system',
+        })
+      }
     }
     product.currentStock = product.variants.reduce((sum, v) => sum + v.currentStock, 0)
     await product.save({ session })
+    if (stockDeltas.length > 0) {
+      await StockTransaction.create(stockDeltas, { session })
+    }
     return { productId: String(product._id), variants: product.variants.map((v) => toPlain(v)), updatedBy: actor }
   })
 }
 
 export async function changeVariantStock(businessId, productId, variantId, payload, actor) {
+  const bId = oid(businessId, 'business')
+  const pId = oid(productId, 'product')
   return withTransaction(async (session) => {
-    const product = await Product.findOne(scoped(businessId, { _id: oid(productId, 'product') })).session(session)
+    await session.query(
+      `SELECT id FROM products WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+      [bId, pId],
+    )
+    const product = await Product.findOne(scoped(businessId, { _id: pId })).session(session)
     if (!product) throw ApiError.notFound('Product variant not found.')
     const variant = product.variants?.id ? product.variants.id(variantId) : (product.variants || []).find((v) => String(v._id || v.id) === String(variantId))
     if (!variant) throw ApiError.notFound('Product variant not found.')

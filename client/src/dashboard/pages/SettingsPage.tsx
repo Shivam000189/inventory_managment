@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Building2,
   Receipt,
@@ -8,6 +8,8 @@ import {
   Save,
   CheckCircle2,
   AlertTriangle,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { isPharmacyBusiness } from '../../shared/industryConfig';
@@ -20,8 +22,41 @@ export const SettingsPage: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<
     'profile' | 'billing' | 'payments' | 'inventory' | 'account'
   >('profile');
+  const [tabMenuOpen, setTabMenuOpen] = useState(false);
+  const tabMenuRef = useRef<HTMLDivElement>(null);
 
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const tabs = isAdmin
+    ? ([
+        { id: 'profile', label: 'Business Profile', icon: Building2 },
+        { id: 'billing', label: 'Billing & POS', icon: Receipt },
+        { id: 'payments', label: 'UPI & Payments', icon: CreditCard },
+        { id: 'inventory', label: 'Inventory Rules', icon: Layers },
+        { id: 'account', label: 'My Account', icon: User },
+      ] as const)
+    : ([{ id: 'profile', label: 'Business Profile', icon: Building2 }] as const);
+
+  const currentTab = tabs.find((t) => t.id === activeSubTab) || tabs[0];
+  const CurrentTabIcon = currentTab.icon;
+
+  useEffect(() => {
+    if (!tabMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (tabMenuRef.current && !tabMenuRef.current.contains(e.target as Node)) {
+        setTabMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTabMenuOpen(false);
+    };
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [tabMenuOpen]);
 
   // Local copy of profile state
   const [profileData, setProfileData] = useState(businessProfile);
@@ -54,42 +89,70 @@ export const SettingsPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Main Settings Grid: Left Vertical Sub-tabs & Right Form Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Sub-tabs */}
-        <aside className="lg:col-span-3 bg-white rounded-[16px] border border-[#EAE9F2] p-2.5 space-y-1">
-          {(isAdmin
-            ? [
-                { id: 'profile', label: 'Business Profile', icon: Building2 },
-                { id: 'billing', label: 'Billing & POS', icon: Receipt },
-                { id: 'payments', label: 'UPI & Payments', icon: CreditCard },
-                { id: 'inventory', label: 'Inventory Rules', icon: Layers },
-                { id: 'account', label: 'My Account', icon: User },
-              ]
-            : [{ id: 'profile', label: 'Business Profile', icon: Building2 }]
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeSubTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveSubTab(tab.id as any)}
-                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-[13.5px] transition-colors cursor-pointer text-left ${
-                  isActive
-                    ? 'bg-[#EAE4FC] text-[#4B22CC] font-semibold'
-                    : 'text-[#3A3E52] font-medium hover:bg-[#F6F5FB]'
-                }`}
-              >
-                <Icon size={17} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </aside>
+      {/* Settings Section Dropdown + Form Content */}
+      <div className="space-y-4">
+        {tabs.length > 1 && (
+          <div ref={tabMenuRef} className="relative inline-block w-full sm:w-[280px]">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={tabMenuOpen}
+              aria-label="Select settings section"
+              onClick={() => setTabMenuOpen((prev) => !prev)}
+              className="w-full flex items-center justify-between gap-2.5 px-4 py-2.5 rounded-[12px] bg-white border border-[#EAE9F2] text-[13.5px] font-semibold text-[#11131E] shadow-[0_1px_2px_rgba(17,19,30,0.04)] hover:border-[#D4D2E4] focus:outline-none focus:ring-2 focus:ring-[#5329D6]/20 focus:border-[#5329D6] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-[8px] bg-[#EAE4FC] text-[#4B22CC] flex items-center justify-center shrink-0">
+                  <CurrentTabIcon size={15} />
+                </span>
+                <span className="truncate">{currentTab.label}</span>
+              </span>
+              <ChevronDown
+                size={16}
+                className={`text-[#666B7F] shrink-0 transition-transform duration-150 ${tabMenuOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-        {/* Right Form Container */}
-        <div className="lg:col-span-9 bg-white rounded-[16px] border border-[#EAE9F2] p-5 sm:p-6">
+            {tabMenuOpen && (
+              <div
+                role="listbox"
+                aria-label="Settings sections"
+                className="absolute left-0 right-0 mt-1.5 z-30 bg-white rounded-[14px] border border-[#EAE9F2] p-1.5 shadow-[0_12px_32px_rgba(17,19,30,0.12)] space-y-0.5"
+              >
+                {tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeSubTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setActiveSubTab(tab.id);
+                        setTabMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-[10px] text-[13.5px] transition-colors cursor-pointer text-left ${
+                        isActive
+                          ? 'bg-[#EAE4FC] text-[#4B22CC] font-semibold'
+                          : 'text-[#3A3E52] font-medium hover:bg-[#F6F5FB]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon size={16} className="shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </span>
+                      {isActive && <Check size={15} className="shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Form Container */}
+        <div className="bg-white rounded-[16px] border border-[#EAE9F2] p-5 sm:p-6">
           <form onSubmit={handleSave} className="space-y-6">
             {savedNotice && (
               <div className="p-3 bg-[#E8F8EE] border border-[#C6EED3] text-[#15803D] text-xs font-semibold rounded-[10px] flex items-center gap-2">

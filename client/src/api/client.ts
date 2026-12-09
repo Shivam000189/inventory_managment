@@ -4,7 +4,6 @@ import {
   isSupabaseDirectEnabled,
   getStoredAccessToken,
   setStoredSessionTokens,
-  handleDirectPostgrestRequest,
 } from "./supabaseClient";
 
 const getApiBaseUrl = (): string => {
@@ -59,6 +58,13 @@ export function getCsrfToken(): string | null {
   return readCookie(CSRF_COOKIE);
 }
 
+export function hasAuthSession(): boolean {
+  if (isSupabaseDirectEnabled) {
+    return Boolean(getStoredAccessToken());
+  }
+  return Boolean(readCookie(CSRF_COOKIE));
+}
+
 export function clearSession(): void {
   window.dispatchEvent(new CustomEvent("stockroom:unauthorized"));
 }
@@ -91,7 +97,7 @@ export async function request<T = any>(
     if (path.startsWith("/auth")) {
       fnName = "auth";
       fnPath = path.slice(5) || "/";
-    } else if (path.startsWith("/users") || path.startsWith("/platform")) {
+    } else if (path.startsWith("/users") || path.startsWith("/platform") || path.startsWith("/public")) {
       fnName = "admin";
     }
 
@@ -134,7 +140,7 @@ export async function request<T = any>(
       }
     }
 
-    if (fnRes.status === 401 && token) {
+    if (fnRes.status === 401 && path !== "/auth/login") {
       setStoredSessionTokens(null, null);
       clearSession();
     }

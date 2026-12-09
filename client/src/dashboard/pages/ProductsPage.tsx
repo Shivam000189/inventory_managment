@@ -175,11 +175,11 @@ export const ProductsPage: React.FC = () => {
     barcode: '',
     category: industryPresets[0] || (isPharmacy ? 'Medicines' : isClothing ? 'Apparel' : isGrocery ? 'Groceries' : 'General'),
     unit: isPharmacy ? 'strip' : isClothing ? 'pcs' : isGrocery ? 'packet' : 'pcs',
-    purchasePrice: 0,
-    sellingPrice: 0,
-    mrp: 0,
+    purchasePrice: '' as number | '',
+    sellingPrice: '' as number | '',
+    mrp: '' as number | '',
     taxRate: isPharmacy ? 12 : (businessProfile?.defaultGstRate ?? businessProfile?.defaultTaxRate ?? 18),
-    stock: 0,
+    stock: 0 as number | '',
     reorderLevel: businessProfile?.lowStockThreshold ?? 10,
     supplierId: suppliers[0]?.id || '',
     description: '',
@@ -361,9 +361,9 @@ export const ProductsPage: React.FC = () => {
       barcode: '',
       category: industryPresets[0] || (isPharmacy ? 'Medicines' : isClothing ? 'Apparel' : isGrocery ? 'Groceries' : 'General'),
       unit: isPharmacy ? 'strip' : isClothing ? 'pcs' : isGrocery ? 'packet' : 'pcs',
-      purchasePrice: 0,
-      sellingPrice: 0,
-      mrp: 0,
+      purchasePrice: '',
+      sellingPrice: '',
+      mrp: '',
       taxRate: isPharmacy ? 12 : (businessProfile?.defaultGstRate ?? businessProfile?.defaultTaxRate ?? 18),
       stock: 0,
       reorderLevel: businessProfile?.lowStockThreshold ?? 10,
@@ -440,16 +440,18 @@ export const ProductsPage: React.FC = () => {
   const handleSaveProduct = (e: React.FormEvent) => {
     e.preventDefault();
     const sup = suppliers.find((s) => s.id === formData.supplierId);
+    const payload = {
+      ...formData,
+      purchasePrice: Number(formData.purchasePrice) || 0,
+      sellingPrice: Number(formData.sellingPrice) || 0,
+      mrp: Number(formData.mrp) || 0,
+      stock: Number(formData.stock) || 0,
+      supplierName: sup?.name,
+    };
     if (editingProduct) {
-      updateProduct(editingProduct.id, {
-        ...formData,
-        supplierName: sup?.name,
-      });
+      updateProduct(editingProduct.id, payload);
     } else {
-      addProduct({
-        ...formData,
-        supplierName: sup?.name,
-      });
+      addProduct(payload);
     }
     setIsAddDrawerOpen(false);
   };
@@ -1168,9 +1170,14 @@ export const ProductsPage: React.FC = () => {
                         type="number"
                         required
                         min={0}
+                        step="any"
+                        placeholder="0.00"
                         value={formData.purchasePrice}
                         onChange={(e) =>
-                          setFormData({ ...formData, purchasePrice: parseFloat(e.target.value) || 0 })
+                          setFormData({
+                            ...formData,
+                            purchasePrice: e.target.value === '' ? '' : parseFloat(e.target.value),
+                          })
                         }
                         className="w-full px-3 py-2 rounded-xl border border-[#E5EAF2] text-xs text-[#0B0F1A] focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 outline-none tabular-nums"
                       />
@@ -1184,9 +1191,14 @@ export const ProductsPage: React.FC = () => {
                         type="number"
                         required
                         min={0}
+                        step="any"
+                        placeholder="0.00"
                         value={formData.sellingPrice}
                         onChange={(e) =>
-                          setFormData({ ...formData, sellingPrice: parseFloat(e.target.value) || 0 })
+                          setFormData({
+                            ...formData,
+                            sellingPrice: e.target.value === '' ? '' : parseFloat(e.target.value),
+                          })
                         }
                         className="w-full px-3 py-2 rounded-xl border border-[#E5EAF2] text-xs text-[#0B0F1A] focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 outline-none tabular-nums font-semibold"
                       />
@@ -1199,9 +1211,13 @@ export const ProductsPage: React.FC = () => {
                       <input
                         type="number"
                         min={0}
+                        step="any"
                         value={formData.mrp}
                         onChange={(e) =>
-                          setFormData({ ...formData, mrp: parseFloat(e.target.value) || 0 })
+                          setFormData({
+                            ...formData,
+                            mrp: e.target.value === '' ? '' : parseFloat(e.target.value),
+                          })
                         }
                         placeholder="Max Retail Price"
                         className="w-full px-3 py-2 rounded-xl border border-[#E5EAF2] text-xs text-[#0B0F1A] focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 outline-none tabular-nums"

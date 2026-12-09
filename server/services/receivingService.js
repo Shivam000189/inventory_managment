@@ -181,8 +181,8 @@ export async function createReceiving(businessId, payload, receivedBy, { idempot
               variants[vIdx] = variant
               const newTotalStock = variants.reduce((sum, v) => sum + Number(v.currentStock || 0), 0)
               await tx.query(
-                `UPDATE products SET variants = $1::jsonb, current_stock = $2, updated_at = $3 WHERE id = $4`,
-                [JSON.stringify(variants), newTotalStock, nowIso, prodRow.id],
+                `UPDATE products SET variants = $1::jsonb, current_stock = $2, updated_at = $3 WHERE id = $4 AND business_id = $5`,
+                [JSON.stringify(variants), newTotalStock, nowIso, prodRow.id, bId],
               )
               await tx.query(
                 `INSERT INTO stock_transactions
@@ -201,6 +201,32 @@ export async function createReceiving(businessId, payload, receivedBy, { idempot
                   variant.currentStock,
                   receivingId,
                   receivedBy,
+                  nowIso,
+                  nowIso,
+                ],
+              )
+            }
+            if (item.batchNumber) {
+              assert(item.expiryDate, `Expiry date is required for batch ${item.batchNumber}.`)
+              await tx.query(
+                `INSERT INTO product_batches (
+                   business_id, product_id, batch_number, expiry_date,
+                   current_stock, supplier_id, notes, created_at, updated_at
+                 ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                 ON CONFLICT (business_id, product_id, batch_number)
+                 DO UPDATE SET
+                   current_stock = product_batches.current_stock + EXCLUDED.current_stock,
+                   expiry_date = COALESCE(EXCLUDED.expiry_date, product_batches.expiry_date),
+                   supplier_id = COALESCE(EXCLUDED.supplier_id, product_batches.supplier_id),
+                   updated_at = EXCLUDED.updated_at`,
+                [
+                  bId,
+                  toObjectId(item.productId, 'product'),
+                  item.batchNumber,
+                  item.expiryDate,
+                  item.acceptedQuantity,
+                  order.supplierId ? toObjectId(order.supplierId, 'supplier') : null,
+                  'Purchase Receiving',
                   nowIso,
                   nowIso,
                 ],

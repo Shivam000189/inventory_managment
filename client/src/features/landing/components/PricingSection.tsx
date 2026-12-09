@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check } from 'lucide-react';
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseDirectEnabled } from '../../../api/supabaseClient';
 
 interface PricingSectionProps {
   onSelectPlan: (planName: string) => void;
 }
 
-type BillingCycle = 'monthly' | '3months' | '6months';
+type BillingCycle = 'monthly' | '3months' | '6months' | 'yearly';
 
-const BILLING_OPTIONS: {
+const DESKTOP_BILLING_OPTIONS: {
   id: BillingCycle;
   label: string;
   discountBadge?: string;
@@ -16,6 +17,15 @@ const BILLING_OPTIONS: {
   { id: 'monthly', label: 'Monthly' },
   { id: '3months', label: '3 Months', discountBadge: '10% OFF' },
   { id: '6months', label: '6 Months', discountBadge: '20% OFF' },
+];
+
+const MOBILE_BILLING_OPTIONS: {
+  id: BillingCycle;
+  label: string;
+  discountBadge?: string;
+}[] = [
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'yearly', label: 'Yearly', discountBadge: '20% OFF' },
 ];
 
 interface Plan {
@@ -55,6 +65,11 @@ const PLANS: Plan[] = [
         strikePrice: '₹299',
         totalLabel: '6-month total: ₹1,435.20 (20% OFF)',
       },
+      yearly: {
+        monthly: '₹239.20',
+        strikePrice: '₹299',
+        totalLabel: 'Yearly total: ₹2,870.40 (20% OFF)',
+      },
     },
     features: [
       'Up to 2,500 active SKUs',
@@ -83,6 +98,11 @@ const PLANS: Plan[] = [
         monthly: '₹279.20',
         strikePrice: '₹349',
         totalLabel: '6-month total: ₹1,675.20 (20% OFF)',
+      },
+      yearly: {
+        monthly: '₹279.20',
+        strikePrice: '₹349',
+        totalLabel: 'Yearly total: ₹3,350.40 (20% OFF)',
       },
     },
     features: [
@@ -114,6 +134,11 @@ const PLANS: Plan[] = [
         strikePrice: '₹399',
         totalLabel: '6-month total: ₹1,915.20 (20% OFF)',
       },
+      yearly: {
+        monthly: '₹319.20',
+        strikePrice: '₹399',
+        totalLabel: 'Yearly total: ₹3,830.40 (20% OFF)',
+      },
     },
     features: [
       'Unlimited SKUs',
@@ -126,8 +151,107 @@ const PLANS: Plan[] = [
   },
 ];
 
+interface PublicPlanRecord {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  currency: string;
+  highlights: string[];
+  isPopular: boolean;
+}
+
+function formatCurrency(amount: number, currency: string): string {
+  const isWhole = Math.abs(amount - Math.round(amount)) < 0.005;
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: currency || 'INR',
+      minimumFractionDigits: isWhole ? 0 : 2,
+      maximumFractionDigits: isWhole ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${currency || 'INR'} ${isWhole ? Math.round(amount) : amount.toFixed(2)}`;
+  }
+}
+
+function mapPublicPlanToCard(plan: PublicPlanRecord): Plan {
+  const baseMonthly = Number(plan.monthlyPrice || 0);
+  const currency = plan.currency || 'INR';
+  const threeMoMonthly = baseMonthly * 0.9;
+  const threeMoTotal = threeMoMonthly * 3;
+  const sixMoMonthly = baseMonthly * 0.8;
+  const sixMoTotal = sixMoMonthly * 6;
+  const yearlyTotal = Number(plan.yearlyPrice || 0) > 0 ? Number(plan.yearlyPrice) : baseMonthly * 12 * 0.8;
+  const yearlyMonthly = yearlyTotal / 12;
+  const yearlyDiscountPct =
+    baseMonthly > 0 && yearlyMonthly < baseMonthly
+      ? Math.round((1 - yearlyMonthly / baseMonthly) * 100)
+      : 0;
+  const baseFormatted = formatCurrency(baseMonthly, currency);
+
+  return {
+    name: plan.name,
+    subtitle: plan.description || 'Flexible inventory management plan.',
+    featured: Boolean(plan.isPopular),
+    ctaLabel: `Get ${plan.name}`,
+    pricing: {
+      monthly: {
+        monthly: baseFormatted,
+        totalLabel: `Monthly total: ${baseFormatted} / month`,
+      },
+      '3months': {
+        monthly: formatCurrency(threeMoMonthly, currency),
+        strikePrice: baseFormatted,
+        totalLabel: `3-month total: ${formatCurrency(threeMoTotal, currency)} (10% OFF)`,
+      },
+      '6months': {
+        monthly: formatCurrency(sixMoMonthly, currency),
+        strikePrice: baseFormatted,
+        totalLabel: `6-month total: ${formatCurrency(sixMoTotal, currency)} (20% OFF)`,
+      },
+      yearly: {
+        monthly: formatCurrency(yearlyMonthly, currency),
+        strikePrice: yearlyMonthly < baseMonthly ? baseFormatted : undefined,
+        totalLabel: `Yearly total: ${formatCurrency(yearlyTotal, currency)}${yearlyDiscountPct > 0 ? ` (${yearlyDiscountPct}% OFF)` : ''}`,
+      },
+    },
+    features: Array.isArray(plan.highlights) ? plan.highlights : [],
+  };
+}
+
 export function PricingSection({ onSelectPlan }: PricingSectionProps) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [plans, setPlans] = useState<Plan[]>(PLANS);
+
+  useEffect(() => {
+    let active = true;
+    const apiBase = import.meta.env.VITE_API_URL || '/api';
+    const url = isSupabaseDirectEnabled
+      ? `${SUPABASE_URL}/functions/v1/admin/public/plans`
+      : `${apiBase}/public/plans`;
+    const headers: Record<string, string> = isSupabaseDirectEnabled && SUPABASE_ANON_KEY
+      ? { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      : {};
+
+    fetch(url, { cache: 'no-store', headers })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active) return;
+        const rawPlans: unknown = json?.data?.plans ?? json?.plans;
+        if (Array.isArray(rawPlans) && rawPlans.length > 0) {
+          setPlans(rawPlans.slice(0, 3).map((p) => mapPublicPlanToCard(p as PublicPlanRecord)));
+        }
+      })
+      .catch(() => {
+        // Keep default fallback plans if API is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section id="pricing" className="bg-white py-16 sm:py-24 px-4 sm:px-6">
@@ -147,16 +271,53 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
             Choose the right plan to manage your inventory.
           </p>
 
-          {/* Billing Cycle Toggle */}
-          <div className="mt-7 inline-flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 rounded-2xl sm:rounded-full bg-[#F3F6FB] border border-[#E5EAF2] p-1 sm:p-1.5 max-w-full">
-            {BILLING_OPTIONS.map((opt) => {
+          {/* Billing Cycle Toggle (Mobile: Monthly / Yearly only) */}
+          <div className="mt-7 inline-flex sm:hidden items-center justify-center gap-1 rounded-full bg-[#F3F6FB] border border-[#E5EAF2] p-1">
+            {MOBILE_BILLING_OPTIONS.map((opt) => {
               const isActive = billingCycle === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setBillingCycle(opt.id)}
-                  className={`relative inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-[12px] sm:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    isActive ? 'text-white' : 'text-[#4B5563] hover:text-[#0B0F1A]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="billingCyclePillMobile"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#0B0F1A] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                  {opt.discountBadge && (
+                    <span
+                      className={`relative z-10 px-2 py-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-[#0057ff] text-white'
+                          : 'bg-[#E0ECFF] text-[#0057ff]'
+                      }`}
+                    >
+                      {opt.discountBadge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Billing Cycle Toggle (Desktop: Monthly / 3 Months / 6 Months) */}
+          <div className="mt-7 hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F3F6FB] border border-[#E5EAF2] p-1.5">
+            {DESKTOP_BILLING_OPTIONS.map((opt) => {
+              const isActive = billingCycle === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setBillingCycle(opt.id)}
+                  className={`relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isActive ? 'text-white' : 'text-[#4B5563] hover:text-[#0B0F1A]'
                   }`}
                 >
@@ -170,7 +331,7 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
                   <span className="relative z-10">{opt.label}</span>
                   {opt.discountBadge && (
                     <span
-                      className={`relative z-10 px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-semibold transition-colors duration-200 ${
+                      className={`relative z-10 px-2 py-0.5 rounded-full text-[10.5px] font-semibold transition-colors duration-200 ${
                         isActive
                           ? 'bg-[#0057ff] text-white'
                           : 'bg-[#E0ECFF] text-[#0057ff]'
@@ -187,7 +348,7 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
 
         {/* 3 Pricing Cards */}
         <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {PLANS.map((plan) => {
+          {plans.map((plan) => {
             const activePrice = plan.pricing[billingCycle];
             return (
               <div

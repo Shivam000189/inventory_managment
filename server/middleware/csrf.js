@@ -5,7 +5,7 @@ import { ApiError } from '../utils/ApiError.js'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 // Sign-out must never be blockable (e.g. during a suspected compromise), and a
 // forced sign-out is not a meaningful attack.
-const EXEMPT_PATHS = new Set(['/api/auth/logout', '/api/auth/logout-all'])
+const EXEMPT_PATHS = new Set(['/api/auth/logout'])
 
 function timingSafeEqual(a, b) {
   const bufA = Buffer.from(String(a))

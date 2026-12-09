@@ -161,6 +161,135 @@ export const TABLE_COLUMNS = {
   ]),
 };
 
+const JSONB_COLUMNS = new Set([
+  'onboarding', 'settings', 'non_sellable_stock', 'variants', 'usages',
+  'transactions', 'customer_snapshot', 'items', 'payment_summary',
+  'allocations', 'failures', 'metadata', 'before', 'after', 'response_body',
+])
+
+function isPgSession(session) {
+  return Boolean(session && typeof session.query === 'function')
+}
+
+function assertSafeIdent(ident, label = 'identifier') {
+  if (typeof ident !== 'string' || !/^[a-z_][a-z0-9_]*$/i.test(ident)) {
+    throw new Error(`Invalid SQL ${label}: ${String(ident)}`)
+  }
+  return ident
+}
+
+function serializePgValue(col, val) {
+  if (val === undefined) return null
+  if (JSONB_COLUMNS.has(col) && val !== null && typeof val !== 'string') {
+    return JSON.stringify(val)
+  }
+  return val
+}
+
+function pgPlaceholder(col, idx) {
+  return JSONB_COLUMNS.has(col) ? `$${idx}::jsonb` : `$${idx}`
+}
+
+function buildPgWhere(filter = {}, params = []) {
+  const clauses = []
+  const inMemoryFilters = []
+
+  const pushParam = (val) => {
+    params.push(val)
+    return `$${params.length}`
+  }
+
+  for (const [key, value] of Object.entries(filter)) {
+    if (value === undefined) continue
+
+    if (key === '$or' && Array.isArray(value)) {
+      const orParts = []
+      for (const item of value) {
+        for (const [k, v] of Object.entries(item)) {
+          if (k.includes('.')) {
+            if (k.startsWith('variants.')) {
+              const subKey = assertSafeIdent(k.slice('variants.'.length), 'variant field')
+              const p = pushParam(String(v))
+              orParts.push(`EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(variants) = 'array' THEN variants ELSE '[]'::jsonb END) AS _v WHERE _v->>'${subKey}' = ${p})`)
+            }
+            continue
+          }
+          const col = assertSafeIdent(camelToSnake(k), 'column')
+          if (v instanceof RegExp) {
+            const clean = v.source.replace(/\\/g, '').replace(/^\^|\$$/g, '')
+            orParts.push(`${col} ILIKE ${pushParam(`%${clean}%`)}`)
+          } else if (v === null) {
+            orParts.push(`${col} IS NULL`)
+          } else {
+            const val = (k === 'id' || k === '_id' || k === 'account' || k === 'business') ? objectIdToUuid(v) : v
+            orParts.push(`${col} = ${pushParam(val)}`)
+          }
+        }
+      }
+      if (orParts.length > 0) {
+        clauses.push(`(${orParts.join(' OR ')})`)
+      }
+      continue
+    }
+
+    if (key.includes('.')) {
+      inMemoryFilters.push([key, value])
+      continue
+    }
+
+    if (key.startsWith('$')) {
+      continue
+    }
+
+    const col = assertSafeIdent(camelToSnake(key), 'column')
+    let val = value
+
+    if (key === '_id' || key === 'id' || key === 'business' || key === 'businessId' || key === 'customerId' || key === 'supplierId' || key === 'orderId' || key === 'productId' || key === 'variantId') {
+      if (val && typeof val === 'object' && !Array.isArray(val) && !(val instanceof RegExp)) {
+        const nextVal = { ...val }
+        if (nextVal.$in) nextVal.$in = nextVal.$in.map(objectIdToUuid)
+        if (nextVal.$ne !== undefined) nextVal.$ne = objectIdToUuid(nextVal.$ne)
+        val = nextVal
+      } else if (val) {
+        val = objectIdToUuid(val)
+      }
+    }
+
+    if (val === null) {
+      clauses.push(`${col} IS NULL`)
+    } else if (typeof val === 'object' && !Array.isArray(val) && !(val instanceof RegExp) && !(val instanceof Date)) {
+      if (val.$in !== undefined) {
+        if (!Array.isArray(val.$in) || val.$in.length === 0) {
+          clauses.push('FALSE')
+        } else {
+          clauses.push(`${col} = ANY(${pushParam(val.$in)})`)
+        }
+      } else if (val.$ne !== undefined) {
+        if (val.$ne === null) {
+          clauses.push(`${col} IS NOT NULL`)
+        } else {
+          clauses.push(`${col} <> ${pushParam(val.$ne)}`)
+        }
+      } else {
+        if (val.$gte !== undefined) clauses.push(`${col} >= ${pushParam(val.$gte)}`)
+        if (val.$gt !== undefined) clauses.push(`${col} > ${pushParam(val.$gt)}`)
+        if (val.$lte !== undefined) clauses.push(`${col} <= ${pushParam(val.$lte)}`)
+        if (val.$lt !== undefined) clauses.push(`${col} < ${pushParam(val.$lt)}`)
+      }
+    } else if (val instanceof RegExp) {
+      const clean = val.source.replace(/\\/g, '').replace(/^\^|\$$/g, '')
+      clauses.push(`${col} ILIKE ${pushParam(`%${clean}%`)}`)
+    } else {
+      clauses.push(`${col} = ${pushParam(val)}`)
+    }
+  }
+
+  return {
+    whereSql: clauses.length > 0 ? ` WHERE ${clauses.join(' AND ')}` : '',
+    inMemoryFilters,
+  }
+}
+
 function snakeToCamel(str) {
   if (typeof str !== 'string') return str
   return str.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase())
@@ -392,6 +521,29 @@ export class SupabaseDocument {
     row.updated_at = new Date().toISOString()
     const id = row.id || this.id || this._id
 
+    if (isPgSession(options.session)) {
+      const table = assertSafeIdent(this._model._tableName, 'table')
+      const entries = Object.entries(row).filter(([k]) => k !== 'id')
+      if (entries.length === 0) return this
+
+      const params = []
+      const setSql = entries.map(([k, v]) => {
+        const col = assertSafeIdent(k, 'column')
+        params.push(serializePgValue(col, v))
+        return `${col} = ${pgPlaceholder(col, params.length)}`
+      })
+      params.push(id)
+      const sql = `UPDATE ${table} SET ${setSql.join(', ')} WHERE id = $${params.length} RETURNING *`
+      const res = await options.session.query(sql, params)
+      const data = res?.rows?.[0]
+      if (data) {
+        const refreshed = rowToDocData(data, this._model._idField)
+        Object.assign(this, refreshed)
+        this._original = { ...refreshed }
+      }
+      return this
+    }
+
     const supabase = getSupabaseAdmin()
     const { data, error } = await supabase
       .from(this._model._tableName)
@@ -492,6 +644,82 @@ export class SupabaseQuery {
   }
 
   async exec() {
+    if (isPgSession(this._session)) {
+      const table = assertSafeIdent(this._model._tableName, 'table')
+      const params = []
+      const { whereSql, inMemoryFilters } = buildPgWhere(this._filter, params)
+
+      const orderParts = []
+      if (this._sort) {
+        if (typeof this._sort === 'string') {
+          const parts = this._sort.split(/\s+/).filter(Boolean)
+          for (const p of parts) {
+            const desc = p.startsWith('-')
+            const colName = assertSafeIdent(camelToSnake(desc ? p.slice(1) : p), 'sort column')
+            orderParts.push(`${colName} ${desc ? 'DESC' : 'ASC'}`)
+          }
+        } else if (typeof this._sort === 'object') {
+          for (const [k, dir] of Object.entries(this._sort)) {
+            const colName = assertSafeIdent(camelToSnake(k), 'sort column')
+            orderParts.push(`${colName} ${Number(dir) > 0 ? 'ASC' : 'DESC'}`)
+          }
+        }
+      } else {
+        orderParts.push('created_at DESC')
+      }
+      const orderSql = orderParts.length > 0 ? ` ORDER BY ${orderParts.join(', ')}` : ''
+
+      let limitSql = ''
+      if (this._single && inMemoryFilters.length === 0) {
+        limitSql = ' LIMIT 1'
+      } else {
+        if (this._limit != null) {
+          params.push(this._limit)
+          limitSql += ` LIMIT $${params.length}`
+        }
+        if (this._skip != null) {
+          params.push(this._skip)
+          limitSql += ` OFFSET $${params.length}`
+        }
+      }
+
+      const sql = `SELECT * FROM ${table}${whereSql}${orderSql}${limitSql}`
+      const res = await this._session.query(sql, params)
+      let docs = (res?.rows || []).map((row) => {
+        const docData = rowToDocData(row, this._model._idField)
+        return this._lean ? docData : new SupabaseDocument(docData, this._model)
+      })
+
+      if (inMemoryFilters.length > 0) {
+        docs = docs.filter((doc) => {
+          return inMemoryFilters.every(([k, v]) => {
+            if (k.startsWith('variants.')) {
+              const subKey = k.replace(/^variants\./, '')
+              const variants = Array.isArray(doc.variants) ? doc.variants : []
+              if (subKey === '0') {
+                if (v && v.$exists !== undefined) return v.$exists ? variants.length > 0 : variants.length === 0
+                return variants.length > 0
+              }
+              if (subKey === '_id') {
+                const target = String(v)
+                return variants.some((varItem) => String(varItem._id || varItem.id) === target)
+              }
+              if (typeof v === 'boolean') {
+                return variants.some((varItem) => varItem[subKey] === v)
+              }
+              return variants.some((varItem) => String(varItem[subKey]) === String(v))
+            }
+            return true
+          })
+        })
+      }
+
+      if (this._single) {
+        return docs[0] || null
+      }
+      return docs
+    }
+
     const supabase = getSupabaseAdmin()
     let query = supabase.from(this._model._tableName).select('*')
     const inMemoryFilters = []
@@ -726,6 +954,38 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
         rows.push(row)
       }
 
+      if (isPgSession(options.session)) {
+        const table = assertSafeIdent(tableName, 'table')
+        const createdRows = []
+        for (const row of rows) {
+          const entries = Object.entries(row)
+          const cols = []
+          const placeholders = []
+          const params = []
+          for (const [k, v] of entries) {
+            const col = assertSafeIdent(k, 'column')
+            cols.push(col)
+            params.push(serializePgValue(col, v))
+            placeholders.push(pgPlaceholder(col, params.length))
+          }
+          const sql = `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`
+          try {
+            const res = await options.session.query(sql, params)
+            if (res?.rows?.[0]) createdRows.push(res.rows[0])
+          } catch (pgErr) {
+            const err = new Error(`Failed to create ${tableName}: ${pgErr.message}`)
+            err.code = pgErr.code
+            err.detail = pgErr.detail || pgErr.message
+            throw err
+          }
+        }
+        const createdDocs = createdRows.map((row) => {
+          const docData = rowToDocData(row, idField)
+          return new SupabaseDocument(docData, Model)
+        })
+        return isArray ? createdDocs : createdDocs[0]
+      }
+
       const supabase = getSupabaseAdmin()
       const { data, error } = await supabase
         .from(tableName)
@@ -753,11 +1013,18 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
 
     static exists(filter) {
       const query = Model.findOne(filter)
-      const promise = query.exec().then((doc) => (doc ? { _id: doc._id, id: doc.id } : null))
-      promise.session = function () {
-        return this
+      return {
+        session(s) {
+          query.session(s)
+          return this
+        },
+        then(resolve, reject) {
+          return query.exec().then((doc) => (doc ? { _id: doc._id, id: doc.id } : null)).then(resolve, reject)
+        },
+        catch(reject) {
+          return query.exec().then((doc) => (doc ? { _id: doc._id, id: doc.id } : null)).catch(reject)
+        },
       }
-      return promise
     }
 
     static async bulkWrite(operations = [], options = {}) {
@@ -811,7 +1078,9 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
     }
 
     static async updateOne(filter = {}, update = {}, options = {}) {
-      const doc = await Model.findOne(filter)
+      const q = Model.findOne(filter)
+      if (options?.session) q.session(options.session)
+      const doc = await q
       if (!doc) return { matchedCount: 0, modifiedCount: 0 }
 
       const changes = update.$set ? { ...update.$set } : { ...update }
@@ -825,12 +1094,14 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
       }
 
       Object.assign(doc, changes)
-      await doc.save()
+      await doc.save(options)
       return { matchedCount: 1, modifiedCount: 1, acknowledged: true }
     }
 
     static async updateMany(filter = {}, update = {}, options = {}) {
-      const docs = await Model.find(filter)
+      const q = Model.find(filter)
+      if (options?.session) q.session(options.session)
+      const docs = await q
       for (const doc of docs) {
         const changes = update.$set ? { ...update.$set } : { ...update }
         if (update.$inc) {
@@ -839,13 +1110,15 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
           }
         }
         Object.assign(doc, changes)
-        await doc.save()
+        await doc.save(options)
       }
       return { matchedCount: docs.length, modifiedCount: docs.length, acknowledged: true }
     }
 
     static async findOneAndUpdate(filter = {}, update = {}, options = {}) {
-      const doc = await Model.findOne(filter)
+      const q = Model.findOne(filter)
+      if (options?.session) q.session(options.session)
+      const doc = await q
       if (!doc) return null
 
       const changes = update.$set ? { ...update.$set } : { ...update }
@@ -856,7 +1129,7 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
       }
 
       Object.assign(doc, changes)
-      await doc.save()
+      await doc.save(options)
       return doc
     }
 
@@ -864,9 +1137,17 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
       return Model.findOneAndUpdate({ id: objectIdToUuid(id) || id }, update, options)
     }
 
-    static async deleteOne(filter = {}) {
-      const doc = await Model.findOne(filter)
+    static async deleteOne(filter = {}, options = {}) {
+      const q = Model.findOne(filter)
+      if (options?.session) q.session(options.session)
+      const doc = await q
       if (!doc) return { deletedCount: 0 }
+
+      if (isPgSession(options?.session)) {
+        const table = assertSafeIdent(tableName, 'table')
+        await options.session.query(`DELETE FROM ${table} WHERE id = $1`, [doc.id])
+        return { deletedCount: 1 }
+      }
 
       const supabase = getSupabaseAdmin()
       const { error } = await supabase.from(tableName).delete().eq('id', doc.id)
@@ -874,29 +1155,46 @@ export function createSupabaseModel(tableName, { idField = 'id', methods = {}, s
       return { deletedCount: 1 }
     }
 
-    static async deleteMany(filter = {}) {
-      const docs = await Model.find(filter)
+    static async deleteMany(filter = {}, options = {}) {
+      const q = Model.find(filter)
+      if (options?.session) q.session(options.session)
+      const docs = await q
       if (!docs.length) return { deletedCount: 0 }
 
       const ids = docs.map((d) => d.id)
+      if (isPgSession(options?.session)) {
+        const table = assertSafeIdent(tableName, 'table')
+        await options.session.query(`DELETE FROM ${table} WHERE id = ANY($1)`, [ids])
+        return { deletedCount: docs.length }
+      }
+
       const supabase = getSupabaseAdmin()
       const { error } = await supabase.from(tableName).delete().in('id', ids)
       if (error) throw new Error(`Failed to delete many from ${tableName}: ${error.message}`)
       return { deletedCount: docs.length }
     }
 
-    static async findOneAndDelete(filter = {}) {
-      const doc = await Model.findOne(filter)
+    static async findOneAndDelete(filter = {}, options = {}) {
+      const q = Model.findOne(filter)
+      if (options?.session) q.session(options.session)
+      const doc = await q
       if (!doc) return null
-      await Model.deleteOne({ id: doc.id })
+      await Model.deleteOne({ id: doc.id }, options)
       return doc
     }
 
-    static async findByIdAndDelete(id) {
-      return Model.findOneAndDelete({ id: objectIdToUuid(id) || id })
+    static async findByIdAndDelete(id, options = {}) {
+      return Model.findOneAndDelete({ id: objectIdToUuid(id) || id }, options)
     }
 
-    static async countDocuments(filter = {}) {
+    static async countDocuments(filter = {}, options = {}) {
+      if (isPgSession(options?.session)) {
+        const table = assertSafeIdent(tableName, 'table')
+        const params = []
+        const { whereSql } = buildPgWhere(filter, params)
+        const res = await options.session.query(`SELECT COUNT(*)::int AS cnt FROM ${table}${whereSql}`, params)
+        return Number(res?.rows?.[0]?.cnt || 0)
+      }
       const supabase = getSupabaseAdmin()
       let query = supabase.from(tableName).select('id', { count: 'exact', head: true })
 

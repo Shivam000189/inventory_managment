@@ -421,7 +421,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                       '/inventory': ['view_inventory'],
                       '/stock-in': ['stock_in'],
                       '/stock-out': ['stock_out'],
-                      '/adjustments': ['stock_in', 'stock_out'],
+                      '/adjustments': ['edit_product'],
                       '/stock-history': ['view_inventory'],
                       '/purchase-orders': ['manage_purchase_orders', 'manage_replenishment'],
                       '/suppliers': ['view_inventory', 'manage_suppliers', 'edit_product'],

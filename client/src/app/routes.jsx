@@ -237,7 +237,7 @@ export const DASHBOARD_CHILD_ROUTES = [
   { path: 'receiving', element: <PermissionRouteGuard requiredPermissions={['stock_in', 'manage_purchase_orders']}><FeaturePageWrapper Component={ReceivingGrnPage} /></PermissionRouteGuard> },
   { path: 'stock-in', element: <PermissionRouteGuard requiredPermissions={['stock_in']}><LazyRoute Component={StockInwardPage} /></PermissionRouteGuard> },
   { path: 'stock-out', element: <PermissionRouteGuard requiredPermissions={['stock_out']}><LazyRoute Component={StockOutwardPage} /></PermissionRouteGuard> },
-  { path: 'adjustments', element: <PermissionRouteGuard requiredPermissions={['stock_in', 'stock_out']}><LazyRoute Component={StockAdjustmentsPage} /></PermissionRouteGuard> },
+  { path: 'adjustments', element: <PermissionRouteGuard requiredPermissions={['edit_product']}><LazyRoute Component={StockAdjustmentsPage} /></PermissionRouteGuard> },
   { path: 'stock-history', element: <PermissionRouteGuard requiredPermissions={['view_inventory']}><LazyRoute Component={StockMovementAuditPage} /></PermissionRouteGuard> },
   { path: 'categories', element: <PermissionRouteGuard requiredPermissions={['view_inventory']}><FeaturePageWrapper Component={InventoryOperations} section="Categories" /></PermissionRouteGuard> },
   { path: 'product-import', element: <PermissionRouteGuard requiredPermissions={['create_product', 'edit_product']}><FeaturePageWrapper Component={ProductImportPage} /></PermissionRouteGuard> },

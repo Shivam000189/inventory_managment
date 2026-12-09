@@ -37,18 +37,30 @@ export function PlatformFeatureControlPage() {
   const [savedNotice, setSavedNotice] = useState('')
   const [viewMode, setViewMode] = useState<'matrix' | 'bento'>('matrix')
 
-  const loadData = useCallback(async () => {
+  const catalogKeySet = useMemo(() => new Set(catalog.map((item) => item.key)), [catalog])
+
+  const sanitizeToCatalog = useCallback(
+    (features: string[]) => {
+      if (catalogKeySet.size === 0) return Array.from(new Set(features))
+      return Array.from(new Set(features.filter((key) => catalogKeySet.has(key))))
+    },
+    [catalogKeySet],
+  )
+
+  const loadData = useCallback(async (force = false) => {
     setLoading(true)
     setError('')
     try {
-      const data = await platformApi.plans()
+      const data = await platformApi.plans({ force })
+      const validKeys = new Set(data.featureCatalog.map((item) => item.key))
+      const clean = (features: string[]) => Array.from(new Set(features.filter((key) => validKeys.has(key))))
       setPlans(data.plans)
       setCatalog(data.featureCatalog)
       if (data.plans.length > 0) {
         setSelectedPlanId((current) => {
           const match = data.plans.find((p) => p.id === current)
           const target = match || data.plans[0]
-          setDraftFeatures(target.features)
+          setDraftFeatures(clean(target.features))
           return target.id
         })
       }
@@ -70,7 +82,7 @@ export function PlatformFeatureControlPage() {
 
   const handleSelectPlan = (plan: SubscriptionPlan) => {
     setSelectedPlanId(plan.id)
-    setDraftFeatures(plan.features)
+    setDraftFeatures(sanitizeToCatalog(plan.features))
     setSavedNotice('')
     setError('')
   }
@@ -84,10 +96,11 @@ export function PlatformFeatureControlPage() {
 
   const isDirty = useMemo(() => {
     if (!selectedPlan) return false
-    if (selectedPlan.features.length !== draftFeatures.length) return true
-    const currentSet = new Set(selectedPlan.features)
+    const cleanPlan = sanitizeToCatalog(selectedPlan.features)
+    if (cleanPlan.length !== draftFeatures.length) return true
+    const currentSet = new Set(cleanPlan)
     return draftFeatures.some((f) => !currentSet.has(f))
-  }, [selectedPlan, draftFeatures])
+  }, [selectedPlan, draftFeatures, sanitizeToCatalog])
 
   const groupedCatalog = useMemo(() => {
     const groups = new Map<string, FeatureCatalogItem[]>()
@@ -121,7 +134,7 @@ export function PlatformFeatureControlPage() {
     }
   }
 
-  const enabledPct = catalog.length > 0 ? Math.round((draftFeatures.length / catalog.length) * 100) : 0
+  const enabledPct = catalog.length > 0 ? Math.min(100, Math.round((draftFeatures.length / catalog.length) * 100)) : 0
 
   return (
     <>
@@ -147,7 +160,7 @@ export function PlatformFeatureControlPage() {
                 Category Bento
               </button>
             </div>
-            <button className="platform-button" type="button" onClick={() => void loadData()} disabled={loading}>
+            <button className="platform-button" type="button" onClick={() => void loadData(true)} disabled={loading}>
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
               <span>Refresh</span>
             </button>
@@ -177,7 +190,9 @@ export function PlatformFeatureControlPage() {
       {viewMode === 'matrix' && !loading && plans.length > 0 && (
         <section className="platform-matrix-stack" aria-label="Plan module matrix">
           {plans.map((plan) => {
-            const pctVal = catalog.length > 0 ? Math.round((plan.features.length / catalog.length) * 100) : 0
+            const validFeatures = sanitizeToCatalog(plan.features)
+            const enabledCount = validFeatures.length
+            const pctVal = catalog.length > 0 ? Math.min(100, Math.round((enabledCount / catalog.length) * 100)) : 0
             return (
               <article key={plan.id} className="platform-matrix-card">
                 <div className="platform-matrix-head">
@@ -195,7 +210,7 @@ export function PlatformFeatureControlPage() {
                   <div style={{ minWidth: 210 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 5 }}>
                       <span style={{ color: 'var(--pl-muted)', fontWeight: 600 }}>Modules enabled</span>
-                      <strong>{plan.features.length} / {catalog.length}</strong>
+                      <strong>{enabledCount} / {catalog.length}</strong>
                     </div>
                     <div className="platform-progress-track" style={{ height: 6 }} aria-hidden="true">
                       <span className="platform-progress-bar-active" style={{ width: `${pctVal}%` }} />
@@ -204,7 +219,7 @@ export function PlatformFeatureControlPage() {
                 </div>
                 <div className="platform-matrix-grid">
                   {catalog.map((item) => {
-                    const enabled = plan.features.includes(item.key)
+                    const enabled = validFeatures.includes(item.key)
                     return (
                       <div key={item.key} className={`platform-matrix-item${enabled ? ' is-enabled' : ''}`}>
                         <div style={{ minWidth: 0 }}>
@@ -220,8 +235,8 @@ export function PlatformFeatureControlPage() {
                           disabled={saving}
                           onClick={async () => {
                             const nextFeatures = enabled
-                              ? plan.features.filter((f) => f !== item.key)
-                              : [...plan.features, item.key]
+                              ? validFeatures.filter((f) => f !== item.key)
+                              : [...validFeatures, item.key]
                             setSaving(true)
                             setError('')
                             setSavedNotice('')

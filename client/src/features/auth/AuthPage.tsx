@@ -23,16 +23,22 @@ const DEMO_ACCOUNTS = [
   {
     id: 'pharmacy',
     label: 'Pharmacy Demo',
-    email: 'pharma.admin.1796709336788@testpharma.com',
-    password: 'AdminPass@123!',
+    email: String(import.meta.env.VITE_DEMO_PHARMACY_EMAIL || '').trim(),
+    password: String(import.meta.env.VITE_DEMO_PHARMACY_PASSWORD || ''),
   },
   {
     id: 'business',
     label: 'Business Demo',
-    email: 'siddharth@gmail.com',
-    password: 'Test@123',
+    email: String(import.meta.env.VITE_DEMO_BUSINESS_EMAIL || '').trim(),
+    password: String(import.meta.env.VITE_DEMO_BUSINESS_PASSWORD || ''),
   },
-] as const;
+  {
+    id: 'super-admin',
+    label: 'Super Admin Demo',
+    email: String(import.meta.env.VITE_DEMO_SUPER_ADMIN_EMAIL || '').trim(),
+    password: String(import.meta.env.VITE_DEMO_SUPER_ADMIN_PASSWORD || ''),
+  },
+].filter((demo) => Boolean(demo.email && demo.password));
 
 export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProps) {
   const [email, setEmail] = useState('');
@@ -287,29 +293,33 @@ export default function AuthPage({ onAuthenticated, onBackToHome }: AuthPageProp
             </form>
 
             {/* Quick Demo Login */}
-            <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#4B5563] text-center mb-3">
-                Quick Demo Login
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {DEMO_ACCOUNTS.map((demo) => (
-                  <button
-                    key={demo.id}
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void handleDemoLogin(demo)}
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF4FF] hover:border-[#BFDBFE] disabled:opacity-60 px-3.5 py-2.5 text-left transition-colors cursor-pointer"
-                  >
-                    <div className="text-[12.5px] font-semibold text-[#0B0F1A]">
-                      {demo.label}
-                    </div>
-                    <div className="text-[11px] text-[#4B5563] truncate mt-0.5">
-                      {demo.email}
-                    </div>
-                  </button>
-                ))}
+            {DEMO_ACCOUNTS.length > 0 && (
+              <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#4B5563] text-center mb-3">
+                  Quick Demo Login
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {DEMO_ACCOUNTS.map((demo) => (
+                    <button
+                      key={demo.id}
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => void handleDemoLogin(demo)}
+                      className={`rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF4FF] hover:border-[#BFDBFE] disabled:opacity-60 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                        demo.id === 'super-admin' ? 'sm:col-span-2' : ''
+                      }`}
+                    >
+                      <div className="text-[12.5px] font-semibold text-[#0B0F1A]">
+                        {demo.label}
+                      </div>
+                      <div className="text-[11px] text-[#4B5563] truncate mt-0.5">
+                        {demo.email}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

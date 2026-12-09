@@ -96,6 +96,7 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
   })
 
   const idempotencyKey = useRef('')
+  const refundIdempotencyKey = useRef('')
   const permissions = account.permissions || []
   const owner = account.role === 'owner' || account.role === 'admin'
   const canCreate = owner || permissions.includes('complete_returns') || permissions.includes('create_order')
@@ -237,11 +238,15 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
       let refundFailure = ''
       if (record.refundRequired > 0 && canRefund && desiredRefund > 0) {
         try {
-          await returnApi.refund(record.returnId, {
-            amount: desiredRefund,
-            method: refundMethod,
-            status: refundState,
-          })
+          await returnApi.refund(
+            record.returnId,
+            {
+              amount: desiredRefund,
+              method: refundMethod,
+              status: refundState,
+            },
+            `${idempotencyKey.current}-refund`
+          )
           refundPending = refundState !== 'Refunded' || desiredRefund < record.refundRequired
         } catch (refundError) {
           refundFailure = refundError.message
@@ -297,12 +302,19 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
     if (saving || !selectedReturn?.remainingRefund) return
     setSaving(true)
     setMessage(null)
+    refundIdempotencyKey.current ||=
+      globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`
     try {
-      await returnApi.refund(selectedReturn.returnId, {
-        amount: selectedReturn.remainingRefund,
-        method: refundMethod,
-        status: refundState,
-      })
+      await returnApi.refund(
+        selectedReturn.returnId,
+        {
+          amount: selectedReturn.remainingRefund,
+          method: refundMethod,
+          status: refundState,
+        },
+        refundIdempotencyKey.current
+      )
+      refundIdempotencyKey.current = ''
       await refreshReturn(selectedReturn.returnId)
       setMessage({ type: 'success', text: 'Refund transaction recorded.' })
     } catch (caught) {
@@ -329,12 +341,6 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
     refundedCount + creditCount > 0
       ? Math.round((refundedCount / (refundedCount + creditCount)) * 100)
       : 0
-  const currentStep = !orderId ? 1 : !item || invalidQuantity ? 2 : 3
-  const STEPS = [
-    ['Select sales order', orderId ? 'completed' : 'active'],
-    ['Choose item & reason', !orderId ? 'todo' : currentStep === 2 ? 'active' : 'completed'],
-    ['Refund method & restock', currentStep === 3 ? 'active' : 'todo'],
-  ]
 
   const columns = [
     {
@@ -522,68 +528,6 @@ export default function SalesReturnsPage({ business = {}, account = {} }) {
           onClick={() => updateFilter('status', 'Pending')}
           className={filters.status === 'Pending' ? 'ring-2 ring-[#5329D6]' : ''}
         />
-      </div>
-
-      {/* 3-Step Progress Stepper */}
-      <div className="bg-white rounded-[16px] p-4 sm:p-5 border border-[#EAE9F2]">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {STEPS.map(([label, state], idx) => {
-            const isCompleted = state === 'completed'
-            const isActive = state === 'active'
-            return (
-              <div
-                key={label}
-                className={`relative flex items-center gap-3.5 p-3.5 rounded-[12px] border transition-all duration-200 overflow-hidden ${
-                  isActive
-                    ? 'bg-[#F3F0FF] border-[#5329D6]'
-                    : isCompleted
-                    ? 'bg-[#F2FBF5] border-[#DDF2E4]'
-                    : 'bg-[#FAF9FE] border-[#EFEFF6]'
-                }`}
-              >
-                {/* Step number / check badge */}
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
-                    isActive
-                      ? 'bg-[#5329D6] text-white'
-                      : isCompleted
-                      ? 'bg-[#15803D] text-white'
-                      : 'bg-white text-[#666B7F] border border-[#E2E1EC]'
-                  }`}
-                >
-                  {isCompleted ? <Check size={14} strokeWidth={2.8} /> : idx + 1}
-                </div>
-
-                {/* Step text labels */}
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={`text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                      isActive
-                        ? 'text-[#5329D6]'
-                        : isCompleted
-                        ? 'text-[#15803D]'
-                        : 'text-[#666B7F]'
-                    }`}
-                  >
-                    <span>
-                      Step {idx + 1} · {isCompleted ? 'Completed' : isActive ? 'In Progress' : 'Next'}
-                    </span>
-                    {isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#5329D6] animate-pulse" />
-                    )}
-                  </div>
-                  <div
-                    className={`text-xs sm:text-[13.5px] font-semibold truncate mt-0.5 ${
-                      isActive || isCompleted ? 'text-[#11131E]' : 'text-[#666B7F]'
-                    }`}
-                  >
-                    {label}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
       </div>
 
       {canCreate && (

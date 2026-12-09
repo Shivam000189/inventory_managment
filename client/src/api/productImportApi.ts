@@ -1,4 +1,6 @@
 import { apiClient } from './client'
+import { isSupabaseDirectEnabled } from './supabaseClient'
+import { generateIndustryCsvTemplate } from '../shared/industryImportTemplates'
 
 export const productImportApi = {
   extract: (file: File) => {
@@ -9,6 +11,19 @@ export const productImportApi = {
   confirm: (payload: any) => apiClient.post('/product-imports/confirm', payload),
   history: () => apiClient.get('/product-imports/history'),
   downloadTemplate: async (industry?: string, format: 'xlsx' | 'pdf' = 'xlsx', businessName?: string) => {
+    if (isSupabaseDirectEnabled) {
+      const { filename, csvContent } = generateIndustryCsvTemplate(industry, businessName)
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      return
+    }
     const params = new URLSearchParams()
     if (industry) params.set('industry', industry)
     if (businessName) params.set('businessName', businessName)

@@ -251,7 +251,9 @@ export async function disposeBatch(businessId, batchId, rawPayload = {}, user = 
         expiryDate: batch.expiry_date,
         unitCost: batch.purchase_price,
         createdBy: user || 'system',
-        allowNegative: true,
+        allowNegative: false,
+        allowExpired: true,
+        skipBatchDeduction: true,
       },
       client,
     )

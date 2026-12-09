@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError.js'
 import { withTransaction } from '../config/db.js'
 import { applyStockChange } from './inventoryService.js'
 import { getNextInvoiceNumber } from './invoiceSequenceService.js'
+import { withIdempotency } from '../utils/idempotency.js'
 import { toObjectId, toNumber, assert } from '../validators/assert.js'
 
 function scoped(businessId, extra = {}) {
@@ -63,29 +64,41 @@ export async function getOrder(businessId, id) {
   return doc.toJSON()
 }
 
-export async function createOrder(businessId, payload, createdBy) {
+export async function createOrder(businessId, payload, createdBy, { idempotencyKey = null, req = null } = {}) {
+  const bId = toObjectId(businessId, 'business')
   return withTransaction(async (session) => {
-    const customer = await Customer.findOne(scoped(businessId, { _id: toObjectId(payload.customerId, 'customer id') })).session(session)
-    assert(customer, 'Add a customer before creating an order.')
-    const items = await buildItems(businessId, payload.items)
-    const seq = await getNextInvoiceNumber(session, businessId, {
-      series: 'SO',
-      prefix: 'SO-',
-      startingNumber: 1001,
+    return withIdempotency({
+      session,
+      businessId: bId,
+      userId: req?.auth?.userId || null,
+      scope: 'sales_order_create',
+      key: idempotencyKey,
+      payload,
+      responseStatus: 201,
+      handler: async (tx) => {
+        const customer = await Customer.findOne(scoped(bId, { _id: toObjectId(payload.customerId, 'customer id') })).session(tx)
+        assert(customer, 'Add a customer before creating an order.')
+        const items = await buildItems(bId, payload.items)
+        const seq = await getNextInvoiceNumber(tx, bId, {
+          series: 'SO',
+          prefix: 'SO-',
+          startingNumber: 1001,
+        })
+        const [doc] = await SalesOrder.create([{
+          business: bId,
+          orderNumber: seq.invoiceNumber,
+          customerId: customer._id,
+          customerName: customer.name,
+          items,
+          ...totals(items),
+          status: 'Pending',
+          paymentStatus: 'Unpaid',
+          notes: (payload.notes || '').trim(),
+          createdBy,
+        }], { session: tx })
+        return doc.toJSON()
+      },
     })
-    const [doc] = await SalesOrder.create([{
-      business: scoped(businessId).business,
-      orderNumber: seq.invoiceNumber,
-      customerId: customer._id,
-      customerName: customer.name,
-      items,
-      ...totals(items),
-      status: 'Pending',
-      paymentStatus: 'Unpaid',
-      notes: (payload.notes || '').trim(),
-      createdBy,
-    }], { session })
-    return doc.toJSON()
   })
 }
 
@@ -109,44 +122,69 @@ export async function updateOrder(businessId, id, payload) {
   return doc.toJSON()
 }
 
-export async function completeOrder(businessId, id, createdBy) {
+export async function completeOrder(businessId, id, createdBy, { idempotencyKey = null, req = null } = {}) {
+  const bId = toObjectId(businessId, 'business')
+  const orderId = toObjectId(id, 'order id')
   return withTransaction(async (session) => {
-    const doc = await SalesOrder.findOne(scoped(businessId, { _id: toObjectId(id, 'order id') })).session(session)
-    if (!doc) throw ApiError.notFound('Sales order not found.')
-    if (doc.status === 'Completed') return doc.toJSON()
-    assert(doc.status !== 'Cancelled', 'A cancelled order cannot be completed.')
+    return withIdempotency({
+      session,
+      businessId: bId,
+      userId: req?.auth?.userId || null,
+      scope: 'sales_order_complete',
+      key: idempotencyKey,
+      payload: { orderId },
+      responseStatus: 200,
+      handler: async (tx) => {
+        await tx.query(
+          `SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+          [bId, orderId],
+        )
+        const doc = await SalesOrder.findOne(scoped(bId, { _id: orderId })).session(tx)
+        if (!doc) throw ApiError.notFound('Sales order not found.')
+        if (doc.status === 'Completed') return doc.toJSON()
+        assert(doc.status !== 'Cancelled', 'A cancelled order cannot be completed.')
 
-    for (const item of doc.items) {
-      const product = await Product.findOne({ business: doc.business, _id: item.productId }).session(session)
-      assert(product && product.currentStock >= item.quantity, `Not enough stock for ${item.productName}.`)
-    }
-    for (const item of doc.items) {
-      await applyStockChange(
-        {
-          businessId,
-          productId: item.productId,
-          type: 'stock_out',
-          quantity: item.quantity,
-          reason: 'Completed Sale',
-          referenceId: String(doc._id),
-          createdBy,
-        },
-        session,
-      )
-    }
-    doc.status = 'Completed'
-    await doc.save({ session })
-    return doc.toJSON()
+        // Sort items by productId ascending to prevent deadlocks across concurrent orders
+        const sortedItems = [...doc.items].sort((a, b) => String(a.productId).localeCompare(String(b.productId)))
+        for (const item of sortedItems) {
+          await applyStockChange(
+            {
+              businessId: bId,
+              productId: item.productId,
+              variantId: item.variantId || null,
+              type: 'stock_out',
+              quantity: item.quantity,
+              reason: 'Completed Sale',
+              referenceId: String(doc._id),
+              createdBy,
+            },
+            tx,
+          )
+        }
+        doc.status = 'Completed'
+        await doc.save({ session: tx })
+        return doc.toJSON()
+      },
+    })
   })
 }
 
 export async function cancelOrder(businessId, id) {
-  const doc = await SalesOrder.findOne(scoped(businessId, { _id: toObjectId(id, 'order id') }))
-  if (!doc) throw ApiError.notFound('Sales order not found.')
-  assert(doc.status !== 'Completed', 'A completed order cannot be cancelled.')
-  doc.status = 'Cancelled'
-  await doc.save()
-  return doc.toJSON()
+  const bId = toObjectId(businessId, 'business')
+  const orderId = toObjectId(id, 'order id')
+  return withTransaction(async (session) => {
+    await session.query(
+      `SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+      [bId, orderId],
+    )
+    const doc = await SalesOrder.findOne(scoped(bId, { _id: orderId })).session(session)
+    if (!doc) throw ApiError.notFound('Sales order not found.')
+    assert(doc.status !== 'Completed', 'A completed order cannot be cancelled.')
+    doc.status = 'Cancelled'
+    doc.cancelledAt = new Date().toISOString()
+    await doc.save({ session })
+    return doc.toJSON()
+  })
 }
 
 export const salesOrderService = { listOrders, getOrder, createOrder, updateOrder, completeOrder, cancelOrder }

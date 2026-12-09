@@ -262,6 +262,16 @@ export function PlatformDialog({
   children: ReactNode
 }) {
   const dialogRef = useRef<HTMLElement>(null)
+  const onCloseRef = useRef(onClose)
+  const disabledRef = useRef(disabled)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    disabledRef.current = disabled
+  }, [disabled])
 
   useEffect(() => {
     const previousFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -279,9 +289,9 @@ export function PlatformDialog({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !disabled) {
+      if (event.key === 'Escape' && !disabledRef.current) {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab' || !dialogRef.current) return
@@ -307,7 +317,7 @@ export function PlatformDialog({
         previousFocused.focus()
       }
     }
-  }, [disabled, onClose])
+  }, [])
 
   return (
     <div

@@ -17,6 +17,7 @@ import {
 } from '../services/platformService.js'
 import {
   listSubscriptionPlans,
+  listPublicSubscriptionPlans,
   createSubscriptionPlan,
   updateSubscriptionPlan,
   deleteSubscriptionPlan,
@@ -25,6 +26,10 @@ import {
   assignBusinessSubscription,
   getPlatformSettings,
   updatePlatformSettings,
+  createPublicDemoLead,
+  listDemoLeads,
+  updateDemoLead,
+  deleteDemoLead,
 } from '../services/platformManagementService.js'
 import { created, ok } from '../utils/respond.js'
 
@@ -74,6 +79,11 @@ export const businessAdminsController = asyncHandler(async (req, res) => {
 // Subscriptions, Plans, Feature Control & Settings
 // ---------------------------------------------------------------------------
 
+export const publicPlansListController = asyncHandler(async (_req, res) => {
+  const result = await listPublicSubscriptionPlans()
+  ok(res, result)
+})
+
 export const plansListController = asyncHandler(async (_req, res) => {
   const result = await listSubscriptionPlans()
   ok(res, result)
@@ -117,4 +127,24 @@ export const platformSettingsGetController = asyncHandler(async (req, res) => {
 export const platformSettingsUpdateController = asyncHandler(async (req, res) => {
   const result = await updatePlatformSettings(req.user, req.body, req)
   ok(res, result, 'Platform settings updated.')
+})
+
+export const publicLeadCreateController = asyncHandler(async (req, res) => {
+  const result = await createPublicDemoLead(req.body)
+  created(res, result, 'Demo request received.')
+})
+
+export const leadsListController = asyncHandler(async (req, res) => {
+  const result = await listDemoLeads(req.query)
+  ok(res, result)
+})
+
+export const leadUpdateController = asyncHandler(async (req, res) => {
+  const result = await updateDemoLead(req.params.leadId, req.body)
+  ok(res, result, 'Lead updated.')
+})
+
+export const leadDeleteController = asyncHandler(async (req, res) => {
+  const result = await deleteDemoLead(req.params.leadId)
+  ok(res, result, 'Lead deleted.')
 })

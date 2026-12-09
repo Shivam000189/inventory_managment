@@ -3,21 +3,36 @@ import {
   Box,
   Building2,
   CreditCard,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   MoreVertical,
-  Search,
   Settings,
   Sliders,
   Users,
   X,
 } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { platformApi } from './platformApi'
+import { invalidatePlatformCache, platformApi, type PlatformOverview } from './platformApi'
 import './platform.css'
+
+interface PlatformOverviewContextValue {
+  overview: PlatformOverview | null
+  refreshOverview: () => Promise<PlatformOverview | null>
+}
+
+const PlatformOverviewContext = createContext<PlatformOverviewContextValue>({
+  overview: null,
+  refreshOverview: async () => null,
+})
+
+export function usePlatformOverview() {
+  return useContext(PlatformOverviewContext)
+}
 
 const navGroups = [
   {
@@ -29,11 +44,15 @@ const navGroups = [
     items: [
       { label: 'Businesses', to: '/super-admin/businesses', icon: Building2 },
       { label: 'Business Admins', to: '/super-admin/business-admins', icon: Users },
+      { label: 'Leads', to: '/super-admin/leads', icon: Mail },
     ],
   },
   {
     label: 'Billing & Plans',
-    items: [{ label: 'Subscriptions & Plans', to: '/super-admin/subscriptions', icon: CreditCard }],
+    items: [
+      { label: 'Business Subscriptions', to: '/super-admin/subscriptions', icon: CreditCard },
+      { label: 'Plans & Features', to: '/super-admin/plans', icon: Layers },
+    ],
   },
   {
     label: 'System',
@@ -74,12 +93,11 @@ export function PlatformLayout() {
   const { account, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams] = useSearchParams()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [navSearch, setNavSearch] = useState(() => searchParams.get('q') || '')
   const [notifOpen, setNotifOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [notifications, setNotifications] = useState<PlatformNotif[]>([])
+  const [overview, setOverview] = useState<PlatformOverview | null>(null)
   const [compactSidebar, setCompactSidebar] = useState(() => localStorage.getItem('sr_platform_compact') === 'true')
   const [textSize, setTextSize] = useState<'sm' | 'md' | 'lg'>(() => {
     const saved = localStorage.getItem('sr_platform_text_size')
@@ -88,10 +106,6 @@ export function PlatformLayout() {
 
   const notifRef = useRef<HTMLDivElement>(null)
   const profileMenuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    setNavSearch(searchParams.get('q') || '')
-  }, [location.pathname, searchParams])
 
   useEffect(() => {
     const syncPrefs = () => {
@@ -136,64 +150,81 @@ export function PlatformLayout() {
     }
   }, [notifOpen, profileMenuOpen])
 
+  const loadHeaderData = useCallback(async (force = false) => {
+    const [ov, subs] = await Promise.all([
+      platformApi.overview({ force }).catch(() => null),
+      platformApi.subscriptions({ page: 1, limit: 10 }, { force }).catch(() => null),
+    ])
+    if (ov) setOverview(ov)
+    const list: PlatformNotif[] = []
+    const suspendedCount = ov?.businesses?.suspended ?? 0
+    const createdThisMonthCount = ov?.businesses?.createdThisMonth ?? 0
+    if (suspendedCount > 0) {
+      list.push({
+        id: 'suspended-biz',
+        title: `${suspendedCount} suspended workspace${suspendedCount > 1 ? 's' : ''}`,
+        detail: 'Review suspended tenant status and billing standing.',
+        time: 'Attention',
+        to: '/super-admin/businesses?status=suspended',
+      })
+    }
+    if (createdThisMonthCount > 0) {
+      list.push({
+        id: 'new-biz',
+        title: `${createdThisMonthCount} new business${createdThisMonthCount > 1 ? 'es' : ''} onboarded`,
+        detail: 'Provisioned across StockRoom workspaces this month.',
+        time: 'This month',
+        to: '/super-admin/businesses',
+      })
+    }
+    const expiringSoon = (subs?.items || []).filter((item) => {
+      const endsAt = item.subscription?.endsAt
+      if (!endsAt) return false
+      const diffDays = (new Date(endsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      return diffDays <= 30
+    })
+    if (expiringSoon.length > 0) {
+      list.push({
+        id: 'expiring-subs',
+        title: `${expiringSoon.length} subscription${expiringSoon.length > 1 ? 's' : ''} expiring within 30d`,
+        detail: expiringSoon.map((s) => s.businessName).slice(0, 2).join(', '),
+        time: 'Renewal',
+        to: '/super-admin/subscriptions',
+      })
+    }
+    if (list.length === 0) {
+      list.push({
+        id: 'all-healthy',
+        title: 'All platform services operational',
+        detail: `${ov?.businesses?.active ?? 0} active workspaces running normally.`,
+        time: 'Just now',
+        to: '/super-admin/dashboard',
+      })
+    }
+    setNotifications(list)
+    return ov
+  }, [])
+
+  const refreshOverview = useCallback(async () => {
+    invalidatePlatformCache('/platform/overview')
+    return loadHeaderData(true)
+  }, [loadHeaderData])
+
   useEffect(() => {
     let active = true
-    Promise.all([
-      platformApi.overview().catch(() => null),
-      platformApi.subscriptions({ page: 1, limit: 10 }).catch(() => null),
-    ]).then(([ov, subs]) => {
-      if (!active) return
-      const list: PlatformNotif[] = []
-      const suspendedCount = ov?.businesses?.suspended ?? 0
-      const createdThisMonthCount = ov?.businesses?.createdThisMonth ?? 0
-      if (suspendedCount > 0) {
-        list.push({
-          id: 'suspended-biz',
-          title: `${suspendedCount} suspended workspace${suspendedCount > 1 ? 's' : ''}`,
-          detail: 'Review suspended tenant status and billing standing.',
-          time: 'Attention',
-          to: '/super-admin/businesses?status=suspended',
-        })
-      }
-      if (createdThisMonthCount > 0) {
-        list.push({
-          id: 'new-biz',
-          title: `${createdThisMonthCount} new business${createdThisMonthCount > 1 ? 'es' : ''} onboarded`,
-          detail: 'Provisioned across StockRoom workspaces this month.',
-          time: 'This month',
-          to: '/super-admin/businesses',
-        })
-      }
-      const expiringSoon = (subs?.items || []).filter((item) => {
-        const endsAt = item.subscription?.endsAt
-        if (!endsAt) return false
-        const diffDays = (new Date(endsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-        return diffDays <= 30
-      })
-      if (expiringSoon.length > 0) {
-        list.push({
-          id: 'expiring-subs',
-          title: `${expiringSoon.length} subscription${expiringSoon.length > 1 ? 's' : ''} expiring within 30d`,
-          detail: expiringSoon.map((s) => s.businessName).slice(0, 2).join(', '),
-          time: 'Renewal',
-          to: '/super-admin/subscriptions',
-        })
-      }
-      if (list.length === 0) {
-        list.push({
-          id: 'all-healthy',
-          title: 'All platform services operational',
-          detail: `${ov?.businesses?.active ?? 0} active workspaces running normally.`,
-          time: 'Just now',
-          to: '/super-admin/dashboard',
-        })
-      }
-      setNotifications(list)
+    void loadHeaderData(false).then((ov) => {
+      if (active && ov) setOverview(ov)
     })
+    const onDataChanged = () => {
+      invalidatePlatformCache()
+      void loadHeaderData(true)
+    }
+    window.addEventListener('stockroom:data-changed', onDataChanged)
     return () => {
       active = false
+      window.removeEventListener('stockroom:data-changed', onDataChanged)
     }
-  }, [location.pathname])
+  }, [loadHeaderData])
 
   const signOut = async () => {
     await logout()
@@ -201,13 +232,6 @@ export function PlatformLayout() {
   }
 
   const closeMenu = () => setMobileMenuOpen(false)
-
-  const submitNavSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const trimmed = navSearch.trim()
-    navigate(trimmed ? `/super-admin/businesses?q=${encodeURIComponent(trimmed)}` : '/super-admin/businesses')
-    closeMenu()
-  }
 
   return (
     <div
@@ -241,17 +265,6 @@ export function PlatformLayout() {
             <X size={19} />
           </button>
         </div>
-
-        <form className="platform-mobile-drawer-search" onSubmit={submitNavSearch} role="search">
-          <Search size={15} className="platform-header-search-icon" aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="Quick search businesses"
-            placeholder="Search businesses, admins…"
-            value={navSearch}
-            onChange={(event) => setNavSearch(event.target.value)}
-          />
-        </form>
 
         <nav className="platform-sidebar-nav" aria-label="Super Admin navigation">
           {navGroups.map((group) => (
@@ -347,17 +360,6 @@ export function PlatformLayout() {
             </div>
           </div>
 
-          <form className="platform-header-search" onSubmit={submitNavSearch} role="search">
-            <Search size={15} className="platform-header-search-icon" aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Quick search businesses"
-              placeholder="Search businesses, emails, admins…"
-              value={navSearch}
-              onChange={(event) => setNavSearch(event.target.value)}
-            />
-          </form>
-
           <div className="platform-header-actions">
             <div className="platform-notif-wrap" ref={notifRef}>
               <button
@@ -414,14 +416,12 @@ export function PlatformLayout() {
             >
               <span className="platform-header-avatar" aria-hidden="true">{initials(account?.name)}</span>
             </Link>
-            <button className="platform-header-logout" type="button" onClick={() => void signOut()}>
-              <LogOut size={15} aria-hidden="true" />
-              <span>Sign out</span>
-            </button>
           </div>
         </header>
         <main className="platform-main">
-          <Outlet />
+          <PlatformOverviewContext.Provider value={{ overview, refreshOverview }}>
+            <Outlet />
+          </PlatformOverviewContext.Provider>
         </main>
         <nav className="platform-mobile-bottom-bar" aria-label="Mobile quick navigation">
           {mobileTabs.map(({ label, to, icon: Icon }) => (

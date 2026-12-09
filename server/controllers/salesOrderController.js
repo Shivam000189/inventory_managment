@@ -12,7 +12,8 @@ export const getController = asyncHandler(async (req, res) => {
   ok(res, await salesOrderService.getOrder(req.businessId, req.params.id))
 })
 export const createController = asyncHandler(async (req, res) => {
-  const order = await salesOrderService.createOrder(req.businessId, req.body, actor(req))
+  const idempotencyKey = req.headers['idempotency-key'] || req.body?.idempotencyKey || null
+  const order = await salesOrderService.createOrder(req.businessId, req.body, actor(req), { idempotencyKey, req })
   await notificationEvents.salesCreated(req.businessId, order)
   created(res, order, 'Sales order saved successfully.')
 })
@@ -20,7 +21,8 @@ export const updateController = asyncHandler(async (req, res) => {
   ok(res, await salesOrderService.updateOrder(req.businessId, req.params.id, req.body), 'Sales order updated.')
 })
 export const completeController = asyncHandler(async (req, res) => {
-  const order = await salesOrderService.completeOrder(req.businessId, req.params.id, actor(req))
+  const idempotencyKey = req.headers['idempotency-key'] || req.body?.idempotencyKey || null
+  const order = await salesOrderService.completeOrder(req.businessId, req.params.id, actor(req), { idempotencyKey, req })
   await notificationEvents.salesStatus(req.businessId, order)
   ok(res, order, 'Order completed. Inventory was reduced.')
 })

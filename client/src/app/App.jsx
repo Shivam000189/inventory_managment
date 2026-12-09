@@ -28,8 +28,10 @@ const PlatformDashboardPage = lazy(() => import("../platform/PlatformDashboardPa
 const PlatformBusinessesPage = lazy(() => import("../platform/PlatformBusinessesPage").then((module) => ({ default: module.PlatformBusinessesPage })));
 const PlatformBusinessAdminsPage = lazy(() => import("../platform/PlatformBusinessAdminsPage").then((module) => ({ default: module.PlatformBusinessAdminsPage })));
 const PlatformSubscriptionsPage = lazy(() => import("../platform/PlatformSubscriptionsPage").then((module) => ({ default: module.PlatformSubscriptionsPage })));
+const PlatformPlansPage = lazy(() => import("../platform/PlatformPlansPage").then((module) => ({ default: module.PlatformPlansPage })));
 const PlatformFeatureControlPage = lazy(() => import("../platform/PlatformFeatureControlPage").then((module) => ({ default: module.PlatformFeatureControlPage })));
 const PlatformSettingsPage = lazy(() => import("../platform/PlatformSettingsPage").then((module) => ({ default: module.PlatformSettingsPage })));
+const PlatformLeadsPage = lazy(() => import("../platform/PlatformLeadsPage").then((module) => ({ default: module.PlatformLeadsPage })));
 const DashboardView = lazy(() => import("../dashboard/DashboardView.tsx"));
 
 function BusinessProvisioningRequired() {
@@ -268,8 +270,9 @@ function MainApp() {
           <Route path="businesses" element={<PlatformBusinessesPage />} />
           <Route path="business-admins" element={<PlatformBusinessAdminsPage />} />
           <Route path="subscriptions" element={<PlatformSubscriptionsPage />} />
-          <Route path="plans" element={<PlatformSubscriptionsPage initialTab="plans" />} />
+          <Route path="plans" element={<PlatformPlansPage />} />
           <Route path="feature-control" element={<PlatformFeatureControlPage />} />
+          <Route path="leads" element={<PlatformLeadsPage />} />
           <Route path="settings" element={<PlatformSettingsPage />} />
           <Route path="*" element={<Navigate to="/super-admin/dashboard" replace />} />
         </Route>

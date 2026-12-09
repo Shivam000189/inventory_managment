@@ -49,9 +49,18 @@ export function getPgPool() {
       throw new Error('Direct PostgreSQL connection string not found. Please set DATABASE_URL or SUPABASE_DB_URL in server/.env')
     }
 
+    const sslConfig = process.env.PG_SSL === 'false'
+      ? false
+      : {
+          rejectUnauthorized: process.env.PG_SSL_CA
+            ? process.env.PG_SSL_REJECT_UNAUTHORIZED !== 'false'
+            : process.env.PG_SSL_REJECT_UNAUTHORIZED === 'true',
+          ...(process.env.PG_SSL_CA ? { ca: process.env.PG_SSL_CA } : {}),
+        }
+
     pgPoolInstance = new Pool({
       connectionString,
-      ssl: { rejectUnauthorized: false }, // Supabase requires SSL
+      ssl: sslConfig,
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 15000,

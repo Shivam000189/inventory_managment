@@ -20,6 +20,8 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
-        value: 7d
+        value: 45m
+      - key: TRUST_PROXY
+        value: "1"
       - key: CLIENT_URL
         sync: false

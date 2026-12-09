@@ -26,6 +26,9 @@ import {
   subscriptionAssignController,
   platformSettingsGetController,
   platformSettingsUpdateController,
+  leadsListController,
+  leadUpdateController,
+  leadDeleteController,
 } from '../controllers/platformController.js'
 
 export const platformRoutes = Router()
@@ -78,3 +81,8 @@ platformRoutes.put('/subscriptions/:businessId', subscriptionAssignController)
 // Super Admin Profile & Platform Settings
 platformRoutes.get('/settings', platformSettingsGetController)
 platformRoutes.patch('/settings', platformSettingsUpdateController)
+
+// Demo / Landing Page Leads
+platformRoutes.get('/leads', leadsListController)
+platformRoutes.patch('/leads/:leadId', leadUpdateController)
+platformRoutes.delete('/leads/:leadId', leadDeleteController)

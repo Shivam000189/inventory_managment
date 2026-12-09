@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, type ReactNode } from "react";
 import { authApi } from "../api/authApi";
-import { getCsrfToken } from "../api/client";
+import { hasAuthSession } from "../api/client";
 import { AuthContext } from "./AuthContext";
 import type { UserSession } from "../types";
 
@@ -10,7 +10,7 @@ export interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<UserSession | null>(null);
-  const [loading, setLoading] = useState<boolean>(Boolean(getCsrfToken()));
+  const [loading, setLoading] = useState<boolean>(hasAuthSession());
 
   const loadSession = useCallback(async (isMounted: () => boolean = () => true) => {
     try {
@@ -34,8 +34,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     let active = true;
 
-    // The session cookie is HTTP-only; the readable CSRF cookie signals a session.
-    if (!getCsrfToken()) {
+    // Check for an active session (stored JWT in Supabase mode, or CSRF cookie in Express mode).
+    if (!hasAuthSession()) {
       setLoading(false);
       return;
     }

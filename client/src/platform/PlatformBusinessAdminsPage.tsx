@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, Check, CheckCircle2, Copy, RefreshCw, Search, UserX, Users } from 'lucide-react'
+import { Building2, CheckCircle2, RefreshCw, Search, UserX, Users } from 'lucide-react'
 import {
   platformApi,
   type BusinessAdminStatus,
@@ -38,20 +38,8 @@ export function PlatformBusinessAdminsPage() {
   const [status, setStatus] = useState('')
   const [industry, setIndustry] = useState('')
   const [page, setPage] = useState(1)
-  const [pendingStatus, setPendingStatus] = useState<Record<string, BusinessAdminStatus>>({})
   const [savingId, setSavingId] = useState('')
-  const [copiedId, setCopiedId] = useState('')
   const [confirmDeactivate, setConfirmDeactivate] = useState<PlatformBusinessAdmin | null>(null)
-
-  const copyEmail = async (admin: PlatformBusinessAdmin) => {
-    try {
-      await navigator.clipboard.writeText(admin.email)
-      setCopiedId(admin.id)
-      window.setTimeout(() => setCopiedId((cur) => (cur === admin.id ? '' : cur)), 1500)
-    } catch {
-      // ignore clipboard error
-    }
-  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -103,27 +91,12 @@ export function PlatformBusinessAdminsPage() {
     setActionError('')
     try {
       await platformApi.setBusinessAdminStatus(admin.id, nextStatus)
-      setPendingStatus((current) => {
-        const updated = { ...current }
-        delete updated[admin.id]
-        return updated
-      })
     } catch (caught) {
       setActionError(caught instanceof Error ? caught.message : 'Unable to update Business Admin status.')
     } finally {
       setSavingId('')
       setConfirmDeactivate(null)
     }
-  }
-
-  const updateStatus = (admin: PlatformBusinessAdmin) => {
-    const nextStatus = pendingStatus[admin.id] || admin.status
-    if (nextStatus === admin.status) return
-    if (nextStatus === 'inactive') {
-      setConfirmDeactivate(admin)
-      return
-    }
-    void commitStatusUpdate(admin, nextStatus)
   }
 
   const hasActiveFilters = Boolean(search || status || industry)
@@ -262,12 +235,13 @@ export function PlatformBusinessAdminsPage() {
                 <th scope="col">Industry</th>
                 <th scope="col">Status</th>
                 <th scope="col">Created</th>
-                <th scope="col">Manage status</th>
+                <th scope="col" className="platform-col-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
               {admins?.items.map((admin) => {
-                const isDirty = (pendingStatus[admin.id] || admin.status) !== admin.status
+                const isSaving = savingId === admin.id
+                const isActive = admin.status === 'active'
                 return (
                   <tr key={admin.id}>
                     <td className="platform-cell-block" data-label="Business Admin">
@@ -275,58 +249,46 @@ export function PlatformBusinessAdminsPage() {
                         <span className="platform-row-avatar" aria-hidden="true">{initials(admin.name)}</span>
                         <span className="platform-cell-primary" style={{ minWidth: 0 }}>
                           {admin.name}
-                          <span className="platform-cell-muted" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                            <span style={{ overflowWrap: 'anywhere' }}>{admin.email}</span>
-                            <button
-                              type="button"
-                              className="platform-copy-btn"
-                              aria-label={copiedId === admin.id ? `Copied ${admin.email}` : `Copy ${admin.email}`}
-                              title={copiedId === admin.id ? 'Copied!' : 'Copy email'}
-                              style={copiedId === admin.id ? { borderColor: '#10b981', background: '#ecfdf5', color: '#059669' } : undefined}
-                              onClick={() => void copyEmail(admin)}
-                            >
-                              {copiedId === admin.id ? (
-                                <Check size={13} color="#059669" aria-hidden="true" />
-                              ) : (
-                                <Copy size={13} aria-hidden="true" />
-                              )}
-                            </button>
-                          </span>
+                          <span className="platform-cell-muted platform-email-text" title={admin.email}>{admin.email}</span>
                         </span>
                       </div>
                     </td>
-                    <td data-label="Business">{admin.business?.name || <span className="platform-cell-muted">No business assigned</span>}</td>
-                    <td data-label="Industry">{admin.business ? displayIndustry(admin.business.industry) : '—'}</td>
-                    <td data-label="Status"><StatusBadge status={admin.status} /></td>
-                    <td data-label="Created">{formatDate(admin.createdAt)}</td>
-                    <td className="platform-cell-block" data-label="Manage status">
+                    <td data-label="Business">
+                      {admin.business?.name ? (
+                        <span className="platform-cell-truncate" title={admin.business.name}>
+                          {admin.business.name}
+                        </span>
+                      ) : (
+                        <span className="platform-cell-muted">No business assigned</span>
+                      )}
+                    </td>
+                    <td className="platform-cell-nowrap" data-label="Industry">
+                      {admin.business ? displayIndustry(admin.business.industry) : '—'}
+                    </td>
+                    <td className="platform-cell-nowrap" data-label="Status"><StatusBadge status={admin.status} /></td>
+                    <td className="platform-cell-nowrap" data-label="Created">{formatDate(admin.createdAt)}</td>
+                    <td className="platform-cell-block platform-col-actions" data-label="Actions">
                       <div className="platform-inline-actions">
-                        <PlatformSelect
-                          variant="pill"
-                          align="right"
-                          ariaLabel={`Set ${admin.name} status`}
-                          value={pendingStatus[admin.id] || admin.status}
-                          onChange={(value) => setPendingStatus((current) => ({
-                            ...current,
-                            [admin.id]: value as BusinessAdminStatus,
-                          }))}
-                          options={[
-                            { value: 'active', label: 'Active' },
-                            { value: 'inactive', label: 'Inactive' },
-                          ]}
-                        />
                         <button
-                          className={`platform-button${isDirty ? ' platform-button-dark' : ''}`}
+                          className={`platform-button ${isActive ? 'platform-button-danger-ghost' : 'platform-button-success-ghost'}`}
                           type="button"
-                          disabled={savingId === admin.id || !isDirty}
-                          onClick={() => void updateStatus(admin)}
+                          disabled={isSaving}
+                          aria-label={`${isActive ? 'Deactivate' : 'Activate'} ${admin.name}`}
+                          onClick={() => {
+                            if (isActive) {
+                              setConfirmDeactivate(admin)
+                            } else {
+                              void commitStatusUpdate(admin, 'active')
+                            }
+                          }}
                         >
-                          {savingId === admin.id ? 'Saving…' : 'Apply'}
+                          {isSaving ? (isActive ? 'Deactivating…' : 'Activating…') : (isActive ? 'Deactivate' : 'Activate')}
                         </button>
                         {admin.business && (
                           <Link
                             to={`/super-admin/businesses?q=${encodeURIComponent(admin.business.name)}`}
                             className="platform-button"
+                            aria-label={`Manage ${admin.business.name}`}
                             style={{ textDecoration: 'none' }}
                           >
                             Manage

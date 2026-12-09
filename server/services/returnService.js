@@ -142,18 +142,53 @@ export async function listEligibleOrders(businessId, query = {}) {
 }
 
 async function createPurchaseReturn(businessId, payload, processedBy, session) {
-  const order = await PurchaseOrder.findOne(scoped(businessId, { _id: toObjectId(payload.orderId, 'order id') })).session(session)
+  const bId = toObjectId(businessId, 'business')
+  const poId = toObjectId(payload.orderId, 'order id')
+  await session.query(
+    `SELECT id FROM purchase_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+    [bId, poId],
+  )
+  const order = await PurchaseOrder.findOne(scoped(bId, { _id: poId })).session(session)
   assert(order && ['Partially Received', 'Received'].includes(order.status), 'Only received purchase stock can be returned.')
-  const orderedItem = order.items.find((item) => String(item.productId) === String(payload.productId))
+  const orderedItem = order.items.find((item) => String(item.productId) === String(payload.productId) && (!payload.variantId || String(item.variantId || '') === String(payload.variantId)))
   assert(orderedItem, 'Select a product that belongs to the order.')
   const quantity = toNumber(payload.quantity, 'Quantity', { min: 1, integer: true })
-  const previous = await Return.find(scoped(businessId, { type: 'purchase', orderId: order._id, productId: orderedItem.productId, status: 'Completed' })).session(session)
-  const receivings = await Receiving.find(scoped(businessId, { purchaseOrderId: order._id })).session(session)
-  const grnReceived = receivings.reduce((sum, receipt) => sum + receipt.items.filter((item) => String(item.productId) === String(orderedItem.productId)).reduce((lineSum, item) => lineSum + item.acceptedQuantity, 0), 0)
+  const previous = await Return.find(scoped(bId, { type: 'purchase', orderId: order._id, productId: orderedItem.productId, variantId: orderedItem.variantId || null, status: 'Completed' })).session(session)
+  const receivings = await Receiving.find(scoped(bId, { purchaseOrderId: order._id })).session(session)
+  const grnReceived = receivings.reduce((sum, receipt) => sum + receipt.items.filter((item) => String(item.productId) === String(orderedItem.productId) && String(item.variantId || '') === String(orderedItem.variantId || '')).reduce((lineSum, item) => lineSum + item.acceptedQuantity, 0), 0)
   const received = receivings.length > 0 ? grnReceived : (order.status === 'Received' ? Number(orderedItem.quantity || 0) : 0)
   assert(quantity <= received - previous.reduce((sum, item) => sum + item.quantity, 0), 'Return quantity exceeds received stock.')
-  const [record] = await Return.create([{ business: order.business, type: 'purchase', orderId: order._id, orderModel: 'PurchaseOrder', orderNumber: order.orderNumber, productId: orderedItem.productId, productName: orderedItem.productName, quantity, reason: REASONS.includes(payload.reason) ? payload.reason : 'Other', condition: 'Sellable', status: 'Completed', refundAmount: toNumber(payload.refundAmount || 0, 'Refund amount', { min: 0 }), refundStatus: 'Not Required', processedBy, completedAt: new Date() }], { session })
-  await applyStockChange({ businessId, productId: orderedItem.productId, type: 'purchase_return', quantity, reason: 'Purchase Return', referenceId: String(record._id), createdBy: processedBy }, session)
+  const [record] = await Return.create([{
+    business: order.business,
+    type: 'purchase',
+    orderId: order._id,
+    orderModel: 'PurchaseOrder',
+    orderNumber: order.orderNumber,
+    productId: orderedItem.productId,
+    productName: orderedItem.productName,
+    variantId: orderedItem.variantId || null,
+    variantSku: orderedItem.variantSku || '',
+    variantSize: orderedItem.variantSize || '',
+    variantColor: orderedItem.variantColor || '',
+    quantity,
+    reason: REASONS.includes(payload.reason) ? payload.reason : 'Other',
+    condition: 'Sellable',
+    status: 'Completed',
+    refundAmount: toNumber(payload.refundAmount || 0, 'Refund amount', { min: 0 }),
+    refundStatus: 'Not Required',
+    processedBy,
+    completedAt: new Date(),
+  }], { session })
+  await applyStockChange({
+    businessId: bId,
+    productId: orderedItem.productId,
+    variantId: orderedItem.variantId || null,
+    type: 'purchase_return',
+    quantity,
+    reason: 'Purchase Return',
+    referenceId: String(record._id),
+    createdBy: processedBy,
+  }, session)
   return record.toJSON()
 }
 
@@ -165,7 +200,13 @@ export async function createReturn(businessId, payload, processedBy) {
   }
   return withTransaction(async (session) => {
     if (type === 'purchase') return createPurchaseReturn(businessId, payload, processedBy, session)
-    const order = await SalesOrder.findOne(scoped(businessId, { _id: toObjectId(payload.orderId, 'order id') })).session(session)
+    const bId = toObjectId(businessId, 'business')
+    const soId = toObjectId(payload.orderId, 'order id')
+    await session.query(
+      `SELECT id FROM sales_orders WHERE business_id = $1 AND id = $2 FOR UPDATE`,
+      [bId, soId],
+    )
+    const order = await SalesOrder.findOne(scoped(bId, { _id: soId })).session(session)
     assert(order && order.status === 'Completed', 'Only completed sales can be returned.')
     const item = order.items.find((line) => String(line.productId) === String(payload.productId) && (!payload.variantId || String(line.variantId || '') === String(payload.variantId)))
     assert(item, 'Select a product that belongs to the order.')
@@ -199,7 +240,7 @@ export async function createReturn(businessId, payload, processedBy) {
         status: 'Completed', processedBy, completedAt: new Date(), idempotencyKey: String(payload.idempotencyKey || ''),
       }], { session })
     } catch (error) {
-      if (error?.code === 11000 && payload.idempotencyKey) return Return.findOne(scoped(businessId, { idempotencyKey: String(payload.idempotencyKey) })).session(session)
+      if ((error?.code === 11000 || error?.code === '23505') && payload.idempotencyKey) return Return.findOne(scoped(businessId, { idempotencyKey: String(payload.idempotencyKey) })).session(session)
       throw error
     }
 

@@ -10,7 +10,8 @@ import * as authService from '../services/authService.js'
 /** Adds the httpOnly session cookie + CSRF token to a service session result. */
 function withCookies(res, session) {
   const { csrfToken } = attachSession(res, { token: session.token })
-  return { ...session, csrfToken }
+  const { token: _omitted, ...safeSession } = session
+  return { ...safeSession, csrfToken }
 }
 
 export const loginController = asyncHandler(async (req, res) => {
@@ -20,12 +21,13 @@ export const loginController = asyncHandler(async (req, res) => {
 
 export const meController = asyncHandler(async (req, res) => {
   const session = await authService.currentSession(req.user)
+  const { token, ...safeSession } = session
   // Make sure a cookie session always has a matching CSRF token to submit.
   const csrfToken = req.cookies?.[env.cookie.csrfName] || newCsrfToken()
   if (!req.cookies?.[env.cookie.csrfName]) {
-    attachSession(res, { token: session.token, csrfToken })
+    attachSession(res, { token, csrfToken })
   }
-  ok(res, { ...session, csrfToken })
+  ok(res, { ...safeSession, csrfToken })
 })
 
 export const onboardingController = asyncHandler(async (req, res) => {

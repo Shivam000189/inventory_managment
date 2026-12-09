@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
+import { apiClient } from '../../../api/client';
 
 interface CtaBannerProps {
-  onOpenGetStarted: (plan?: string, email?: string) => void;
+  onOpenGetStarted?: (plan?: string, email?: string) => void;
 }
 
-export function CtaBanner({ onOpenGetStarted }: CtaBannerProps) {
+export function CtaBanner(_props: CtaBannerProps) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -18,8 +20,16 @@ export function CtaBanner({ onOpenGetStarted }: CtaBannerProps) {
       return;
     }
     setError('');
-    setSubmitted(true);
-    onOpenGetStarted('Pro Plan', trimmed);
+    setSubmitting(true);
+    try {
+      await apiClient.post('/public/leads', { email: trimmed, source: 'cta_banner' });
+      setSubmitted(true);
+      setEmail('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit demo request. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -68,23 +78,29 @@ export function CtaBanner({ onOpenGetStarted }: CtaBannerProps) {
                 </div>
                 <button
                   type="submit"
-                  className="paylance-btn-dark inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 sm:py-2.5 text-[13px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer shadow-[0_14px_34px_rgba(0,68,221,0.18)] sm:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057ff]"
+                  disabled={submitting}
+                  className="paylance-btn-dark inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 sm:py-2.5 text-[13px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-70 shadow-[0_14px_34px_rgba(0,68,221,0.18)] sm:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057ff]"
                 >
                   {submitted ? (
                     <>
                       <span className="w-[22px] h-[22px] rounded-full bg-[#0057ff] flex items-center justify-center">
                         <Check className="w-3 h-3 text-white" />
                       </span>
-                      <span>Sent</span>
+                      <span>Demo Requested</span>
                     </>
                   ) : (
-                    <span>Get Started</span>
+                    <span>{submitting ? 'Sending...' : 'Demo Request'}</span>
                   )}
                 </button>
               </div>
               {error && (
                 <p className="mt-2.5 text-[12.5px] font-medium text-white drop-shadow-xs">
                   {error}
+                </p>
+              )}
+              {submitted && !error && (
+                <p className="mt-2.5 text-[12.5px] font-medium text-white drop-shadow-xs">
+                  Thanks! Your demo request has been received. Our team will reach out shortly.
                 </p>
               )}
             </form>

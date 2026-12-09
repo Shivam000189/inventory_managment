@@ -100,6 +100,8 @@ export async function applyStockChange(
     warehouse,
     unitCost,
     stockBucket = '',
+    allowExpired = false,
+    skipBatchDeduction = false,
   },
   session = null,
 ) {
@@ -158,6 +160,68 @@ export async function applyStockChange(
     if (!allowNegative && newStock < 0) {
       const label = variant ? `${productRow.name} (${variant.sku || variant.size || ''})` : productRow.name
       throw new ApiError(409, `Insufficient stock: only ${previousStock} unit(s) available for ${label}.`)
+    }
+
+    // 2b. Enforce FEFO & block expired batches on stock_out for non-variant products
+    if (type === 'stock_out' && !variantId && !skipBatchDeduction) {
+      const deductQty = Math.abs(quantity)
+      if (batchNumber) {
+        const bRes = await txClient.query(
+          `SELECT id, batch_number, expiry_date, current_stock
+           FROM product_batches
+           WHERE business_id = $1 AND product_id = $2 AND batch_number = $3
+           FOR UPDATE`,
+          [productRow.business, productRow.id, String(batchNumber).trim()],
+        )
+        if (bRes.rows.length > 0) {
+          const b = bRes.rows[0]
+          if (!allowExpired && b.expiry_date && new Date(b.expiry_date) < new Date()) {
+            throw ApiError.conflict(`Batch ${b.batch_number} for ${productRow.name} is expired and cannot be issued.`)
+          }
+          if (Number(b.current_stock || 0) < deductQty) {
+            throw ApiError.conflict(`Insufficient stock in batch ${b.batch_number}: only ${b.current_stock} unit(s) available.`)
+          }
+          await txClient.query(
+            `UPDATE product_batches SET current_stock = current_stock - $1, updated_at = NOW() WHERE business_id = $2 AND id = $3`,
+            [deductQty, productRow.business, b.id],
+          )
+        }
+      } else {
+        const bRes = await txClient.query(
+          `SELECT id, batch_number, expiry_date, current_stock
+           FROM product_batches
+           WHERE business_id = $1 AND product_id = $2 AND current_stock > 0
+           ORDER BY expiry_date ASC
+           FOR UPDATE`,
+          [productRow.business, productRow.id],
+        )
+        if (bRes.rows.length > 0) {
+          const now = new Date()
+          const nonExpired = bRes.rows.filter((b) => !b.expiry_date || new Date(b.expiry_date) >= now)
+          const nonExpiredStock = nonExpired.reduce((sum, b) => sum + Number(b.current_stock || 0), 0)
+          if (!allowExpired && nonExpiredStock < deductQty) {
+            if (nonExpiredStock === 0) {
+              throw ApiError.conflict(`All available batches for ${productRow.name} are expired and cannot be sold.`)
+            }
+            throw ApiError.conflict(`Insufficient non-expired batch stock for ${productRow.name}: ${nonExpiredStock} unit(s) available.`)
+          }
+          const eligible = allowExpired ? bRes.rows : nonExpired
+          let remaining = deductQty
+          for (const b of eligible) {
+            if (remaining <= 0) break
+            const take = Math.min(remaining, Number(b.current_stock || 0))
+            if (take > 0) {
+              await txClient.query(
+                `UPDATE product_batches SET current_stock = current_stock - $1, updated_at = NOW() WHERE business_id = $2 AND id = $3`,
+                [take, productRow.business, b.id],
+              )
+              remaining -= take
+            }
+          }
+        } else if (!allowExpired && productRow.expiryDate && new Date(productRow.expiryDate) < new Date()) {
+          throw ApiError.conflict(`${productRow.name} is expired and cannot be sold.`)
+        }
+      }
     }
 
     // 3. Update stock levels and optional metadata on product

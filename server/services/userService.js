@@ -284,6 +284,12 @@ export async function listRoles(businessId) {
 export async function saveRole(businessId, payload) {
   requireFields(payload, ['name'])
   const roleId = payload.roleId || `ROLE-${Date.now()}`
+  if (String(roleId).trim().toUpperCase() === 'ROLE-ADMIN') {
+    throw ApiError.forbidden('The Business Admin role cannot be modified.')
+  }
+  if (Array.isArray(payload.permissions) && payload.permissions.includes('manage_users')) {
+    throw ApiError.forbidden('The manage_users permission cannot be granted to non-admin roles.')
+  }
   const doc = await Role.findOneAndUpdate(
     scoped(businessId, { roleId }),
     {
@@ -301,6 +307,12 @@ export async function saveRole(businessId, payload) {
 
 export async function setRolePermissions(businessId, roleId, permissions) {
   assert(Array.isArray(permissions), 'permissions must be an array.')
+  if (String(roleId).trim().toUpperCase() === 'ROLE-ADMIN') {
+    throw ApiError.forbidden('The Business Admin role permissions cannot be modified.')
+  }
+  if (permissions.includes('manage_users')) {
+    throw ApiError.forbidden('The manage_users permission cannot be granted to non-admin roles.')
+  }
   const doc = await Role.findOneAndUpdate(scoped(businessId, { roleId }), { $set: { permissions } }, { returnDocument: 'after' })
   if (!doc) throw ApiError.notFound('Role not found.')
   await audit(null, { businessId }, {

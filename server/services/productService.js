@@ -1,5 +1,6 @@
 import { Product, Business, StockTransaction } from '../models/index.js'
 import { createCrudService } from './crudService.js'
+import { ApiError } from '../utils/ApiError.js'
 import { requireFields, toNumber, assert, toObjectId } from '../validators/assert.js'
 import { resolveBusinessCapabilities } from '../shared/industryConfig.js'
 
@@ -71,7 +72,18 @@ async function create(businessId, payload) {
 
 async function update(businessId, id, payload) {
   await validateConfiguredFields(businessId, payload)
-  return base.update(businessId, id, normalize(payload))
+  const data = normalize(payload)
+  if (data.currentStock !== undefined) {
+    const existing = await Product.findOne({
+      business: toObjectId(businessId, 'business'),
+      _id: toObjectId(id, 'product id'),
+    })
+    if (existing && Number(data.currentStock) !== Number(existing.currentStock)) {
+      throw ApiError.badRequest('Stock quantity cannot be modified directly; use inventory adjustments.')
+    }
+    delete data.currentStock
+  }
+  return base.update(businessId, id, data)
 }
 
 export const productService = { ...base, create, update }

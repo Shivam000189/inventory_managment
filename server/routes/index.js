@@ -17,6 +17,7 @@ import { inventoryRoutes } from './inventoryRoutes.js'
 import { returnRoutes } from './returnRoutes.js'
 import { userRoutes } from './userRoutes.js'
 import { reportController } from '../controllers/reportController.js'
+import { publicPlansListController, publicLeadCreateController } from '../controllers/platformController.js'
 import { notificationRoutes } from './notificationRoutes.js'
 import { posRoutes } from './posRoutes.js'
 import { productImportRoutes } from './productImportRoutes.js'
@@ -76,6 +77,10 @@ api.get('/ready', async (_req, res) => {
     })
   }
 })
+
+// Public plans endpoint for Landing Page pricing
+api.get('/public/plans', requireDatabase, publicPlansListController)
+api.post('/public/leads', requireDatabase, publicLeadCreateController)
 
 // Auth + business routes still need the database.
 api.use('/auth', requireDatabase, authRoutes)
